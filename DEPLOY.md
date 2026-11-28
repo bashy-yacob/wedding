@@ -56,3 +56,16 @@
 - **כרטיס וואטסאפ שבור/לא מופיע** → בדקו עם slug חדש, או דרך
   [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/); ודאו
   ש‑`NEXT_PUBLIC_SITE_URL` נכון ושעשיתם Redeploy.
+
+---
+
+## חלק ד' — דף אדמין ללחיצות על באנרים (`/admin`)
+
+1. ב‑Supabase → **SQL Editor** → הריצו את `supabase/migrations/0010_ad_clicks.sql`.
+2. באותו SQL Editor קבעו סיסמה (לפחות 8 תווים):
+   ```sql
+   select public.set_admin_password('הסיסמה-שלך');
+   ```
+3. ב‑Vercel → **Settings → Environment Variables** → הוסיפו `ADMIN_PASSWORD` עם **אותה סיסמה**
+   → **Redeploy**.
+4. נכנסים ל‑`/admin` עם הסיסמה. להחלפת סיסמה — מעדכנים בשני המקומות (וכל המחוברים מתנתקים).

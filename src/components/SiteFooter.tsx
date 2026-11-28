@@ -32,6 +32,8 @@ export function SiteFooter() {
   // דף הבית — בלי פוטר, כי אזור הסטודיו שבתחתיתו מחליף אותו.
   const pathname = usePathname();
   if (pathname === "/") return null;
+  // דף האדמין הפרטי — בלי פוטר שיווקי.
+  if (pathname?.startsWith("/admin")) return null;
   if (pathname?.startsWith("/c/") && pathname.endsWith("/wallpaper")) {
     return null;
   }
