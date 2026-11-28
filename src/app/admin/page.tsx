@@ -163,25 +163,15 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
   const todayClicks = rows.filter((r) => r.day === today).reduce((s, r) => s + r.clicks, 0);
   const weekClicks = rows.filter((r) => week.has(r.day)).reduce((s, r) => s + r.clicks, 0);
 
-  // לפי באנר (קמפיין)
-  const banners = new Map<
-    string,
-    { image: string | null; clicks: number; slots: Map<string, number>; last: string }
-  >();
-  for (const r of rows) {
-    const b = banners.get(r.campaign_id) ?? {
-      image: r.image_url,
-      clicks: 0,
-      slots: new Map<string, number>(),
-      last: r.day,
-    };
-    b.clicks += r.clicks;
-    b.image ??= r.image_url;
-    b.slots.set(r.slot, (b.slots.get(r.slot) ?? 0) + r.clicks);
-    if (r.day > b.last) b.last = r.day;
-    banners.set(r.campaign_id, b);
-  }
-  const bannerList = [...banners.entries()].sort((a, b) => b[1].clicks - a[1].clicks);
+  // לפי מיקום באתר — שני המקומות קבועים, כולל אפס לחיצות
+  const LOCATIONS = ["story", "header"] as const;
+  const byLocation = LOCATIONS.map((slot) => {
+    const mine = rows.filter((r) => r.slot === slot);
+    const clicks = mine.reduce((s, r) => s + r.clicks, 0);
+    const last = mine.reduce<string | null>((m, r) => (m === null || r.day > m ? r.day : m), null);
+    const todayN = mine.filter((r) => r.day === today).reduce((s, r) => s + r.clicks, 0);
+    return { slot, clicks, last, today: todayN };
+  });
 
   // לפי יום
   const byDay = new Map<string, { total: number; slots: Map<string, number> }>();
@@ -204,46 +194,30 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
         <Stat label="הכנסה משוערת" value={shekel(total * PRICE_PER_CLICK)} hint="לפי 0.75 ש״ח ללחיצה" />
       </section>
 
-      {/* לפי באנר */}
+      {/* לפי מיקום באתר */}
       <section className="mt-10">
-        <h2 className="font-display mb-4 text-xl font-bold">לפי באנר</h2>
-        {bannerList.length === 0 ? (
-          <Empty />
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {bannerList.map(([id, b]) => (
-              <li key={id} className="surface-card flex gap-4 rounded-2xl p-3">
-                {b.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={b.image}
-                    alt=""
-                    className="h-24 w-24 shrink-0 rounded-xl bg-[var(--accent-soft)] object-contain"
-                  />
-                ) : (
-                  <div className="h-24 w-24 shrink-0 rounded-xl bg-[var(--accent-soft)]" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="font-display text-2xl font-bold">
-                    {b.clicks}
-                    <span className="mr-1 text-sm font-normal text-[var(--muted)]">לחיצות</span>
-                  </p>
-                  <p className="text-xs text-[var(--muted)]">קמפיין {id}</p>
-                  <ul className="mt-1.5 space-y-0.5 text-xs">
-                    {[...b.slots.entries()].map(([slot, n]) => (
-                      <li key={slot}>
-                        {SLOT_LABELS[slot] ?? slot}: <b>{n}</b>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-1 text-xs text-[var(--muted)]">
-                    לחיצה אחרונה: {formatDay(b.last)}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <h2 className="font-display mb-4 text-xl font-bold">לפי מיקום באתר</h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {byLocation.map((l) => (
+            <li key={l.slot} className="surface-card rounded-2xl p-5">
+              <p className="font-semibold">{SLOT_LABELS[l.slot]}</p>
+              <p className="font-display mt-2 text-3xl font-bold">
+                {l.clicks}
+                <span className="mr-1.5 text-sm font-normal text-[var(--muted)]">
+                  לחיצות ב-{days} ימים
+                </span>
+              </p>
+              <p className="mt-1 text-sm">
+                היום: <b>{l.today}</b>
+                <span className="mx-2 text-[var(--muted)]">·</span>
+                הכנסה משוערת: <b>{shekel(l.clicks * PRICE_PER_CLICK)}</b>
+              </p>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                {l.last ? `לחיצה אחרונה: ${formatDay(l.last)}` : "עוד אין לחיצות בטווח הזה"}
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* לפי יום */}
@@ -254,9 +228,10 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
             <thead className="text-right text-xs text-[var(--muted)]">
               <tr>
                 <th className="px-4 py-3 font-medium">יום</th>
-                <th className="px-4 py-3 font-medium">לחיצות</th>
-                <th className="hidden px-4 py-3 font-medium sm:table-cell">פירוט</th>
-                <th className="w-2/5 px-4 py-3" aria-hidden />
+                <th className="px-4 py-3 font-medium">סה״כ</th>
+                <th className="px-4 py-3 font-medium">דף הבית</th>
+                <th className="px-4 py-3 font-medium">דף הספירה</th>
+                <th className="hidden w-1/4 px-4 py-3 sm:table-cell" aria-hidden />
               </tr>
             </thead>
             <tbody>
@@ -270,14 +245,9 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
                       {d === today && <span className="mr-1 text-xs text-[var(--accent)]">(היום)</span>}
                     </td>
                     <td className="px-4 py-2 font-semibold">{n}</td>
-                    <td className="hidden px-4 py-2 text-xs text-[var(--muted)] sm:table-cell">
-                      {info
-                        ? [...info.slots.entries()]
-                            .map(([slot, c]) => `${SLOT_LABELS[slot] ?? slot}: ${c}`)
-                            .join(" · ")
-                        : ""}
-                    </td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2">{info?.slots.get("story") ?? 0}</td>
+                    <td className="px-4 py-2">{info?.slots.get("header") ?? 0}</td>
+                    <td className="hidden px-4 py-2 sm:table-cell">
                       <div
                         className="h-2 rounded-full bg-[var(--accent)]"
                         style={{ width: `${(n / maxDay) * 100}%`, minWidth: n ? 4 : 0 }}
@@ -300,14 +270,6 @@ function Stat({ label, value, hint }: { label: string; value: number | string; h
       <p className="text-xs text-[var(--muted)]">{label}</p>
       <p className="font-display mt-1 text-2xl font-bold">{value}</p>
       {hint && <p className="mt-0.5 text-[11px] text-[var(--muted)]">{hint}</p>}
-    </div>
-  );
-}
-
-function Empty() {
-  return (
-    <div className="surface-card rounded-2xl p-6 text-center text-sm text-[var(--muted)]">
-      עוד אין לחיצות בטווח הזה.
     </div>
   );
 }
