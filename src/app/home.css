@@ -1288,7 +1288,9 @@
     top: 50%;
     left: 16px;
     z-index: 25;
-    width: 180px;
+    /* גדל עם רוחב המסך: 170px ב-1560px, עד 260px במסכים רחבים —
+       תמיד נשאר בתוך השוליים שמחוץ לתוכן (1160px) */
+    width: clamp(170px, calc((100vw - 1160px) / 2 - 32px), 260px);
     margin: 0;
     transform: translateY(-50%);
   }
