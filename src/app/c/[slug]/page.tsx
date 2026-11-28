@@ -13,6 +13,7 @@ import { BlessingsWall } from "./BlessingsWall";
 import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
 import { AdSlot } from "@/components/AdSlot";
+import { CountdownSideAd } from "@/components/CountdownSideAd";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { InvitationView } from "@/components/InvitationView";
 import { invitationPublicUrl } from "@/lib/storage";
@@ -122,6 +123,10 @@ export default async function CountdownPage({
 
       {/* כפתור צד פינתי קבוע — מדריך לרקע חי על שולחן העבודה */}
       <WallpaperChip slug={slug} />
+
+      {/* פרסומת צד — מסך מחשב רחב בלבד, מוצמדת לשמאל בשוליים שמחוץ לספירה
+          (globals.css → .ad-countdown-side). במסך צר היא מוסתרת ולא נטענת. */}
+      <CountdownSideAd />
 
       {/* ----- מסך ראשון: כותרת + ספירה במלוא הגובה ----- */}
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">
