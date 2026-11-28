@@ -24,6 +24,7 @@ const RANGES = [7, 30, 90] as const;
 const SLOT_LABELS: Record<string, string> = {
   story: "דף הבית (באנר צד)",
   header: "דף הספירה (הידר)",
+  "wallpaper-side": "מדריך הרקע (באנר צד)",
   sidebar: "דף היצירה (ריבוע)",
 };
 
@@ -164,7 +165,7 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
   const weekClicks = rows.filter((r) => week.has(r.day)).reduce((s, r) => s + r.clicks, 0);
 
   // לפי מיקום באתר — שני המקומות קבועים, כולל אפס לחיצות
-  const LOCATIONS = ["story", "header", "sidebar"] as const;
+  const LOCATIONS = ["story", "wallpaper-side", "header", "sidebar"] as const;
   const byLocation = LOCATIONS.map((slot) => {
     const mine = rows.filter((r) => r.slot === slot);
     const clicks = mine.reduce((s, r) => s + r.clicks, 0);
@@ -197,7 +198,7 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
       {/* לפי מיקום באתר */}
       <section className="mt-10">
         <h2 className="font-display mb-4 text-xl font-bold">לפי מיקום באתר</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {byLocation.map((l) => (
             <li key={l.slot} className="surface-card rounded-2xl p-5">
               <p className="font-semibold">{SLOT_LABELS[l.slot]}</p>
@@ -230,6 +231,7 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
                 <th className="px-4 py-3 font-medium">יום</th>
                 <th className="px-4 py-3 font-medium">סה״כ</th>
                 <th className="px-4 py-3 font-medium">דף הבית</th>
+                <th className="px-4 py-3 font-medium">מדריך הרקע</th>
                 <th className="px-4 py-3 font-medium">דף הספירה</th>
                 <th className="px-4 py-3 font-medium">דף היצירה</th>
                 <th className="hidden w-1/4 px-4 py-3 sm:table-cell" aria-hidden />
@@ -247,6 +249,7 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
                     </td>
                     <td className="px-4 py-2 font-semibold">{n}</td>
                     <td className="px-4 py-2">{info?.slots.get("story") ?? 0}</td>
+                    <td className="px-4 py-2">{info?.slots.get("wallpaper-side") ?? 0}</td>
                     <td className="px-4 py-2">{info?.slots.get("header") ?? 0}</td>
                     <td className="px-4 py-2">{info?.slots.get("sidebar") ?? 0}</td>
                     <td className="hidden px-4 py-2 sm:table-cell">

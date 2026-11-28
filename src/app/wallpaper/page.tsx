@@ -10,6 +10,7 @@ import {
   Check,
 } from "@/components/Ornaments";
 import { WallpaperLinkBox } from "./WallpaperLinkBox";
+import { WideSideAd } from "@/components/WideSideAd";
 
 export const metadata: Metadata = {
   title: "הספירה על שולחן העבודה",
@@ -196,6 +197,10 @@ export default async function WallpaperGuidePage({
 
   return (
     <main data-theme="classic" className="bg-animated relative min-h-screen overflow-hidden">
+      {/* פרסומת צד — מסך מחשב רחב בלבד, מוצמדת לשמאל בשוליים שמחוץ לתוכן
+          (globals.css → .ad-side-pinned). במסך צר לא מרונדרת ולא נטענת. */}
+      <WideSideAd placement="wallpaper-side" />
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}

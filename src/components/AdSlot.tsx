@@ -14,6 +14,9 @@ import { createBrowserClient } from "@/lib/supabase/client";
 
 type AdSlotProps = {
   slot: "story" | "header" | "sidebar";
+  /** שם המיקום לסטטיסטיקה בדף האדמין (ברירת מחדל: slot). מאפשר להבדיל בין
+   *  אותו סוג באנר בדפים שונים, למשל story בדף הבית ובדף הספירה. */
+  placement?: string;
   className?: string;
   lazy?: boolean;
 };
@@ -21,7 +24,7 @@ type AdSlotProps = {
 const adSrc = (slot: string) =>
   `https://easy-click.online/wp-content/plugins/easy-click/ads.js?ref=67&slot=${slot}`;
 
-export function AdSlot({ slot, className = "", lazy = false }: AdSlotProps) {
+export function AdSlot({ slot, placement, className = "", lazy = false }: AdSlotProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   // נקודת מעקב גלויה תמיד — המשבצת עצמה מוסתרת עד שיש באנר, ו-
   // IntersectionObserver לא מדווח על אלמנט שמוסתר ב-display:none.
@@ -60,7 +63,7 @@ export function AdSlot({ slot, className = "", lazy = false }: AdSlotProps) {
       try {
         void createBrowserClient()
           .rpc("log_ad_click", {
-            p_slot: slot,
+            p_slot: placement ?? slot,
             p_campaign_id: campaignId,
             p_image_url: img?.src ?? null,
             p_page_path: window.location.pathname,
@@ -95,7 +98,7 @@ export function AdSlot({ slot, className = "", lazy = false }: AdSlotProps) {
       observer?.disconnect();
       host.innerHTML = "";
     };
-  }, [slot, lazy]);
+  }, [slot, placement, lazy]);
 
   return (
     <>
