@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createBrowserClient } from "@/lib/supabase/client";
 
 // משבצת פרסומת של איזיקליק.
 // הסקריפט של איזיקליק מוצא את מקומו דרך document.currentScript ומכניס את
@@ -9,6 +10,7 @@ import { useEffect, useRef } from "react";
 // כשאין קמפיינים פעילים הסקריפט לא מציג כלום; העוטף מוסתר ב-CSS
 // (:not(:has(img))) כדי שלא יישאר רווח ריק.
 // lazy — הסקריפט נטען רק כשהמשבצת מתקרבת למסך (בגלילה), ולא בפתיחת העמוד.
+// כל לחיצה על באנר נרשמת אצלנו (log_ad_click) לסטטיסטיקה בדף האדמין.
 
 type AdSlotProps = {
   slot: "story" | "header" | "sidebar";
@@ -39,6 +41,38 @@ export function AdSlot({ slot, className = "", lazy = false }: AdSlotProps) {
       host.appendChild(script);
     };
 
+    // רישום לחיצה — רק על קישור הבאנר עצמו (/ad-click/...), לא על שורת הקרדיט.
+    // auxclick תופס גם לחיצת גלגלת (פתיחה בלשונית חדשה).
+    const onClick = (e: MouseEvent) => {
+      if (e.type === "auxclick" && e.button !== 1) return;
+      const link = (e.target as Element | null)?.closest?.("a");
+      if (!link || !host.contains(link)) return;
+      let campaignId: string | null = null;
+      try {
+        const url = new URL(link.href);
+        if (!url.pathname.startsWith("/ad-click")) return;
+        campaignId = url.searchParams.get("campaign");
+      } catch {
+        return;
+      }
+      if (!campaignId) return;
+      const img = link.querySelector("img");
+      try {
+        void createBrowserClient()
+          .rpc("log_ad_click", {
+            p_slot: slot,
+            p_campaign_id: campaignId,
+            p_image_url: img?.src ?? null,
+            p_page_path: window.location.pathname,
+          })
+          .then(() => undefined, () => undefined);
+      } catch {
+        // משתני סביבה חסרים וכו' — לעולם לא חוסמים את הלחיצה עצמה.
+      }
+    };
+    host.addEventListener("click", onClick);
+    host.addEventListener("auxclick", onClick);
+
     let observer: IntersectionObserver | undefined;
     if (lazy && "IntersectionObserver" in window) {
       observer = new IntersectionObserver(
@@ -56,6 +90,8 @@ export function AdSlot({ slot, className = "", lazy = false }: AdSlotProps) {
     }
 
     return () => {
+      host.removeEventListener("click", onClick);
+      host.removeEventListener("auxclick", onClick);
       observer?.disconnect();
       host.innerHTML = "";
     };
