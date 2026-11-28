@@ -600,3 +600,31 @@ body {
 .ad-countdown-header .ec-ad img {
   border-radius: 0.65rem;
 }
+
+/* ---------- פרסומת בדף היצירה (AdSlot, באנר ריבועי 1:1) ---------- */
+/* מתחת לתצוגה המקדימה. בלי קמפיינים → נעלמת. */
+.ad-create-sidebar {
+  margin: 1.5rem auto 0;
+  max-width: 18rem;
+  padding: 0.5rem 0.5rem 0.35rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.ad-create-sidebar:not(:has(img)) {
+  display: none;
+}
+.ad-create-sidebar .ad-label {
+  margin-bottom: 0.35rem;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.ad-create-sidebar .ec-ad {
+  display: block;
+  width: 100%;
+}
+.ad-create-sidebar .ec-ad img {
+  border-radius: 0.9rem;
+}

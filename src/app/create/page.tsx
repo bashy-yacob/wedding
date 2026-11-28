@@ -17,6 +17,7 @@ export default async function CreatePage({
       submitLabel="צרו את הספירה"
       pendingLabel="יוצר..."
       defaultEventType={event}
+      showAd
     />
   );
 }

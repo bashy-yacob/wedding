@@ -7,6 +7,7 @@ import { CustomDesignPicker } from "@/components/CustomDesignPicker";
 import { HebrewDateInput, type HebrewDateValue } from "@/components/HebrewDateInput";
 import { CountdownPreview } from "@/components/CountdownPreview";
 import { InvitationUpload } from "@/components/InvitationUpload";
+import { AdSlot } from "@/components/AdSlot";
 import {
   DEFAULT_THEME,
   customThemeVars,
@@ -52,6 +53,8 @@ interface CountdownFormProps {
   editToken?: string;
   /** סוג אירוע למילוי-מראש (מגיע מדפי הנחיתה, למשל ?event=בר מצווה). */
   defaultEventType?: string;
+  /** באנר פרסומת ריבועי מתחת לתצוגה המקדימה — בדף היצירה בלבד, לא בעריכה. */
+  showAd?: boolean;
 }
 
 const fieldClass =
@@ -66,6 +69,7 @@ export function CountdownForm({
   initial,
   editToken,
   defaultEventType,
+  showAd = false,
 }: CountdownFormProps) {
   const isEdit = Boolean(editToken);
 
@@ -352,6 +356,9 @@ export function CountdownForm({
               showGregorian={showGregorian}
               invitationPreview={invitationPreview}
             />
+
+            {/* פרסומת ריבועית מתחת לתצוגה המקדימה — בדף היצירה בלבד (showAd) */}
+            {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
           </div>
         </div>
       </div>
