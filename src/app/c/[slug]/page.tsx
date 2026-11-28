@@ -12,6 +12,7 @@ import { CreatedBanner } from "./CreatedBanner";
 import { BlessingsWall } from "./BlessingsWall";
 import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
+import { AdSlot } from "@/components/AdSlot";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { InvitationView } from "@/components/InvitationView";
 import { invitationPublicUrl } from "@/lib/storage";
@@ -217,6 +218,10 @@ export default async function CountdownPage({
 
       {/* ----- שאר התוכן: קיר ברכות, הזמנה, יצירה ----- */}
       <div id="more" className="mx-auto max-w-2xl px-6 pb-16 pt-4">
+        {/* פרסומת (באנר הידר) — מתחת למסך הראשון, כך שנראית רק בגלילה;
+            הסקריפט נטען רק כשהמשבצת מתקרבת למסך */}
+        <AdSlot slot="header" className="ad-countdown-header" lazy />
+
         {/* קיר ברכות — מיד מתחת לספירה */}
         {countdown.allow_blessings && (
           <BlessingsWall slug={slug} blessings={blessings} />

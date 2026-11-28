@@ -573,3 +573,30 @@ body {
     animation: none;
   }
 }
+
+/* ---------- פרסומת בדף הספירה (AdSlot, באנר הידר 6:1) ---------- */
+/* בין המסך הראשון לקיר הברכות. בלי קמפיינים → נעלמת. */
+.ad-countdown-header {
+  margin: 0 auto 2.5rem;
+  padding: 0.5rem 0.5rem 0.35rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.ad-countdown-header:not(:has(img)) {
+  display: none;
+}
+.ad-countdown-header .ad-label {
+  margin-bottom: 0.35rem;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.ad-countdown-header .ec-ad {
+  display: block;
+  width: 100%;
+}
+.ad-countdown-header .ec-ad img {
+  border-radius: 0.65rem;
+}
