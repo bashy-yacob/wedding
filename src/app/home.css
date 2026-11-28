@@ -1259,20 +1259,20 @@
   border-radius: 20px;
   box-shadow: 0 10px 30px -18px rgba(23, 34, 47, 0.35);
 }
-.boutique .b-ad-label {
+.boutique .b-ad .ad-label {
   margin: 0 0 6px;
   text-align: center;
   font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
-.boutique .b-ad-host .ec-ad {
+.boutique .b-ad .ad-host .ec-ad {
   display: block;
   width: 100%;
 }
 /* הסקריפט כופה יחס 9:16 עם contain, ובאנר שאינו 9:16 יוצא עם רווח לבן
    מעליו ומתחתיו — מבטלים את היחס כדי שהמסגרת תיצמד לתמונה עצמה. */
-.boutique .b-ad-host .ec-ad img {
+.boutique .b-ad .ad-host .ec-ad img {
   aspect-ratio: auto !important;
   height: auto !important;
   border-radius: 14px;
