@@ -1238,3 +1238,36 @@
   60% { transform: scale(1.3) rotate(10deg); }
   100% { transform: none; }
 }
+
+/* ---------- פרסומת (AdSlot) — באנר סטורי 9:16 של איזיקליק ---------- */
+/* רצועה שקטה בין "לא רק לחתונה" לשאלות הנפוצות. בלי קמפיינים → נעלמת. */
+.boutique .b-ad-band {
+  padding: 0 0 40px;
+}
+.boutique .b-ad-band:not(:has(img)) {
+  display: none;
+}
+.boutique .b-ad {
+  width: 100%;
+  max-width: 280px;
+  margin-inline: auto;
+  padding: 10px 10px 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -18px rgba(23, 34, 47, 0.35);
+}
+.boutique .b-ad-label {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.boutique .b-ad-host .ec-ad {
+  display: block;
+  width: 100%;
+}
+.boutique .b-ad-host .ec-ad img {
+  border-radius: 14px;
+}
