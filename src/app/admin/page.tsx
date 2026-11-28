@@ -61,17 +61,21 @@ function formatDay(day: string): string {
 const shekel = (n: number) =>
   new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS" }).format(n);
 
-async function getStats(days: number): Promise<StatRow[] | "error"> {
+type StatsError = { error: string };
+
+async function getStats(days: number): Promise<StatRow[] | StatsError> {
   try {
     const supabase = createServerClient();
     const { data, error } = await supabase.rpc("get_ad_click_stats", {
       p_password: getAdminPassword(),
       p_days: days,
     });
-    if (error) return "error";
+    if (error) {
+      return { error: [error.code, error.message, error.hint].filter(Boolean).join(" · ") };
+    }
     return ((data as StatRow[]) ?? []).map((r) => ({ ...r, clicks: Number(r.clicks) }));
-  } catch {
-    return "error";
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
   }
 }
 
@@ -129,12 +133,18 @@ export default async function AdminPage({
           </div>
         </header>
 
-        {stats === "error" ? (
+        {"error" in stats ? (
           <div className="surface-card rounded-2xl p-6 text-center">
             <p className="font-semibold">לא הצלחנו לטעון את הנתונים.</p>
             <p className="mt-1 text-sm text-[var(--muted)]">
               ודאי שהמיגרציה 0010_ad_clicks.sql רצה ב-Supabase, ושהסיסמה שנקבעה שם
               (set_admin_password) זהה ל-ADMIN_PASSWORD ב-Vercel.
+            </p>
+            <p
+              dir="ltr"
+              className="mt-3 break-words rounded-lg bg-[var(--accent-soft)] px-3 py-2 font-mono text-xs"
+            >
+              {stats.error}
             </p>
           </div>
         ) : (
