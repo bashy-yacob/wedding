@@ -213,7 +213,7 @@ export default async function HomePage() {
         }))}
       />
 
-      {/* פרסומת — רצועה שקטה לפני השאלות הנפוצות (נעלמת כשאין קמפיין) */}
+      {/* פרסומת — במסך רחב קבועה בצד שמאל; במסך צר רצועה לפני השאלות (home.css) */}
       <div className="b-ad-band">
         <div className="b-container">
           <AdSlot />
