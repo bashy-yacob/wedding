@@ -75,6 +75,8 @@ export function SiteFooter() {
             דיגיטליות
           </div>
           <div>
+            <a href="/policy">מדיניות האתר</a>
+            <span className="sf-slash"> / </span>
             מעדיפים לכתוב ישירות?{" "}
             <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">
               {CONTACT_EMAIL}

@@ -218,6 +218,9 @@ export default async function CountdownPage({
 
       {/* ----- שאר התוכן: קיר ברכות, הזמנה, יצירה ----- */}
       <div id="more" className="mx-auto max-w-2xl px-6 pb-16 pt-4">
+        {/* אחרי האירוע — הודעה על מועד המחיקה לפי /policy */}
+        <DeletionNotice weddingDate={countdown.wedding_date} />
+
         {/* פרסומת (באנר הידר) — מתחת למסך הראשון, כך שנראית רק בגלילה;
             הסקריפט נטען רק כשהמשבצת מתקרבת למסך */}
         <AdSlot slot="header" className="ad-countdown-header" lazy />
@@ -252,5 +255,43 @@ export default async function CountdownPage({
         <DonationCTA />
       </div>
     </main>
+  );
+}
+
+// ----------------------------------------------------------------------------
+// הודעת מחיקה — מוצגת רק אחרי תאריך האירוע. חייבת להישאר מסונכרנת עם
+// /policy ועם 0012_retention.sql: 3 חודשים אחרי האירוע, לא לפני 6.12.2026.
+// ----------------------------------------------------------------------------
+const PURGE_START = "2026-12-06";
+
+function DeletionNotice({ weddingDate }: { weddingDate: string }) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(
+    new Date(),
+  );
+  if (weddingDate >= today) return null;
+
+  const [y, m, d] = weddingDate.split("-").map(Number);
+  // היום הראשון שבו התאריך כבר "לפני יותר מ-3 חודשים" — כמו ב-SQL:
+  // אותו יום בעוד 3 חודשים (נחתך לסוף החודש אם צריך) ועוד יום אחד.
+  const lastDayOfTarget = new Date(Date.UTC(y, m - 1 + 4, 0)).getUTCDate();
+  const plus3 = Date.UTC(y, m - 1 + 3, Math.min(d, lastDayOfTarget));
+  const due = new Date(plus3 + 86_400_000).toISOString().slice(0, 10);
+  const deleteOn = due > PURGE_START ? due : PURGE_START;
+  const [dy, dm, dd] = deleteOn.split("-").map(Number);
+  const label = new Intl.DateTimeFormat("he-IL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(dy, dm - 1, dd)));
+
+  return (
+    <p className="surface-card mx-auto mb-8 max-w-xl rounded-2xl px-5 py-4 text-center text-sm leading-relaxed">
+      הספירה הזו תימחק ב-<strong>{label}</strong>, יחד עם כל הברכות ותמונת ההזמנה.
+      רוצים לשמור את הברכות למזכרת? כדאי לצלם או להעתיק אותן עד אז.{" "}
+      <Link href="/policy" className="accent-text underline-offset-4 hover:underline">
+        למדיניות האתר
+      </Link>
+    </p>
   );
 }

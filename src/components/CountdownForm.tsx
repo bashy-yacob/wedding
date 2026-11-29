@@ -337,6 +337,15 @@ export function CountdownForm({
             >
               {pending ? pendingLabel : submitLabel}
             </button>
+
+            {!isEdit && (
+              <p className="text-center text-xs text-[var(--muted)]">
+                הספירה, הברכות ותמונת ההזמנה נמחקות 3 חודשים אחרי האירוע.{" "}
+                <Link href="/policy" target="_blank" className="underline underline-offset-2 hover:text-[var(--accent)]">
+                  מדיניות האתר
+                </Link>
+              </p>
+            )}
           </form>
 
           {/* ------------------------ תצוגה מקדימה חיה ------------------------ */}

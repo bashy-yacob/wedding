@@ -12,7 +12,7 @@ import { logout } from "./actions";
 // ============================================================================
 
 export const metadata: Metadata = {
-  title: "ניהול — לחיצות על באנרים",
+  title: "ניהול האתר",
   robots: { index: false, follow: false },
 };
 
@@ -64,6 +64,34 @@ const shekel = (n: number) =>
 
 type StatsError = { error: string };
 
+type SiteStats = {
+  total_countdowns: number;
+  upcoming_countdowns: number;
+  ended_countdowns: number;
+  due_for_deletion: number;
+  created_last_7_days: number;
+  created_last_30_days: number;
+  total_blessings: number;
+};
+
+async function getSiteStats(): Promise<SiteStats | StatsError> {
+  try {
+    const { data, error } = await createServerClient().rpc("get_site_stats", {
+      p_password: getAdminPassword(),
+    });
+    if (error) {
+      return { error: [error.code, error.message, error.hint].filter(Boolean).join(" · ") };
+    }
+    const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | undefined;
+    if (!row) return { error: "no data" };
+    return Object.fromEntries(
+      Object.entries(row).map(([k, v]) => [k, Number(v)]),
+    ) as unknown as SiteStats;
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 async function getStats(days: number): Promise<StatRow[] | StatsError> {
   try {
     const supabase = createServerClient();
@@ -95,17 +123,15 @@ export default async function AdminPage({
 
   const { days: daysParam } = await searchParams;
   const days = RANGES.find((r) => String(r) === daysParam) ?? 30;
-  const stats = await getStats(days);
+  const [stats, site] = await Promise.all([getStats(days), getSiteStats()]);
 
   return (
     <main data-theme="classic" className="bg-animated min-h-screen px-6 py-12">
       <div className="mx-auto max-w-4xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-bold">לחיצות על באנרים</h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              ספירה פנימית של האתר. הספירה הקובעת לתשלום היא זו שבחשבון איזיקליק.
-            </p>
+            <h1 className="font-display text-3xl font-bold">ניהול האתר</h1>
+            <p className="mt-1 text-sm text-[var(--muted)]">ספירות באתר ולחיצות על באנרים</p>
           </div>
           <div className="flex items-center gap-2">
             <nav className="surface-card flex rounded-full p-1 text-sm" aria-label="טווח ימים">
@@ -133,6 +159,44 @@ export default async function AdminPage({
             </form>
           </div>
         </header>
+
+        {/* ספירות באתר */}
+        <section className="mb-10">
+          <h2 className="font-display mb-4 text-xl font-bold">ספירות באתר</h2>
+          {"error" in site ? (
+            <div className="surface-card rounded-2xl p-5 text-center text-sm">
+              <p className="font-semibold">לא הצלחנו לטעון את מספר הספירות.</p>
+              <p className="mt-1 text-[var(--muted)]">
+                ודאי שהמיגרציה 0012_retention.sql רצה ב-Supabase.
+              </p>
+              <p
+                dir="ltr"
+                className="mt-3 break-words rounded-lg bg-[var(--accent-soft)] px-3 py-2 font-mono text-xs"
+              >
+                {site.error}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Stat label="סה״כ ספירות" value={site.total_countdowns} />
+              <Stat label="אירועים שעוד לא היו" value={site.upcoming_countdowns} />
+              <Stat label="אירועים שכבר היו" value={site.ended_countdowns} />
+              <Stat
+                label="ממתינות למחיקה"
+                value={site.due_for_deletion}
+                hint="עברו 3 חודשים מהאירוע"
+              />
+              <Stat label="נוצרו ב-7 ימים" value={site.created_last_7_days} />
+              <Stat label="נוצרו ב-30 ימים" value={site.created_last_30_days} />
+              <Stat label="ברכות בכל האתר" value={site.total_blessings} />
+            </div>
+          )}
+        </section>
+
+        <h2 className="font-display mb-1 text-xl font-bold">לחיצות על באנרים</h2>
+        <p className="mb-4 text-sm text-[var(--muted)]">
+          ספירה פנימית של האתר. הספירה הקובעת לתשלום היא זו שבחשבון איזיקליק.
+        </p>
 
         {"error" in stats ? (
           <div className="surface-card rounded-2xl p-6 text-center">
