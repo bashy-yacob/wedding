@@ -9,6 +9,7 @@ import { createServerClient } from "@/lib/supabase/server";
 //     ומכניס את תמונות ההזמנה שלהן לתור.
 //  2. מוחק את התמונות שבתור מ-Storage (מותר רק לקבצים שבתור).
 //  3. מנקה מהתור את מה שנמחק.
+//  + rollup_old_ad_clicks — לחיצות מעל 30 יום עוברות לסיכום יומי.
 // הכול עם anon key — ה-DB מחליט מה מותר למחוק, לא ה-route.
 // ============================================================================
 
@@ -26,6 +27,10 @@ export async function GET(request: Request) {
   if (purgeError) {
     return NextResponse.json({ error: purgeError.message }, { status: 500 });
   }
+
+  // לחיצות על באנרים: מעל 30 יום → סיכום יומי (שומר מקום). שגיאה כאן לא
+  // עוצרת את שאר הניקוי.
+  const { data: rolledUpClicks } = await supabase.rpc("rollup_old_ad_clicks");
 
   const { data: queue, error: queueError } = await supabase.rpc("list_invitation_purge_queue");
   if (queueError) {
@@ -47,5 +52,5 @@ export async function GET(request: Request) {
     await supabase.rpc("clear_invitation_purge_queue", { p_paths: paths });
   }
 
-  return NextResponse.json({ deleted, removedImages });
+  return NextResponse.json({ deleted, removedImages, rolledUpClicks });
 }
