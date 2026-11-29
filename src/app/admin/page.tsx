@@ -108,6 +108,55 @@ async function getStats(days: number): Promise<StatRow[] | StatsError> {
   }
 }
 
+type HourRow = { hour: number; slot: string; clicks: number };
+type RecentClick = { clicked_at: string; slot: string };
+
+function rpcError(error: { code?: string; message: string; hint?: string }): StatsError {
+  return { error: [error.code, error.message, error.hint].filter(Boolean).join(" · ") };
+}
+
+async function getHours(days: number): Promise<HourRow[] | StatsError> {
+  try {
+    const { data, error } = await createServerClient().rpc("get_ad_click_hours", {
+      p_password: getAdminPassword(),
+      p_days: days,
+    });
+    if (error) return rpcError(error);
+    return ((data as HourRow[]) ?? []).map((r) => ({
+      hour: Number(r.hour),
+      slot: r.slot,
+      clicks: Number(r.clicks),
+    }));
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+async function getRecent(): Promise<RecentClick[] | StatsError> {
+  try {
+    const { data, error } = await createServerClient().rpc("get_recent_ad_clicks", {
+      p_password: getAdminPassword(),
+      p_limit: 100,
+    });
+    if (error) return rpcError(error);
+    return (data as RecentClick[]) ?? [];
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+function formatClickTime(iso: string): string {
+  return new Intl.DateTimeFormat("he-IL", {
+    weekday: "short",
+    day: "numeric",
+    month: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Asia/Jerusalem",
+  }).format(new Date(iso));
+}
+
 export default async function AdminPage({
   searchParams,
 }: {
@@ -123,7 +172,12 @@ export default async function AdminPage({
 
   const { days: daysParam } = await searchParams;
   const days = RANGES.find((r) => String(r) === daysParam) ?? 30;
-  const [stats, site] = await Promise.all([getStats(days), getSiteStats()]);
+  const [stats, site, hours, recent] = await Promise.all([
+    getStats(days),
+    getSiteStats(),
+    getHours(days),
+    getRecent(),
+  ]);
 
   return (
     <main data-theme="classic" className="bg-animated min-h-screen px-6 py-12">
@@ -213,7 +267,11 @@ export default async function AdminPage({
             </p>
           </div>
         ) : (
-          <Dashboard rows={stats} days={days} />
+          <>
+            <Dashboard rows={stats} days={days} />
+            <HoursSection hours={hours} days={days} />
+            <RecentSection recent={recent} />
+          </>
         )}
       </div>
     </main>
@@ -330,6 +388,132 @@ function Dashboard({ rows, days }: { rows: StatRow[]; days: number }) {
         </div>
       </section>
     </>
+  );
+}
+
+function SectionError({ error }: { error: string }) {
+  return (
+    <div className="surface-card rounded-2xl p-5 text-center text-sm">
+      <p className="font-semibold">לא הצלחנו לטעון את הנתונים.</p>
+      <p className="mt-1 text-[var(--muted)]">ודאי שהמיגרציה 0014_ad_click_hours.sql רצה ב-Supabase.</p>
+      <p
+        dir="ltr"
+        className="mt-3 break-words rounded-lg bg-[var(--accent-soft)] px-3 py-2 font-mono text-xs"
+      >
+        {error}
+      </p>
+    </div>
+  );
+}
+
+// חלוקה לפי שעות היום (שעון ישראל). הנתונים המפורטים נשמרים 30 יום,
+// ולכן גם בטווח של 90 יום החלוקה מתייחסת ל-30 הימים האחרונים.
+function HoursSection({ hours, days }: { hours: HourRow[] | StatsError; days: number }) {
+  const span = Math.min(days, 30);
+  return (
+    <section className="mt-10">
+      <h2 className="font-display mb-1 text-xl font-bold">לפי שעות היום</h2>
+      <p className="mb-4 text-sm text-[var(--muted)]">
+        {span} הימים האחרונים, לפי שעון ישראל
+        {days > 30 && " (פירוט לפי שעות נשמר 30 יום)"}
+      </p>
+      {"error" in hours ? (
+        <SectionError error={hours.error} />
+      ) : (
+        <HoursChart hours={hours} />
+      )}
+    </section>
+  );
+}
+
+function HoursChart({ hours }: { hours: HourRow[] }) {
+  const perHour = Array.from({ length: 24 }, (_, h) => {
+    const rows = hours.filter((r) => r.hour === h);
+    return {
+      hour: h,
+      total: rows.reduce((s, r) => s + r.clicks, 0),
+      detail: rows.map((r) => `${SLOT_LABELS[r.slot] ?? r.slot}: ${r.clicks}`).join("\n"),
+    };
+  });
+  const max = Math.max(1, ...perHour.map((h) => h.total));
+  const peak = perHour.reduce((a, b) => (b.total > a.total ? b : a));
+  const pad = (h: number) => String(h).padStart(2, "0");
+
+  return (
+    <div className="surface-card rounded-2xl p-5">
+      {peak.total > 0 && (
+        <p className="mb-4 text-sm">
+          השעה הכי פעילה:{" "}
+          <b>
+            {pad(peak.hour)}:00–{pad((peak.hour + 1) % 24)}:00
+          </b>{" "}
+          ({peak.total} לחיצות)
+        </p>
+      )}
+      <div dir="ltr" className="flex h-40 items-end gap-1">
+        {perHour.map((h) => (
+          <div
+            key={h.hour}
+            className="flex h-full flex-1 flex-col items-center justify-end"
+            title={`${pad(h.hour)}:00 — ${h.total} לחיצות${h.detail ? "\n" + h.detail : ""}`}
+          >
+            {h.total > 0 && <span className="mb-1 text-[10px] font-semibold">{h.total}</span>}
+            <div
+              className="w-full rounded-t-md bg-[var(--accent)]"
+              style={{
+                height: `${(h.total / max) * 100}%`,
+                minHeight: h.total ? 3 : 0,
+                opacity: h.total ? 1 : 0,
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      <div dir="ltr" className="mt-1 flex gap-1 border-t border-[var(--accent-soft)] pt-1">
+        {perHour.map((h) => (
+          <span key={h.hour} className="flex-1 text-center text-[10px] text-[var(--muted)]">
+            {h.hour % 3 === 0 ? pad(h.hour) : ""}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RecentSection({ recent }: { recent: RecentClick[] | StatsError }) {
+  return (
+    <section className="mt-10">
+      <h2 className="font-display mb-1 text-xl font-bold">לחיצות אחרונות</h2>
+      <p className="mb-4 text-sm text-[var(--muted)]">
+        100 הלחיצות האחרונות, עם השעה המדויקת. כל לחיצה נשמרת בפירוט 30 יום.
+      </p>
+      {"error" in recent ? (
+        <SectionError error={recent.error} />
+      ) : recent.length === 0 ? (
+        <div className="surface-card rounded-2xl p-6 text-center text-sm text-[var(--muted)]">
+          עוד אין לחיצות.
+        </div>
+      ) : (
+        <div className="surface-card max-h-[28rem] overflow-y-auto rounded-2xl">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-[var(--surface)] text-right text-xs text-[var(--muted)]">
+              <tr>
+                <th className="px-4 py-3 font-medium">מתי</th>
+                <th className="px-4 py-3 font-medium">איפה</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recent.map((c, i) => (
+                <tr key={`${c.clicked_at}-${i}`} className="border-t border-[var(--accent-soft)]">
+                  <td className="whitespace-nowrap px-4 py-2">{formatClickTime(c.clicked_at)}</td>
+                  <td className="px-4 py-2">{SLOT_LABELS[c.slot] ?? c.slot}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }
 
