@@ -9,6 +9,10 @@ import {
   invitationFileName,
 } from "@/lib/storage";
 import { Check } from "@/components/Ornaments";
+import { compressImage } from "@/lib/compressImage";
+
+// קובץ המקור יכול להיות גדול יותר — הוא מוקטן בדפדפן לפני ההעלאה.
+const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 
 interface InvitationUploadProps {
   // מדווח על הנתיב שנשמר ב-Storage (או null) ועל כתובת תצוגה מקדימה מקומית.
@@ -29,14 +33,22 @@ export function InvitationUpload({ onChange, previewUrl }: InvitationUploadProps
       setError("יש להעלות תמונה מסוג JPG או PNG בלבד.");
       return;
     }
-    if (file.size > MAX_INVITATION_BYTES) {
+    if (file.size > MAX_SOURCE_BYTES) {
       setStatus("error");
-      setError("הקובץ גדול מדי — עד 5MB.");
+      setError("הקובץ גדול מדי — עד 20MB.");
       return;
     }
 
     setStatus("uploading");
     try {
+      // הקטנה לפני ההעלאה — חוסכת את רוב הנפח ב-Storage
+      file = await compressImage(file);
+      if (file.size > MAX_INVITATION_BYTES) {
+        setStatus("error");
+        setError("הקובץ גדול מדי גם אחרי הקטנה. נסו תמונה קטנה יותר.");
+        return;
+      }
+
       const supabase = createBrowserClient();
       const fileName = invitationFileName(file.type);
       const { error: upErr } = await supabase.storage
@@ -108,7 +120,7 @@ export function InvitationUpload({ onChange, previewUrl }: InvitationUploadProps
           disabled={status === "uploading"}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--accent)]/40 bg-[var(--surface)]/50 px-4 py-5 text-sm text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
         >
-          {status === "uploading" ? "מעלה…" : "בחרו תמונה (JPG/PNG, עד 5MB)"}
+          {status === "uploading" ? "מעלה…" : "בחרו תמונה (JPG/PNG)"}
         </button>
       )}
 
