@@ -69,3 +69,17 @@
 3. ב‑Vercel → **Settings → Environment Variables** → הוסיפו `ADMIN_PASSWORD` עם **אותה סיסמה**
    → **Redeploy**.
 4. נכנסים ל‑`/admin` עם הסיסמה. להחלפת סיסמה — מעדכנים בשני המקומות (וכל המחוברים מתנתקים).
+
+---
+
+## חלק ה' — מחיקה אוטומטית של ספירות שהסתיימו (`/policy`)
+
+לפי המדיניות, ספירה נמחקת 3 חודשים אחרי תאריך האירוע, יחד עם הברכות ותמונת ההזמנה.
+המחיקה מתחילה רק ב-6.12.2026.
+
+1. ב‑Supabase → **SQL Editor** → הריצו את `supabase/migrations/0012_retention.sql`.
+2. ב‑Vercel → **Settings → Environment Variables** → הוסיפו `CRON_SECRET` עם מחרוזת אקראית ארוכה
+   (16 תווים לפחות) → **Redeploy**.
+3. `vercel.json` מגדיר Cron שרץ כל יום ב-02:00 UTC (04:00 בישראל) על `/api/cron/purge`.
+   אפשר לראות את ההרצות ב‑Vercel → **Settings → Cron Jobs**.
+4. מספר הספירות, וכמה מהן ממתינות למחיקה, מוצגים בדף `/admin`.

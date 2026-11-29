@@ -35,6 +35,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...landings,
     {
+      url: `${baseUrl}/policy`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
       url: `${baseUrl}/wallpaper`,
       lastModified,
       changeFrequency: "monthly",
