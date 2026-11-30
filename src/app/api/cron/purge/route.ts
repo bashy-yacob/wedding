@@ -37,20 +37,36 @@ export async function GET(request: Request) {
     return NextResponse.json({ deleted, error: queueError.message }, { status: 500 });
   }
 
-  const paths = ((queue as string[] | null) ?? []).filter(Boolean);
+  // PostgREST מחזיר setof text כמערך מחרוזות; מגינים גם מצורה של אובייקטים.
+  const paths = ((queue as unknown[] | null) ?? [])
+    .map((q) =>
+      typeof q === "string"
+        ? q
+        : q && typeof q === "object"
+          ? String(Object.values(q as Record<string, unknown>)[0] ?? "")
+          : "",
+    )
+    .filter(Boolean);
+
   let removedImages = 0;
   if (paths.length) {
     const { data: removed, error: removeError } = await supabase.storage
       .from("invitations")
       .remove(paths);
     if (removeError) {
-      return NextResponse.json({ deleted, error: removeError.message }, { status: 500 });
+      return NextResponse.json(
+        { deleted, queued: paths.length, error: removeError.message },
+        { status: 500 },
+      );
     }
-    // קבצים שכבר לא קיימים לא מוחזרים — מנקים מהתור את כל מה שניסינו,
-    // כדי שקובץ חסר לא יתקע את התור לנצח.
-    removedImages = removed?.length ?? 0;
-    await supabase.rpc("clear_invitation_purge_queue", { p_paths: paths });
+    // מנקים מהתור רק את מה ש-Storage אישר שנמחק. מה שלא נמחק נשאר בתור
+    // וינוסה שוב מחר (ו-queued ≠ removedImages בתשובה יראה שיש בעיה).
+    const removedNames = (removed ?? []).map((f) => f.name).filter(Boolean);
+    removedImages = removedNames.length;
+    if (removedNames.length) {
+      await supabase.rpc("clear_invitation_purge_queue", { p_paths: removedNames });
+    }
   }
 
-  return NextResponse.json({ deleted, removedImages, rolledUpClicks });
+  return NextResponse.json({ deleted, queued: paths.length, removedImages, rolledUpClicks });
 }
