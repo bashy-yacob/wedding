@@ -597,7 +597,11 @@ body {
   display: block;
   width: 100%;
 }
+/* הסקריפט כופה 18:3 עם contain; באנר ביחס אחר יוצא צר עם רווחים בצדדים.
+   מבטלים את היחס כדי שהבאנר ימלא את כל רוחב הכרטיס. */
 .ad-countdown-header .ec-ad img {
+  aspect-ratio: auto !important;
+  height: auto !important;
   border-radius: 0.65rem;
 }
 
