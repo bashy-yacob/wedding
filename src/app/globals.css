@@ -583,6 +583,13 @@ body {
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
 }
+/* במסך רחב: אותו רוחב כמו כרטיס הספירה שמעליו (max-w-2xl בלי ה-px-6
+   של #more), כך ששני הכרטיסים מיושרים. בטלפון הרוחב כבר זהה. */
+@media (min-width: 720px) {
+  .ad-countdown-header {
+    margin-inline: -1.5rem;
+  }
+}
 .ad-countdown-header:not(:has(img)) {
   display: none;
 }
