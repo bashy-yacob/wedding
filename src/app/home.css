@@ -1304,6 +1304,14 @@
     margin: 0;
     transform: translateY(-50%);
   }
+  /* כשמגיעים לסטודיו ("מי בנתה את האתר") או לפוטר — הבאנר מתפוגג */
+  .boutique .b-ad {
+    transition: opacity 0.35s ease;
+  }
+  .boutique .b-ad.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
   .boutique .b-ad .ad-host .ec-ad img {
     max-height: calc(100vh - 6rem);
     object-fit: contain;
