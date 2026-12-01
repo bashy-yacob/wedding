@@ -216,7 +216,7 @@ export default async function HomePage() {
       {/* פרסומת — במסך רחב קבועה בצד שמאל; במסך צר רצועה לפני השאלות (home.css) */}
       <div className="b-ad-band">
         <div className="b-container">
-          <AdSlot slot="story" className="b-ad" />
+          <AdSlot slot="story" className="b-ad" hideNear="#studio, body > footer" />
         </div>
       </div>
 

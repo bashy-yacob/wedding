@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createBrowserClient } from "@/lib/supabase/client";
 
 // משבצת פרסומת של איזיקליק.
@@ -19,12 +19,39 @@ type AdSlotProps = {
   placement?: string;
   className?: string;
   lazy?: boolean;
+  /** selector של אזורים שכשהם על המסך — המשבצת מקבלת is-hidden (למשל
+   *  "#studio, body > footer"), כדי שבאנר מוצמד לא ישב מעליהם. */
+  hideNear?: string;
 };
 
 const adSrc = (slot: string) =>
   `https://easy-click.online/wp-content/plugins/easy-click/ads.js?ref=67&slot=${slot}`;
 
-export function AdSlot({ slot, placement, className = "", lazy = false }: AdSlotProps) {
+export function AdSlot({
+  slot,
+  placement,
+  className = "",
+  lazy = false,
+  hideNear,
+}: AdSlotProps) {
+  const [nearHidden, setNearHidden] = useState(false);
+
+  useEffect(() => {
+    if (!hideNear || !("IntersectionObserver" in window)) return;
+    const targets = document.querySelectorAll(hideNear);
+    if (targets.length === 0) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target);
+        else visible.delete(e.target);
+      }
+      setNearHidden(visible.size > 0);
+    });
+    targets.forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, [hideNear]);
+
   const hostRef = useRef<HTMLDivElement>(null);
   // נקודת מעקב גלויה תמיד — המשבצת עצמה מוסתרת עד שיש באנר, ו-
   // IntersectionObserver לא מדווח על אלמנט שמוסתר ב-display:none.
@@ -103,7 +130,10 @@ export function AdSlot({ slot, placement, className = "", lazy = false }: AdSlot
   return (
     <>
       <div ref={sentinelRef} aria-hidden />
-      <aside className={`ad-slot ${className}`} aria-label="פרסומת">
+      <aside
+        className={`ad-slot ${className}${nearHidden ? " is-hidden" : ""}`}
+        aria-label="פרסומת"
+      >
         <p className="ad-label">פרסומת</p>
         <div ref={hostRef} className="ad-host" />
       </aside>
