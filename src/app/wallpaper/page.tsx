@@ -197,7 +197,7 @@ export default async function WallpaperGuidePage({
 
   return (
     <main data-theme="classic" className="bg-animated relative min-h-screen overflow-hidden">
-      {/* פרסומת צד — מסך מחשב רחב בלבד, מוצמדת לשמאל בשוליים שמחוץ לתוכן
+      {/* פרסומת צד — בכל מחשב, מוצמדת לשמאל (התוכן מצטמצם כדי לפנות לה מקום)
           (globals.css → .ad-side-pinned). במסך צר לא מרונדרת ולא נטענת. */}
       <WideSideAd placement="wallpaper-side" />
 

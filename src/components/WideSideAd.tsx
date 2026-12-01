@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { AdSlot } from "@/components/AdSlot";
 
-// באנר צד (story) מוצמד לשמאל — רק במסך מחשב רחב, שבו יש שוליים ריקים
-// ליד התוכן. במסך צר הרכיב לא מרונדר בכלל, כך שהסקריפט לא נטען ושום
-// דבר לא מכסה את התוכן. העיצוב: globals.css → .ad-side-pinned.
-const WIDE = "(min-width: 1280px) and (min-height: 700px)";
+// באנר צד (story) מוצמד לשמאל — בכל מחשב (1024px+ עם עכבר). כשאין מספיק
+// שוליים, התוכן מצטמצם סימטרית (globals.css). בטלפון ובטאבלט הרכיב לא
+// מרונדר בכלל, כך שהסקריפט לא נטען. העיצוב: globals.css → .ad-side-pinned.
+const WIDE = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
 export function WideSideAd({ placement }: { placement: string }) {
   const [wide, setWide] = useState(false);
