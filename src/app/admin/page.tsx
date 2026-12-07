@@ -1,20 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerClient } from "@/lib/supabase/server";
 import { getAdminPassword, isAdmin } from "@/lib/admin-auth";
-import { LoginForm } from "./LoginForm";
-import { logout } from "./actions";
 
 // ============================================================================
 // /admin — דף פרטי: כמה לחצו על הבאנרים, על איזה באנר, ולפי ימים.
 // הנתונים נאספים אצלנו (AdSlot → log_ad_click), ולכן הם אינדיקציה בלבד;
 // הספירה הקובעת לתשלום היא זו שבחשבון איזיקליק.
 // ============================================================================
-
-export const metadata: Metadata = {
-  title: "ניהול האתר",
-  robots: { index: false, follow: false },
-};
 
 export const dynamic = "force-dynamic";
 
@@ -162,13 +154,8 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ days?: string }>;
 }) {
-  if (!(await isAdmin())) {
-    return (
-      <main data-theme="classic" className="bg-animated flex min-h-screen items-center px-6 py-16">
-        <LoginForm />
-      </main>
-    );
-  }
+  // הכניסה עצמה ב-layout.tsx; כאן רק לא מחזירים נתונים בלי הרשאה.
+  if (!(await isAdmin())) return null;
 
   const { days: daysParam } = await searchParams;
   const days = RANGES.find((r) => String(r) === daysParam) ?? 30;
@@ -180,101 +167,91 @@ export default async function AdminPage({
   ]);
 
   return (
-    <main data-theme="classic" className="bg-animated min-h-screen px-6 py-12">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl font-bold">ניהול האתר</h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">ספירות באתר ולחיצות על באנרים</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <nav className="surface-card flex rounded-full p-1 text-sm" aria-label="טווח ימים">
-              {RANGES.map((r) => (
-                <Link
-                  key={r}
-                  href={`/admin?days=${r}`}
-                  className={`rounded-full px-4 py-1.5 transition ${
-                    r === days
-                      ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
-                      : "hover:bg-[var(--accent-soft)]"
-                  }`}
-                >
-                  {r} ימים
-                </Link>
-              ))}
-            </nav>
-            <form action={logout}>
-              <button
-                type="submit"
-                className="rounded-full px-4 py-2 text-sm text-[var(--muted)] transition hover:text-[var(--accent)]"
+    <div>
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-4xl font-bold">סקירה</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">ספירות באתר ולחיצות על באנרים</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <nav className="surface-card flex rounded-full p-1 text-sm" aria-label="טווח ימים">
+            {RANGES.map((r) => (
+              <Link
+                key={r}
+                href={`/admin?days=${r}`}
+                className={`rounded-full px-4 py-1.5 transition ${
+                  r === days
+                    ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
+                    : "hover:bg-[var(--accent-soft)]"
+                }`}
               >
-                יציאה
-              </button>
-            </form>
-          </div>
-        </header>
+                {r} ימים
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
 
-        {/* ספירות באתר */}
-        <section className="mb-10">
-          <h2 className="font-display mb-4 text-xl font-bold">ספירות באתר</h2>
-          {"error" in site ? (
-            <div className="surface-card rounded-2xl p-5 text-center text-sm">
-              <p className="font-semibold">לא הצלחנו לטעון את מספר הספירות.</p>
-              <p className="mt-1 text-[var(--muted)]">
-                ודאי שהמיגרציה 0012_retention.sql רצה ב-Supabase.
-              </p>
-              <p
-                dir="ltr"
-                className="mt-3 break-words rounded-lg bg-[var(--accent-soft)] px-3 py-2 font-mono text-xs"
-              >
-                {site.error}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label="סה״כ ספירות" value={site.total_countdowns} />
-              <Stat label="אירועים שעוד לא היו" value={site.upcoming_countdowns} />
-              <Stat label="אירועים שכבר היו" value={site.ended_countdowns} />
-              <Stat
-                label="ממתינות למחיקה"
-                value={site.due_for_deletion}
-                hint="עברו 3 חודשים מהאירוע"
-              />
-              <Stat label="נוצרו ב-7 ימים" value={site.created_last_7_days} />
-              <Stat label="נוצרו ב-30 ימים" value={site.created_last_30_days} />
-              <Stat label="ברכות בכל האתר" value={site.total_blessings} />
-            </div>
-          )}
-        </section>
-
-        <h2 className="font-display mb-1 text-xl font-bold">לחיצות על באנרים</h2>
-        <p className="mb-4 text-sm text-[var(--muted)]">
-          ספירה פנימית של האתר. הספירה הקובעת לתשלום היא זו שבחשבון איזיקליק.
-        </p>
-
-        {"error" in stats ? (
-          <div className="surface-card rounded-2xl p-6 text-center">
-            <p className="font-semibold">לא הצלחנו לטעון את הנתונים.</p>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              ודאי שהמיגרציה 0010_ad_clicks.sql רצה ב-Supabase, ושהסיסמה שנקבעה שם
-              (set_admin_password) זהה ל-ADMIN_PASSWORD ב-Vercel.
+      {/* ספירות באתר */}
+      <section className="mb-10">
+        <h2 className="font-display mb-4 text-xl font-bold">ספירות באתר</h2>
+        {"error" in site ? (
+          <div className="surface-card rounded-2xl p-5 text-center text-sm">
+            <p className="font-semibold">לא הצלחנו לטעון את מספר הספירות.</p>
+            <p className="mt-1 text-[var(--muted)]">
+              ודאי שהמיגרציה 0012_retention.sql רצה ב-Supabase.
             </p>
             <p
               dir="ltr"
               className="mt-3 break-words rounded-lg bg-[var(--accent-soft)] px-3 py-2 font-mono text-xs"
             >
-              {stats.error}
+              {site.error}
             </p>
           </div>
         ) : (
-          <>
-            <Dashboard rows={stats} days={days} />
-            <HoursSection hours={hours} days={days} />
-            <RecentSection recent={recent} />
-          </>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat label="סה״כ ספירות" value={site.total_countdowns} />
+            <Stat label="אירועים שעוד לא היו" value={site.upcoming_countdowns} />
+            <Stat label="אירועים שכבר היו" value={site.ended_countdowns} />
+            <Stat
+              label="ממתינות למחיקה"
+              value={site.due_for_deletion}
+              hint="עברו 3 חודשים מהאירוע"
+            />
+            <Stat label="נוצרו ב-7 ימים" value={site.created_last_7_days} />
+            <Stat label="נוצרו ב-30 ימים" value={site.created_last_30_days} />
+            <Stat label="ברכות בכל האתר" value={site.total_blessings} />
+          </div>
         )}
-      </div>
-    </main>
+      </section>
+
+      <h2 className="font-display mb-1 text-xl font-bold">לחיצות על באנרים</h2>
+      <p className="mb-4 text-sm text-[var(--muted)]">
+        ספירה פנימית של האתר. הספירה הקובעת לתשלום היא זו שבחשבון איזיקליק.
+      </p>
+
+      {"error" in stats ? (
+        <div className="surface-card rounded-2xl p-6 text-center">
+          <p className="font-semibold">לא הצלחנו לטעון את הנתונים.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            ודאי שהמיגרציה 0010_ad_clicks.sql רצה ב-Supabase, ושהסיסמה שנקבעה שם
+            (set_admin_password) זהה ל-ADMIN_PASSWORD ב-Vercel.
+          </p>
+          <p
+            dir="ltr"
+            className="mt-3 break-words rounded-lg bg-[var(--accent-soft)] px-3 py-2 font-mono text-xs"
+          >
+            {stats.error}
+          </p>
+        </div>
+      ) : (
+        <>
+          <Dashboard rows={stats} days={days} />
+          <HoursSection hours={hours} days={days} />
+          <RecentSection recent={recent} />
+        </>
+      )}
+    </div>
   );
 }
 

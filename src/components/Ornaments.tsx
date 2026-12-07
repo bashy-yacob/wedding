@@ -330,6 +330,36 @@ export function Trash({ className = "" }: { className?: string }) {
   );
 }
 
+/** משולש אזהרה — "דורש טיפול" (דף הניהול). */
+export function Warning({ className = "" }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="M12 3.5 21.5 20h-19z" />
+      <path d="M12 10v4.5M12 17.2v.1" />
+    </LineIcon>
+  );
+}
+
+/** שעון — "מתי רץ לאחרונה" (דף הניהול). */
+export function Clock({ className = "" }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </LineIcon>
+  );
+}
+
+/** חץ מעגלי — "הרצה מחדש / עכשיו" (דף הניהול). */
+export function Refresh({ className = "" }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+      <path d="M20 4.5v4h-4" />
+    </LineIcon>
+  );
+}
+
 /** לוח העתקה — "להעתקה / התחילו מכאן". */
 export function Clipboard({ className = "" }: { className?: string }) {
   return (

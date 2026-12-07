@@ -2,11 +2,14 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { runPurge } from "@/lib/purge";
 import {
   ADMIN_COOKIE,
   ADMIN_COOKIE_MAX_AGE,
   checkPassword,
   getAdminPassword,
+  isAdmin,
   newSessionValue,
 } from "@/lib/admin-auth";
 
@@ -37,4 +40,22 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export async function logout() {
   (await cookies()).delete({ name: ADMIN_COOKIE, path: "/admin" });
   redirect("/admin");
+}
+
+// ----------------------------------------------------------------------------
+// לשונית "מערכת": הרצת הניקוי ידנית (אותו ניקוי שה-Cron מריץ כל לילה).
+// ----------------------------------------------------------------------------
+export type RunPurgeState = {
+  done?: boolean;
+  ok?: boolean;
+  deleted?: number | null;
+  removedImages?: number | null;
+  error?: string;
+};
+
+export async function runPurgeNow(_prev: RunPurgeState): Promise<RunPurgeState> {
+  if (!(await isAdmin())) return { error: "צריך להיכנס מחדש." };
+  const r = await runPurge("manual");
+  revalidatePath("/admin", "layout");
+  return { done: true, ok: r.ok, deleted: r.deleted, removedImages: r.removedImages, error: r.error };
 }
