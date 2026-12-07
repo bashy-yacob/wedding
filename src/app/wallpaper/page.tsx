@@ -328,6 +328,19 @@ export default async function WallpaperGuidePage({
           </a>
           .
         </p>
+
+        {/* איך מבטלים — מסירים את האפליקציה מהגדרות המחשב */}
+        <div id="undo" className="surface-card mt-10 rounded-3xl p-6">
+          <h3 className="font-display mb-2 text-xl font-bold">איך מבטלים את הרקע</h3>
+          <p className="text-sm leading-relaxed text-[var(--muted)]">
+            רוצים לחזור לרקע הרגיל? מסירים את האפליקציה: בהגדרות של Windows נכנסים
+            ל<strong className="text-[var(--text)]">אפליקציות</strong>, אחר כך
+            ל<strong className="text-[var(--text)]">אפליקציות מותקנות</strong>, מחפשים
+            את <strong className="text-[var(--text)]">Lively Wallpaper</strong> ולוחצים
+            על <strong className="text-[var(--text)]">הסרת התקנה</strong>. הרקע הקודם
+            יחזור מיד.
+          </p>
+        </div>
       </section>
 
       <Divider className="my-6" />

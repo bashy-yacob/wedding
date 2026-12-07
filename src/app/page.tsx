@@ -28,7 +28,6 @@ import {
 } from "@/components/Ornaments";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { BoutiqueMotion } from "@/components/BoutiqueMotion";
-import { AdSlot } from "@/components/AdSlot";
 import { LANDINGS } from "@/lib/landings";
 import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
@@ -212,13 +211,6 @@ export default async function HomePage() {
           color: l.palette?.accent,
         }))}
       />
-
-      {/* פרסומת — במסך רחב קבועה בצד שמאל; במסך צר רצועה לפני השאלות (home.css) */}
-      <div className="b-ad-band">
-        <div className="b-container">
-          <AdSlot slot="story" className="b-ad" hideNear="#studio, body > footer" />
-        </div>
-      </div>
 
       <BoutiqueFaq items={FAQ} />
 

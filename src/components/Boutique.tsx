@@ -24,14 +24,21 @@ type Icon = ComponentType<{ className?: string }>;
 export function BoutiqueNav({
   links,
   createHref,
+  eventType,
 }: {
   links: { href: string; label: string }[];
   createHref: string;
+  /** בדפי נחיתה לאירוע (בר מצווה, ברית...) — סמל המותג מותאם לאירוע ולא טבעות */
+  eventType?: string;
 }) {
   return (
     <nav className="b-nav b-container">
       <Link href="/" className="b-brand">
-        <Rings className="h-[25px] w-10" />
+        {eventType && eventType !== "חתונה" ? (
+          <EventOrnament eventType={eventType} className="h-[25px] w-[25px]" />
+        ) : (
+          <Rings className="h-[25px] w-10" />
+        )}
         עד החתונה
       </Link>
       <div className="b-navlinks">
