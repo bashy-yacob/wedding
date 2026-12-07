@@ -29,14 +29,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     );
   }
 
-  // מספר על לשונית "מערכת": ספירות שממתינות למחיקה, או 1 אם הניקוי לא רץ.
+  // מספרים על הלשוניות: ספירות שממתינות למחיקה, ו-1 על "מערכת" אם הניקוי לא רץ.
   const status = await getPurgeStatus();
-  const systemBadge = isAdminError(status)
-    ? 0
-    : status.due_countdowns ||
-      (isAutoRunStale(status.last_auto_run_at, new Date()) || status.last_auto_run_ok === false
-        ? 1
-        : 0);
+  const badges = isAdminError(status)
+    ? { countdowns: 0, system: 0 }
+    : {
+        countdowns: status.due_countdowns,
+        system:
+          isAutoRunStale(status.last_auto_run_at, new Date()) || status.last_auto_run_ok === false
+            ? 1
+            : 0,
+      };
 
   return (
     <div data-theme="classic" className="admin min-h-screen">
@@ -49,7 +52,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               ניהול
             </span>
           </div>
-          <AdminNav systemBadge={systemBadge} />
+          <AdminNav badges={badges} />
           <form action={logout}>
             <button
               type="submit"

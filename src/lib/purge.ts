@@ -25,6 +25,36 @@ export type PurgeResult = {
   error?: string;
 };
 
+/**
+ * מוחק מ-Storage את תמונות ההזמנה שבתור ומנקה מהתור את מה שנמחק.
+ * משמש גם את הניקוי וגם את המחיקה הידנית של ספירות בדף הניהול.
+ */
+export async function drainImageQueue(): Promise<{
+  queued: number;
+  removed: number;
+  error?: string;
+}> {
+  const supabase = createServerClient();
+  const { data: queue, error: queueError } = await supabase.rpc("list_invitation_purge_queue");
+  if (queueError) return { queued: 0, removed: 0, error: queueError.message };
+
+  const paths = toPaths(queue);
+  if (!paths.length) return { queued: 0, removed: 0 };
+
+  const { data: removed, error: removeError } = await supabase.storage
+    .from("invitations")
+    .remove(paths);
+  if (removeError) return { queued: paths.length, removed: 0, error: removeError.message };
+
+  // מנקים מהתור רק את מה ש-Storage אישר שנמחק. מה שלא נמחק נשאר בתור
+  // וינוסה שוב בריצה הבאה.
+  const removedNames = (removed ?? []).map((f) => f.name).filter(Boolean);
+  if (removedNames.length) {
+    await supabase.rpc("clear_invitation_purge_queue", { p_paths: removedNames });
+  }
+  return { queued: paths.length, removed: removedNames.length };
+}
+
 async function purgeOnce(): Promise<PurgeResult> {
   const supabase = createServerClient();
   const result: PurgeResult = {
@@ -43,27 +73,10 @@ async function purgeOnce(): Promise<PurgeResult> {
   const { data: rolledUp } = await supabase.rpc("rollup_old_ad_clicks");
   result.rolledUpClicks = rolledUp == null ? null : Number(rolledUp);
 
-  const { data: queue, error: queueError } = await supabase.rpc("list_invitation_purge_queue");
-  if (queueError) return { ...result, error: queueError.message };
-
-  const paths = toPaths(queue);
-  result.queued = paths.length;
-  result.removedImages = 0;
-
-  if (paths.length) {
-    const { data: removed, error: removeError } = await supabase.storage
-      .from("invitations")
-      .remove(paths);
-    if (removeError) return { ...result, error: removeError.message };
-
-    // מנקים מהתור רק את מה ש-Storage אישר שנמחק. מה שלא נמחק נשאר בתור
-    // וינוסה שוב בריצה הבאה.
-    const removedNames = (removed ?? []).map((f) => f.name).filter(Boolean);
-    result.removedImages = removedNames.length;
-    if (removedNames.length) {
-      await supabase.rpc("clear_invitation_purge_queue", { p_paths: removedNames });
-    }
-  }
+  const drained = await drainImageQueue();
+  result.queued = drained.queued;
+  result.removedImages = drained.removed;
+  if (drained.error) return { ...result, error: drained.error };
 
   return { ...result, ok: true };
 }

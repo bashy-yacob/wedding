@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { isAdmin } from "@/lib/admin-auth";
 import {
+  getPageViews,
   getPurgeRuns,
   getPurgeStatus,
   isAdminError,
@@ -9,7 +10,11 @@ import {
 } from "@/lib/admin-data";
 import { isAutoRunStale, missingAutoNights } from "@/lib/purge-log";
 import { Check, Clock, Warning } from "@/components/Ornaments";
+import { ErrorBox } from "../_ui";
 import { RunPurgeButton } from "./RunPurgeButton";
+import { SyncTrafficButton } from "./SyncTrafficButton";
+import { trafficConfigured } from "@/lib/traffic";
+import { formatShortDay } from "@/lib/admin-range";
 
 // ============================================================================
 // /admin/system — האם הניקוי האוטומטי עובד: מתי רץ, מה ממתין, ויומן ריצות.
@@ -42,7 +47,11 @@ function ago(iso: string, now: Date): string {
 export default async function SystemPage() {
   if (!(await isAdmin())) return null;
 
-  const [status, runs] = await Promise.all([getPurgeStatus(), getPurgeRuns(30)]);
+  const [status, runs, views] = await Promise.all([
+    getPurgeStatus(),
+    getPurgeRuns(30),
+    getPageViews(7),
+  ]);
   const now = new Date();
 
   return (
@@ -50,7 +59,7 @@ export default async function SystemPage() {
       <h1 className="font-display text-4xl font-bold">מערכת</h1>
 
       {isAdminError(status) ? (
-        <ErrorBox error={status.error} />
+        <ErrorBox error={status.error} hint={MIGRATION_HINT} />
       ) : (
         <>
           <StatusCard status={status} now={now} />
@@ -71,17 +80,50 @@ export default async function SystemPage() {
         </>
       )}
 
+      <TrafficCard views={views} />
+
       <section className="admin-card overflow-x-auto">
         <h2 className="font-display px-5 pb-1.5 pt-4 text-[22px] font-bold">יומן ריצות</h2>
         {isAdminError(runs) ? (
           <div className="p-5">
-            <ErrorBox error={runs.error} />
+            <ErrorBox error={runs.error} hint={MIGRATION_HINT} />
           </div>
         ) : (
           <RunsTable runs={runs} now={now} />
         )}
       </section>
     </div>
+  );
+}
+
+function TrafficCard({ views }: { views: Awaited<ReturnType<typeof getPageViews>> }) {
+  const configured = trafficConfigured();
+  const lastDay =
+    !isAdminError(views) && views.length ? views.reduce((m, r) => (r.day > m ? r.day : m), views[0].day) : null;
+
+  return (
+    <section className="admin-card flex flex-wrap items-center gap-5 p-5">
+      <div className="min-w-[280px] flex-1">
+        <h2 className="font-display text-[22px] font-bold">כניסות מ-Vercel Analytics</h2>
+        {!configured ? (
+          <p className="mt-1 text-sm">
+            עוד לא מחובר. צריך להוסיף ב-Vercel את המשתנים VERCEL_ANALYTICS_TOKEN ו-VERCEL_PROJECT_ID
+            (ואת VERCEL_TEAM_ID אם הפרויקט בצוות), ואז לפרוס מחדש.
+          </p>
+        ) : isAdminError(views) ? (
+          <p className="mt-1 text-sm text-[var(--adm-danger-ink)]">
+            לא הצלחנו לקרוא את הכניסות השמורות. ודאי שהמיגרציה 0018 רצה.
+          </p>
+        ) : (
+          <p className="mt-1 text-sm">
+            {lastDay
+              ? `היום האחרון שנמשך: ${formatShortDay(lastDay)}. ה-Cron מושך כל לילה את 3 הימים האחרונים.`
+              : "מחובר, אבל עוד לא נמשכו נתונים. אפשר למשוך עכשיו את 30 הימים האחרונים."}
+          </p>
+        )}
+      </div>
+      {configured && <SyncTrafficButton />}
+    </section>
   );
 }
 
@@ -250,23 +292,5 @@ function RunRow({ run, cell, dash }: { run: PurgeRun; cell: string; dash: React.
         )}
       </td>
     </tr>
-  );
-}
-
-function ErrorBox({ error }: { error: string }) {
-  return (
-    <div className="admin-card p-5 text-center text-sm">
-      <p className="font-semibold">לא הצלחנו לטעון את הנתונים.</p>
-      <p className="mt-1 text-[var(--adm-muted)]">{MIGRATION_HINT}</p>
-      <details className="mt-3">
-        <summary className="cursor-pointer text-[var(--adm-muted)]">פרטים</summary>
-        <p
-          dir="ltr"
-          className="mt-2 break-words rounded-lg bg-[var(--accent-soft)] px-3 py-2 font-mono text-xs"
-        >
-          {error}
-        </p>
-      </details>
-    </div>
   );
 }

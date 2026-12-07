@@ -11,7 +11,7 @@ export function LoginForm() {
     <form action={action} className="surface-card mx-auto w-full max-w-sm rounded-3xl p-8 text-center">
       <Key className="mx-auto mb-3 h-8 w-8 text-[var(--accent)]" />
       <h1 className="font-display text-2xl font-bold">כניסת מנהלת</h1>
-      <p className="mt-1 text-sm text-[var(--muted)]">סטטיסטיקת לחיצות על הבאנרים</p>
+      <p className="mt-1 text-sm text-[var(--muted)]">ניהול האתר</p>
 
       <label className="mt-6 block text-right text-sm font-medium" htmlFor="password">
         סיסמה

@@ -72,3 +72,173 @@ export async function getPurgeRuns(limit = 30): Promise<PurgeRun[] | AdminError>
     return caught(e);
   }
 }
+
+// ----------------------------------------------------------------------------
+// עזר: קריאה ל-RPC עם הסיסמה, והחזרת שורות או { error }
+// ----------------------------------------------------------------------------
+async function rpcRows<T>(fn: string, args: Record<string, unknown> = {}): Promise<T[] | AdminError> {
+  try {
+    const { data, error } = await createServerClient().rpc(fn, {
+      p_password: getAdminPassword(),
+      ...args,
+    });
+    if (error) return rpcError(error);
+    return ((Array.isArray(data) ? data : data == null ? [] : [data]) as T[]) ?? [];
+  } catch (e) {
+    return caught(e);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// סקירה
+// ----------------------------------------------------------------------------
+export type SiteStats = {
+  total_countdowns: number;
+  upcoming_countdowns: number;
+  ended_countdowns: number;
+  due_for_deletion: number;
+  created_last_7_days: number;
+  created_last_30_days: number;
+  total_blessings: number;
+};
+
+export async function getSiteStats(): Promise<SiteStats | AdminError> {
+  const rows = await rpcRows<Record<string, unknown>>("get_site_stats");
+  if (isAdminError(rows)) return rows;
+  if (!rows[0]) return { error: "no data" };
+  return Object.fromEntries(Object.entries(rows[0]).map(([k, v]) => [k, Number(v)])) as SiteStats;
+}
+
+export type DailyActivity = { day: string; new_countdowns: number; new_blessings: number };
+
+export async function getDailyActivity(days: number): Promise<DailyActivity[] | AdminError> {
+  const rows = await rpcRows<DailyActivity>("get_daily_activity", { p_days: days });
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({
+    day: String(r.day),
+    new_countdowns: Number(r.new_countdowns),
+    new_blessings: Number(r.new_blessings),
+  }));
+}
+
+export type PageViewRow = { day: string; page: string; views: number; visitors: number | null };
+
+export async function getPageViews(days: number): Promise<PageViewRow[] | AdminError> {
+  const rows = await rpcRows<PageViewRow>("get_page_views", { p_days: days });
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({
+    day: String(r.day),
+    page: r.page,
+    views: Number(r.views),
+    visitors: r.visitors == null ? null : Number(r.visitors),
+  }));
+}
+
+// ----------------------------------------------------------------------------
+// פרסומות
+// ----------------------------------------------------------------------------
+export type AdStatRow = {
+  day: string;
+  slot: string;
+  campaign_id: string;
+  image_url: string | null;
+  clicks: number;
+};
+
+export async function getAdStats(days: number): Promise<AdStatRow[] | AdminError> {
+  const rows = await rpcRows<AdStatRow>("get_ad_click_stats", { p_days: days });
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({ ...r, day: String(r.day), clicks: Number(r.clicks) }));
+}
+
+export type AdHourRow = { hour: number; slot: string; clicks: number };
+
+export async function getAdHours(days: number): Promise<AdHourRow[] | AdminError> {
+  const rows = await rpcRows<AdHourRow>("get_ad_click_hours", { p_days: days });
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({ hour: Number(r.hour), slot: r.slot, clicks: Number(r.clicks) }));
+}
+
+export type RecentClick = { clicked_at: string; slot: string };
+
+export async function getRecentClicks(limit = 100): Promise<RecentClick[] | AdminError> {
+  return rpcRows<RecentClick>("get_recent_ad_clicks", { p_limit: limit });
+}
+
+// ----------------------------------------------------------------------------
+// ספירות וברכות
+// ----------------------------------------------------------------------------
+export type CountdownFilters = {
+  q?: string;
+  status?: "all" | "upcoming" | "ended" | "due";
+  type?: string;
+  theme?: string;
+  blessings?: "any" | "with" | "without";
+  sort?: "created" | "event" | "blessings";
+  page?: number;
+};
+
+export const COUNTDOWNS_PER_PAGE = 50;
+
+export type AdminCountdown = {
+  id: string;
+  slug: string;
+  display_names: string;
+  event_type: string;
+  wedding_date: string;
+  theme: string;
+  accent_color: string | null;
+  created_at: string;
+  has_invitation: boolean;
+  blessings_count: number;
+  total_count: number;
+};
+
+export async function listCountdowns(f: CountdownFilters): Promise<AdminCountdown[] | AdminError> {
+  const rows = await rpcRows<AdminCountdown>("admin_list_countdowns", {
+    p_search: f.q || null,
+    p_status: f.status ?? "all",
+    p_event_type: f.type || null,
+    p_theme: f.theme || null,
+    p_blessings: f.blessings ?? "any",
+    p_sort: f.sort ?? "created",
+    p_limit: COUNTDOWNS_PER_PAGE,
+    p_offset: Math.max(0, ((f.page ?? 1) - 1) * COUNTDOWNS_PER_PAGE),
+  });
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({
+    ...r,
+    wedding_date: String(r.wedding_date),
+    blessings_count: Number(r.blessings_count),
+    total_count: Number(r.total_count),
+  }));
+}
+
+export type Facet = { dimension: "event_type" | "theme"; value: string; n: number };
+
+export async function getCountdownFacets(): Promise<Facet[] | AdminError> {
+  const rows = await rpcRows<Facet>("admin_countdown_facets");
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({ ...r, n: Number(r.n) }));
+}
+
+export type AdminBlessing = {
+  id: string;
+  author_name: string;
+  message: string;
+  created_at: string;
+};
+
+export async function listBlessings(countdownId: string): Promise<AdminBlessing[] | AdminError> {
+  return rpcRows<AdminBlessing>("admin_list_blessings", { p_countdown_id: countdownId });
+}
+
+export type FoundBlessing = AdminBlessing & {
+  countdown_id: string;
+  slug: string;
+  display_names: string;
+};
+
+export async function searchBlessings(q: string): Promise<FoundBlessing[] | AdminError> {
+  return rpcRows<FoundBlessing>("admin_search_blessings", { p_query: q, p_limit: 50 });
+}
