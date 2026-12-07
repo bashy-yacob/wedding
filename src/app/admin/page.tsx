@@ -15,6 +15,7 @@ import { PAGE_GROUPS, pageGroupLabel } from "@/lib/traffic-groups";
 import { isAutoRunStale } from "@/lib/purge-log";
 import { trafficConfigured } from "@/lib/traffic";
 import { toHebrewDateString } from "@/lib/hebcal";
+import { groupEventTypes } from "@/lib/event-categories";
 import { Warning } from "@/components/Ornaments";
 import { BarList, ErrorBox, LineChart, PageHeader, RangePicker, Section, StatCard } from "./_ui";
 
@@ -206,16 +207,14 @@ export default async function OverviewPage({
             <p className="text-sm text-[var(--adm-muted)]">יופיע אחרי שיימשכו נתונים מ-Vercel.</p>
           )}
         </Section>
-        <Section title="ספירות פעילות לפי סוג אירוע">
+        <Section
+          title="ספירות פעילות לפי סוג אירוע"
+          sub="סוג האירוע נכתב בחופשיות, ולכן הניסוחים מקובצים לפי מילות מפתח."
+        >
           {isAdminError(facets) ? (
             <p className="text-sm text-[var(--adm-muted)]">לא הצלחנו לטעון.</p>
           ) : (
-            <BarList
-              tone="text"
-              items={facets
-                .filter((x) => x.dimension === "event_type")
-                .map((x) => ({ label: x.value, value: x.n }))}
-            />
+            <EventTypes rows={facets.filter((x) => x.dimension === "event_type")} />
           )}
         </Section>
       </div>
@@ -230,5 +229,37 @@ export default async function OverviewPage({
         </p>
       )}
     </div>
+  );
+}
+
+function EventTypes({ rows }: { rows: { value: string; n: number }[] }) {
+  const groups = groupEventTypes(rows);
+  const other = groups.find((g) => g.key === "other");
+  return (
+    <>
+      <BarList
+        tone="text"
+        items={groups.map((g) => ({
+          label: g.label,
+          value: g.n,
+          hint: g.key !== "other" && g.values.length > 1 ? `${g.values.length} ניסוחים` : undefined,
+        }))}
+      />
+      {other && other.values.length > 0 && (
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer text-[var(--adm-ink)]">
+            מה נכנס ל&quot;אחר&quot; ({num(other.values.length)} ניסוחים)
+          </summary>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {other.values.map((v) => (
+              <li key={v.value} className="admin-chip bg-[var(--adm-line-soft)]">
+                {v.value || "(ריק)"}
+                {v.n > 1 && <span className="mr-1 text-[var(--adm-muted)]">{v.n}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
   );
 }

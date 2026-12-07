@@ -1,5 +1,15 @@
 import Link from "next/link";
-import { ADMIN_RANGES, formatDayMonth, num } from "@/lib/admin-range";
+import {
+  ADMIN_RANGES,
+  MONTHS_BACK,
+  formatDayMonth,
+  monthLabel,
+  num,
+  recentMonths,
+  todayInIsrael,
+  type Period,
+} from "@/lib/admin-range";
+import { MonthSelect } from "./MonthSelect";
 
 // ============================================================================
 // _ui.tsx — רכיבי תצוגה משותפים ללשוניות דף הניהול (Server Components).
@@ -59,6 +69,67 @@ export function RangePicker({
         );
       })}
     </nav>
+  );
+}
+
+/**
+ * בורר תקופה עם חודשים קלנדריים: ימים אחרונים, "החודש", "חודש קודם",
+ * ובחירה של חודש אחר. שומר על שאר הפרמטרים בכתובת.
+ */
+export function PeriodPicker({
+  path,
+  period,
+  daysParam,
+  params = {},
+}: {
+  path: string;
+  period: Period;
+  daysParam?: number;
+  params?: Record<string, string | undefined>;
+}) {
+  const today = todayInIsrael();
+  const months = recentMonths(MONTHS_BACK, today);
+  const [thisMonth, lastMonth, ...older] = months;
+
+  const href = (extra: Record<string, string>) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
+    for (const [k, v] of Object.entries(extra)) q.set(k, v);
+    return `${path}?${q}`;
+  };
+
+  const pill = (active: boolean) =>
+    `rounded-full px-3.5 py-1.5 transition ${
+      active ? "bg-[var(--adm-ink)] font-bold text-[var(--on-accent)]" : "hover:bg-[var(--accent-soft)]"
+    }`;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <nav aria-label="לפי חודש" className="admin-card flex gap-1 rounded-full p-1 text-sm">
+        <Link href={href({ month: "this" })} aria-current={period.month === thisMonth ? "true" : undefined} className={pill(period.month === thisMonth)}>
+          החודש
+        </Link>
+        <Link href={href({ month: "prev" })} aria-current={period.month === lastMonth ? "true" : undefined} className={pill(period.month === lastMonth)}>
+          חודש קודם
+        </Link>
+      </nav>
+      <MonthSelect
+        path={path}
+        params={params}
+        value={period.month && older.includes(period.month) ? period.month : undefined}
+        months={older.map((ym) => ({ ym, label: monthLabel(ym) }))}
+      />
+      <nav aria-label="ימים אחרונים" className="admin-card flex gap-1 rounded-full p-1 text-sm">
+        {ADMIN_RANGES.map((r) => {
+          const active = !period.month && r.days === daysParam;
+          return (
+            <Link key={r.days} href={href({ days: String(r.days) })} aria-current={active ? "true" : undefined} className={pill(active)}>
+              {r.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }
 

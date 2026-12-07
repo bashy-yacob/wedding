@@ -138,7 +138,11 @@ export default async function CountdownsPage({ searchParams }: { searchParams: P
   const pages = Math.max(1, Math.ceil(total / COUNTDOWNS_PER_PAGE));
   const openCountdown = !isAdminError(list) ? list.find((c) => c.id === openId) : undefined;
 
-  const types = isAdminError(facets) ? [] : facets.filter((x) => x.dimension === "event_type");
+  // סוג האירוע נכתב בחופשיות — בתפריט רק הניסוחים הנפוצים (3 ומעלה);
+  // לשאר יש את החיפוש. סוג שנבחר נשאר בתפריט גם אם הוא נדיר.
+  const types = isAdminError(facets)
+    ? []
+    : facets.filter((x) => x.dimension === "event_type" && (x.n >= 3 || x.value === f.type));
 
   return (
     <div className="flex flex-col gap-5">

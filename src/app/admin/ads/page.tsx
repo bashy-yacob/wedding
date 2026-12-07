@@ -10,13 +10,14 @@ import {
 import {
   formatDayMonth,
   formatShortDay,
-  lastDays,
   num,
   parseDays,
+  parsePeriod,
   pctChange,
   shekel,
   sumByDays,
   todayInIsrael,
+  type Period,
 } from "@/lib/admin-range";
 import {
   AD_LOCATIONS,
@@ -26,7 +27,7 @@ import {
   summarizeCampaigns,
 } from "@/lib/ad-slots";
 import { Download } from "@/components/Ornaments";
-import { BarChart, ErrorBox, PageHeader, RangePicker, Section, StatCard } from "../_ui";
+import { BarChart, ErrorBox, PageHeader, PeriodPicker, Section, StatCard } from "../_ui";
 
 // ============================================================================
 // /admin/ads — לחיצות על באנרים: לפי מיקום, לפי קמפיין, לפי יום ולפי שעה.
@@ -43,21 +44,31 @@ const STALE_DAYS = 7; // קמפיין בלי לחיצות שבוע — כנרא�
 export default async function AdsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ days?: string; slot?: string }>;
+  searchParams: Promise<{ days?: string; month?: string; slot?: string }>;
 }) {
   if (!(await isAdmin())) return null;
 
   const sp = await searchParams;
+  const period = parsePeriod(sp);
   const days = parseDays(sp.days);
   const slot = sp.slot && /^[a-z][a-z0-9-]{0,39}$/.test(sp.slot) ? sp.slot : undefined;
+  // פרמטר התקופה כמו שהוא בכתובת — נשמר בכל הקישורים (מיקום, ייצוא)
+  const periodParam: Record<string, string> = period.month
+    ? { month: period.month }
+    : { days: String(days) };
+
+  // פירוט לפי שעות נשמר 30 יום: בחודש הנוכחי זה מדויק (מה-1 עד היום),
+  // בחודש שעבר כבר אין פירוט מלא, ולכן לא מציגים.
+  const thisMonth = todayInIsrael().slice(0, 7);
+  const hoursDays = period.month ? (period.month === thisMonth ? period.days.length : null) : days;
 
   const [stats, hours, recent] = await Promise.all([
-    getAdStats(days * 2),
-    getAdHours(days),
+    getAdStats(period.fetchDays),
+    hoursDays ? getAdHours(hoursDays) : Promise.resolve(null),
     getRecentClicks(100),
   ]);
 
-  const exportHref = `/admin/ads/export?days=${days}${slot ? `&slot=${slot}` : ""}`;
+  const exportHref = `/admin/ads/export?${new URLSearchParams({ ...periodParam, ...(slot ? { slot } : {}) })}`;
 
   return (
     <div className="flex flex-col gap-5">
@@ -65,7 +76,7 @@ export default async function AdsPage({
         title="פרסומות"
         sub="ספירה פנימית לאינדיקציה. הסכום הקובע לתשלום הוא בדוח של איזיקליק."
       >
-        <RangePicker path="/admin/ads" days={days} params={{ slot }} />
+        <PeriodPicker path="/admin/ads" period={period} daysParam={days} params={{ slot }} />
         <a href={exportHref} className="admin-btn" download>
           <Download className="h-4 w-4" />
           ייצוא CSV
@@ -75,10 +86,18 @@ export default async function AdsPage({
       {isAdminError(stats) ? (
         <ErrorBox error={stats.error} hint={HINT} />
       ) : (
-        <AdsBody stats={stats} days={days} slot={slot} />
+        <AdsBody stats={stats} period={period} periodParam={periodParam} slot={slot} />
       )}
 
-      <HoursSection hours={hours} days={days} slot={slot} />
+      {hours ? (
+        <HoursSection hours={hours} spanLabel={period.month ? period.label : days === 1 ? "היום" : `${Math.min(days, 30)} הימים האחרונים`} note={!period.month && days > 30} slot={slot} />
+      ) : (
+        <Section title="לחיצות לפי שעה">
+          <p className="text-sm text-[var(--adm-muted)]">
+            הפירוט לפי שעות נשמר 30 יום בלבד, ולכן הוא זמין רק לחודש הנוכחי ולטווחי ימים.
+          </p>
+        </Section>
+      )}
 
       <details className="admin-card p-5">
         <summary className="cursor-pointer font-medium text-[var(--adm-ink)]">
@@ -117,15 +136,18 @@ export default async function AdsPage({
 
 function AdsBody({
   stats,
-  days,
+  period,
+  periodParam,
   slot,
 }: {
   stats: AdStatRow[];
-  days: number;
+  period: Period;
+  periodParam: Record<string, string>;
   slot?: string;
 }) {
-  const current = lastDays(days);
-  const previous = lastDays(days, days);
+  const current = period.days;
+  const previous = period.prev;
+  const base = new URLSearchParams(periodParam).toString();
   const currentSet = new Set(current);
   const today = todayInIsrael();
 
@@ -155,7 +177,7 @@ function AdsBody({
           return (
             <Link
               key={loc}
-              href={active ? `/admin/ads?days=${days}` : `/admin/ads?days=${days}&slot=${loc}`}
+              href={active ? `/admin/ads?${base}` : `/admin/ads?${base}&slot=${loc}`}
               aria-pressed={active}
               className={`admin-card block px-4 py-3.5 transition hover:border-[var(--adm-ink)] ${
                 active ? "border-2 border-[var(--adm-ink)]" : ""
@@ -175,16 +197,30 @@ function AdsBody({
       {slot && (
         <p className="-mt-2 text-sm">
           מסונן לפי: <b>{slotLabel(slot)}</b> ·{" "}
-          <Link href={`/admin/ads?days=${days}`} className="text-[var(--adm-ink)] underline">
+          <Link href={`/admin/ads?${base}`} className="text-[var(--adm-ink)] underline">
             הצגת כל המיקומים
           </Link>
         </p>
       )}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label={`לחיצות ב-${days === 1 ? "היום" : `${days} ימים`}`} value={num(clicks)} pct={pctChange(clicks, prevClicks)} />
-        <StatCard label="היום" value={num(todayClicks)} />
-        <StatCard label="הכנסה משוערת" value={shekel(clicks * PRICE_PER_CLICK)} sub={`לפי ${PRICE_PER_CLICK} ש״ח ללחיצה`} />
+        <StatCard
+          label={`לחיצות · ${period.label}`}
+          value={num(clicks)}
+          pct={pctChange(clicks, prevClicks)}
+          sub={`מול ${period.prevLabel}: ${num(prevClicks)}`}
+        />
+        {current.includes(today) ? (
+          <StatCard label="היום" value={num(todayClicks)} />
+        ) : (
+          <StatCard label="ממוצע ליום" value={num(Math.round(clicks / Math.max(1, current.length)))} />
+        )}
+        <StatCard
+          label={`הכנסה משוערת · ${period.label}`}
+          value={shekel(clicks * PRICE_PER_CLICK)}
+          sub={`לפי ${PRICE_PER_CLICK} ש״ח ללחיצה`}
+          highlight={!!period.month}
+        />
       </div>
 
       <section className="admin-card overflow-x-auto">
@@ -246,15 +282,15 @@ function AdsBody({
         )}
       </section>
 
-      {days > 1 && (
-        <Section title="לחיצות לפי יום">
+      {current.length > 1 && (
+        <Section title="לחיצות לפי יום" sub={period.label}>
           <BarChart
             values={perDay}
             labels={daysAsc.map((d, i) =>
-              i === daysAsc.length - 1 ? "היום" : i % Math.ceil(daysAsc.length / 6) === 0 ? formatDayMonth(d) : null,
+              d === today ? "היום" : i % Math.ceil(daysAsc.length / 6) === 0 || i === daysAsc.length - 1 ? formatDayMonth(d) : null,
             )}
-            highlight={perDay.length - 1}
-            ariaLabel={`לחיצות לפי יום ב-${days} הימים האחרונים`}
+            highlight={daysAsc[daysAsc.length - 1] === today ? perDay.length - 1 : undefined}
+            ariaLabel={`לחיצות לפי יום, ${period.label}`}
           />
         </Section>
       )}
@@ -264,14 +300,15 @@ function AdsBody({
 
 function HoursSection({
   hours,
-  days,
+  spanLabel,
+  note,
   slot,
 }: {
   hours: Awaited<ReturnType<typeof getAdHours>>;
-  days: number;
+  spanLabel: string;
+  note: boolean;
   slot?: string;
 }) {
-  const span = Math.min(days, 30);
   if (isAdminError(hours)) {
     return (
       <Section title="לחיצות לפי שעה">
@@ -289,7 +326,7 @@ function HoursSection({
   return (
     <Section
       title="לחיצות לפי שעה"
-      sub={`${span === 1 ? "היום" : `${span} הימים האחרונים`}, לפי שעון ישראל${days > 30 ? " (פירוט לפי שעות נשמר 30 יום)" : ""}`}
+      sub={`${spanLabel}, לפי שעון ישראל${note ? " (פירוט לפי שעות נשמר 30 יום)" : ""}`}
     >
       <BarChart
         values={perHour}
