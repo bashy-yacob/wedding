@@ -1,6 +1,6 @@
 import { isAdmin } from "@/lib/admin-auth";
 import { getAdStats, isAdminError } from "@/lib/admin-data";
-import { lastDays, parseDays } from "@/lib/admin-range";
+import { lastDays, parsePeriod } from "@/lib/admin-range";
 import { PRICE_PER_CLICK, slotLabel } from "@/lib/ad-slots";
 
 // ============================================================================
@@ -21,13 +21,16 @@ export async function GET(request: Request) {
   if (!(await isAdmin())) return new Response("unauthorized", { status: 401 });
 
   const url = new URL(request.url);
-  const days = parseDays(url.searchParams.get("days") ?? undefined);
+  const period = parsePeriod({
+    days: url.searchParams.get("days") ?? undefined,
+    month: url.searchParams.get("month") ?? undefined,
+  });
   const slot = url.searchParams.get("slot");
 
-  const stats = await getAdStats(days);
+  const stats = await getAdStats(period.fetchDays);
   if (isAdminError(stats)) return new Response(stats.error, { status: 500 });
 
-  const inRange = new Set(lastDays(days));
+  const inRange = new Set(period.days);
   const rows = stats
     .filter((r) => inRange.has(r.day) && (!slot || r.slot === slot))
     .sort((a, b) => b.day.localeCompare(a.day) || b.clicks - a.clicks);
@@ -35,11 +38,20 @@ export async function GET(request: Request) {
   const lines = [
     ["יום", "מיקום", "קמפיין", "לחיצות", "הכנסה משוערת (ש״ח)"],
     ...rows.map((r) => [r.day, slotLabel(r.slot), r.campaign_id, r.clicks, (r.clicks * PRICE_PER_CLICK).toFixed(2)]),
+    [
+      `סה"כ ${period.label}`,
+      "",
+      "",
+      rows.reduce((s, r) => s + r.clicks, 0),
+      (rows.reduce((s, r) => s + r.clicks, 0) * PRICE_PER_CLICK).toFixed(2),
+    ],
   ].map((l) => l.map(csvCell).join(","));
 
   // BOM כדי שאקסל יפתח עברית נכון
   const body = "﻿" + lines.join("\r\n");
-  const name = `ad-clicks-${lastDays(1)[0]}-${days}d.csv`;
+  const name = period.month
+    ? `ad-clicks-${period.month}.csv`
+    : `ad-clicks-${lastDays(1)[0]}-${period.days.length}d.csv`;
 
   return new Response(body, {
     headers: {
