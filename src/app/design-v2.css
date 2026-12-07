@@ -34,7 +34,7 @@
 .v2[data-theme="gold"]::before,
 .v2[data-theme="midnight"]::before { mix-blend-mode: screen; opacity: 0.12; }
 
-.v2 > * { position: relative; }
+.v2 > *:not(.fixed) { position: relative; }
 
 .v2-hero {
   min-height: 100vh;
@@ -86,7 +86,7 @@
   animation: v2-pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) 1s both;
 }
 .v2-seal svg { width: 58px; height: 58px; }
-.v2-seal svg.v2-ornament { width: 46px; height: 46px; }
+.v2-seal svg.v2-ornament { width: 56px; height: 40px; }
 
 .v2-inner {
   position: relative;
@@ -267,3 +267,10 @@
 .v2-mini .v2-greg { font-size: 12px; }
 .v2-mini .v2-mazal { font-size: 36px; color: var(--accent); }
 .v2-mini .v2-creator-blessing { font-size: 14px; margin-top: 14px; }
+
+/* כפתורי השיתוף המשותפים בשורה אחת */
+.v2-actions > div { flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+
+/* ברכת היוצר יושבת על רקע הערכה — בערכת "נועז" הרקע בורדו, לכן בהירה */
+.v2[data-theme="royal"] .v2-hero > .v2-creator-blessing { color: #fff6f0; opacity: 1; }
+.v2-actions summary { border-width: 1px !important; }
