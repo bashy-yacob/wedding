@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Trash, LinkIcon } from "@/components/Ornaments";
 import { deleteCountdowns } from "../actions";
 
@@ -35,6 +35,25 @@ export function CountdownsTable({ rows }: { rows: CountdownRow[] }) {
   const [pending, startTransition] = useTransition();
 
   const allChecked = rows.length > 0 && rows.every((r) => selected.has(r.id));
+  const confirmBtn = useRef<HTMLButtonElement>(null);
+
+  // חלון האישור צף בתחתית המסך (ולא בראש הטבלה, שיכול להיות מחוץ למסך
+  // כשגוללים ברשימה ארוכה). מקבל פוקוס, ו-Escape סוגר אותו.
+  useEffect(() => {
+    if (!confirm) return;
+    confirmBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !pending) setConfirm(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirm, pending]);
+
+  useEffect(() => {
+    if (!message?.ok) return;
+    const t = setTimeout(() => setMessage(null), 6000);
+    return () => clearTimeout(t);
+  }, [message]);
 
   function toggle(id: string) {
     setSelected((s) => {
@@ -63,57 +82,6 @@ export function CountdownsTable({ rows }: { rows: CountdownRow[] }) {
 
   return (
     <div className="admin-card overflow-hidden">
-      {confirm && (
-        <div
-          role="alertdialog"
-          aria-labelledby="del-title"
-          className="flex flex-wrap items-center gap-3 border-b border-[var(--adm-danger-line)] bg-[var(--adm-danger-bg)] px-5 py-4"
-        >
-          <div className="min-w-[260px] flex-1">
-            <p id="del-title" className="font-bold text-[var(--adm-danger-ink)]">
-              {confirm.length === 1
-                ? `למחוק את הספירה של ${confirm[0].display_names}?`
-                : `למחוק ${confirm.length} ספירות?`}
-            </p>
-            <p className="mt-0.5 text-sm">
-              {blessingsInConfirm > 0 ? `יימחקו גם ${blessingsInConfirm} ברכות ותמונות ההזמנה. ` : "תמונות ההזמנה יימחקו גם הן. "}
-              אי אפשר לבטל את זה.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="admin-btn"
-            data-tone="danger"
-            disabled={pending}
-            onClick={() => runDelete(confirm)}
-          >
-            {pending ? "מוחקת..." : "כן, למחוק"}
-          </button>
-          <button
-            type="button"
-            className="admin-btn"
-            data-variant="ghost"
-            disabled={pending}
-            onClick={() => setConfirm(null)}
-          >
-            ביטול
-          </button>
-        </div>
-      )}
-
-      {message && (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={`border-b px-5 py-3 text-sm ${
-            message.ok
-              ? "border-[var(--adm-line)] bg-[var(--adm-ok-bg)] text-[var(--adm-ok)]"
-              : "border-[var(--adm-danger-line)] bg-[var(--adm-danger-bg)] text-[var(--adm-danger-ink)]"
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
-
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-right text-[13px] text-[var(--adm-muted)]">
@@ -239,6 +207,67 @@ export function CountdownsTable({ rows }: { rows: CountdownRow[] }) {
           <button type="button" className="text-[var(--adm-muted)] underline" onClick={() => setSelected(new Set())}>
             ניקוי הבחירה
           </button>
+        </div>
+      )}
+
+      {/* חלון אישור והודעת תוצאה — צפים בתחתית המסך, ליד מקום הלחיצה */}
+      {(confirm || message) && (
+        <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+          {confirm ? (
+            <div
+              role="alertdialog"
+              aria-labelledby="del-title"
+              aria-describedby="del-desc"
+              className="flex w-full max-w-2xl flex-wrap items-center gap-3 rounded-2xl border border-[var(--adm-danger-line)] bg-[var(--adm-danger-bg)] px-5 py-4 shadow-2xl"
+            >
+              <div className="min-w-[240px] flex-1">
+                <p id="del-title" className="font-bold text-[var(--adm-danger-ink)]">
+                  {confirm.length === 1
+                    ? `למחוק את הספירה של ${confirm[0].display_names}?`
+                    : `למחוק ${confirm.length} ספירות?`}
+                </p>
+                <p id="del-desc" className="mt-0.5 text-sm">
+                  {blessingsInConfirm > 0
+                    ? `יימחקו גם ${blessingsInConfirm} ברכות ותמונות ההזמנה. `
+                    : "תמונות ההזמנה יימחקו גם הן. "}
+                  אי אפשר לבטל את זה.
+                </p>
+              </div>
+              <button
+                ref={confirmBtn}
+                type="button"
+                className="admin-btn"
+                data-tone="danger"
+                disabled={pending}
+                onClick={() => runDelete(confirm)}
+              >
+                {pending ? "מוחקת..." : "כן, למחוק"}
+              </button>
+              <button
+                type="button"
+                className="admin-btn"
+                data-variant="ghost"
+                disabled={pending}
+                onClick={() => setConfirm(null)}
+              >
+                ביטול
+              </button>
+            </div>
+          ) : message ? (
+            <p
+              role={message.ok ? "status" : "alert"}
+              className={`flex w-full max-w-2xl items-center justify-between gap-3 rounded-2xl border px-5 py-3 text-sm shadow-2xl ${
+                message.ok
+                  ? "border-[var(--adm-line)] bg-[var(--adm-ok-bg)] text-[var(--adm-ok)]"
+                  : "border-[var(--adm-danger-line)] bg-[var(--adm-danger-bg)] text-[var(--adm-danger-ink)]"
+              }`}
+            >
+              {message.text}
+              <button type="button" className="underline" onClick={() => setMessage(null)}>
+                סגירה
+              </button>
+            </p>
+          ) : null}
         </div>
       )}
     </div>
