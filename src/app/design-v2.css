@@ -244,3 +244,26 @@
   font-size: clamp(48px, 11vw, 96px);
   line-height: 1.05;
 }
+
+/* טקסטים עם גרדיאנט בעיצוב הישן הופכים לצבע דגש אחיד בנייר */
+.v2 .accent-gradient-text {
+  background: none;
+  -webkit-text-fill-color: var(--accent);
+  color: var(--accent);
+}
+.v2 .font-display { font-weight: 500; }
+.v2 .reveal { animation-duration: 0.6s; }
+
+/* תצוגה מקדימה קטנה בטופס */
+.v2-mini { background: var(--bg-2); }
+.v2-mini .v2-card { padding: 48px 14px 18px; }
+.v2-mini .v2-seal { width: 64px; height: 64px; top: -32px; margin-left: -32px; }
+.v2-mini .v2-seal svg { width: 40px; height: 40px; }
+.v2-mini .v2-names { font-size: 28px; }
+.v2-mini .v2-num { font-size: 26px; }
+.v2-mini .v2-label { font-size: 12px; }
+.v2-mini .v2-eyebrow { font-size: 13px; }
+.v2-mini .v2-date { font-size: 20px; }
+.v2-mini .v2-greg { font-size: 12px; }
+.v2-mini .v2-mazal { font-size: 36px; color: var(--accent); }
+.v2-mini .v2-creator-blessing { font-size: 14px; margin-top: 14px; }

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import "@/app/design-v2.css";
 import { ThemePicker } from "@/components/ThemePicker";
 import { CustomDesignPicker } from "@/components/CustomDesignPicker";
 import { HebrewDateInput, type HebrewDateValue } from "@/components/HebrewDateInput";
@@ -40,6 +41,8 @@ export interface CountdownFormInitial {
   allowBlessings: boolean;
   invitationPath: string | null;
   invitationPreview: string | null;
+  /** גרסת העיצוב של הספירה הקיימת (עריכה). ביצירה — חדשה = 2 */
+  designVersion?: 1 | 2;
 }
 
 interface CountdownFormProps {
@@ -125,7 +128,7 @@ export function CountdownForm({
   const customStyle = customThemeVars({ accentColor, fontKey }) as React.CSSProperties;
 
   return (
-    <main data-theme={theme} style={customStyle} className="bg-animated min-h-screen">
+    <main data-theme={theme} data-design="2" style={customStyle} className="v2 min-h-screen">
       <div className="mx-auto max-w-5xl px-6 py-12">
         <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--accent)]">
           → חזרה
@@ -364,6 +367,7 @@ export function CountdownForm({
               fontKey={fontKey}
               showGregorian={showGregorian}
               invitationPreview={invitationPreview}
+              design={initial?.designVersion ?? 2}
             />
 
             {/* פרסומת ריבועית מתחת לתצוגה המקדימה — בדף היצירה בלבד (showAd) */}

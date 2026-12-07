@@ -69,6 +69,7 @@ export default async function EditPage({
         fontKey: countdown.font_key,
         showGregorian: countdown.show_gregorian,
         allowBlessings: countdown.allow_blessings,
+        designVersion: countdown.design_version === 2 ? 2 : 1,
         invitationPath: countdown.invitation_path,
         invitationPreview: countdown.invitation_path
           ? invitationPublicUrl(countdown.invitation_path)

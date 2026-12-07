@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PaperMessage, paperPrimary, paperGhost } from "@/components/PaperMessage";
 
 export default function Error({
   error,
@@ -10,30 +11,17 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main data-theme="classic" className="bg-animated flex min-h-screen items-center justify-center px-6">
-      <div className="text-center">
-        <h1 className="font-display mb-4 text-3xl font-bold">משהו השתבש</h1>
-        <p className="mb-4 text-[var(--muted)]">אירעה שגיאה. נסו שוב.</p>
-        {error.digest && (
-          <p className="mb-8 text-xs text-[var(--muted)]/70">
-            קוד שגיאה: {error.digest}
-          </p>
-        )}
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={reset}
-            className="rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-white"
-          >
-            ניסיון נוסף
-          </button>
-          <Link
-            href="/"
-            className="rounded-full border border-black/15 px-6 py-3 font-medium"
-          >
-            לדף הבית
-          </Link>
-        </div>
-      </div>
-    </main>
+    <PaperMessage
+      title="משהו השתבש"
+      body="אירעה שגיאה. נסו שוב."
+      note={error.digest ? `קוד שגיאה: ${error.digest}` : undefined}
+    >
+      <button onClick={reset} className={paperPrimary}>
+        ניסיון נוסף
+      </button>
+      <Link href="/" className={paperGhost}>
+        לדף הבית
+      </Link>
+    </PaperMessage>
   );
 }

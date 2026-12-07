@@ -8,6 +8,7 @@ import { CountdownClient } from "../CountdownClient";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { EventOrnament } from "@/components/Ornaments";
 import { customThemeVars } from "@/lib/themes";
+import "../../../design-v2.css";
 
 async function getCountdown(slug: string): Promise<Countdown | null> {
   try {
@@ -53,6 +54,43 @@ export default async function WallpaperCountdownPage({
     accentColor: countdown.accent_color,
     fontKey: countdown.font_key,
   }) as React.CSSProperties;
+
+  // ספירה בעיצוב החדש — כרטיס נייר ממורכז על רקע הערכה, בלי כפתורים.
+  if (countdown.design_version === 2) {
+    return (
+      <main
+        data-theme={countdown.theme}
+        data-design="2"
+        style={customStyle}
+        className="v2 flex h-screen w-screen items-center justify-center overflow-hidden px-6"
+      >
+        <article className="v2-card v2-wall" style={{ marginTop: 0 }}>
+          <div className="v2-seal" aria-hidden="true">
+            <EventOrnament eventType={eventType} className="v2-ornament" />
+          </div>
+          <div className="v2-inner">
+            <span className="v2-eyebrow">הספירה ל{eventType} של</span>
+            <h1 className="v2-names">{countdown.display_names}</h1>
+            <CountdownClient
+              weddingDate={countdown.wedding_date}
+              weddingTime={countdown.wedding_time}
+              displayNames={countdown.display_names}
+              eventType={eventType}
+              blessing={countdown.blessing}
+              design={2}
+            />
+            <div className="v2-rule" aria-hidden="true">
+              <span />
+              <svg viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" /></svg>
+              <span />
+            </div>
+            <p className="v2-date">{hebrewDate}</p>
+            {countdown.show_gregorian && <p className="v2-greg">{gregorianDate}</p>}
+          </div>
+        </article>
+      </main>
+    );
+  }
 
   return (
     <main

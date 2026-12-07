@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import "../design-v2.css";
 import { Rings } from "@/components/Ornaments";
 import { CONTACT_EMAIL, gmailComposeUrl } from "@/lib/contact";
 
@@ -27,7 +28,7 @@ const UPDATED = "29.11.2026";
 
 export default function PolicyPage() {
   return (
-    <main data-theme="classic" className="bg-animated min-h-screen px-6 py-14">
+    <main data-theme="classic" data-design="2" className="v2 min-h-screen px-6 py-14">
       <article className="mx-auto max-w-2xl">
         <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--accent)]">
           → חזרה לדף הבית
