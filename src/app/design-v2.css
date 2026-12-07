@@ -274,3 +274,14 @@
 /* ברכת היוצר יושבת על רקע הערכה — בערכת "נועז" הרקע בורדו, לכן בהירה */
 .v2[data-theme="royal"] .v2-hero > .v2-creator-blessing { color: #fff6f0; opacity: 1; }
 .v2-actions summary { border-width: 1px !important; }
+
+/* כרטיס דמו משובץ בדף הבית ובדפי הנחיתה — בלי רקע עמוד משלו */
+.v2-embed { background: transparent; min-height: 0; overflow: visible; }
+.v2-embed::before { display: none; }
+.v2-embed .v2-card { margin-top: 44px; max-width: 640px; padding-top: 58px; }
+.v2-embed .v2-names { font-size: clamp(34px, 5vw, 56px); }
+.v2-embed .v2-num { font-size: clamp(30px, 5vw, 52px); }
+.v2-embed .v2-label { font-size: 14px; }
+.v2-embed .v2-date { font-size: clamp(22px, 3vw, 30px); }
+.v2-embed { padding-top: 16px; }
+.v2-embed { --v2-seal: #17222f; --accent-2: color-mix(in srgb, var(--accent) 70%, white); }

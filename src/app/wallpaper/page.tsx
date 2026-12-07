@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FloatingBackground } from "@/components/FloatingBackground";
 import {
   Divider,
   Rings,
@@ -10,6 +9,7 @@ import {
   Check,
 } from "@/components/Ornaments";
 import { WallpaperLinkBox } from "./WallpaperLinkBox";
+import "../design-v2.css";
 import { WideSideAd } from "@/components/WideSideAd";
 
 export const metadata: Metadata = {
@@ -196,7 +196,7 @@ export default async function WallpaperGuidePage({
   };
 
   return (
-    <main data-theme="classic" className="bg-animated relative min-h-screen overflow-hidden">
+    <main data-theme="classic" data-design="2" className="v2 relative min-h-screen overflow-hidden">
       {/* פרסומת צד — בכל מחשב, מוצמדת לשמאל (התוכן מצטמצם כדי לפנות לה מקום)
           (globals.css → .ad-side-pinned). במסך צר לא מרונדרת ולא נטענת. */}
       <WideSideAd placement="wallpaper-side" />
@@ -205,7 +205,6 @@ export default async function WallpaperGuidePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <FloatingBackground />
 
       {/* ------------------------------- Hero ------------------------------- */}
       <section className="mx-auto flex max-w-3xl flex-col items-center px-6 pt-14 pb-6 text-center">

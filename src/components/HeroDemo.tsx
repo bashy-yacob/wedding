@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { getCountdownState, type CountdownState } from "@/lib/time";
 import { toGregorianString, toHebrewDateString } from "@/lib/hebcal";
-import { Diamond } from "./Ornaments";
+import { EventOrnament } from "./Ornaments";
+import "@/app/design-v2.css";
 
 // כרטיס דמו חי לדף הבית ולדפי הנחיתה — תאריך יעד daysAhead ימים קדימה,
 // מחושב רק אחרי mount כדי להימנע מאי-התאמת hydration. התאריך העברי נגזר
@@ -47,24 +48,33 @@ export function HeroDemo({
     : null;
 
   return (
-    <div className="b-count-card">
-      <p className="b-card-kicker">הספירה ל{eventType} של</p>
-      <p className="b-names b-display">{names}</p>
+    <div data-design="2" className="v2 v2-embed">
+      <article className="v2-card" style={{ animation: "none" }}>
+        <div className="v2-seal" aria-hidden="true">
+          <EventOrnament eventType={eventType} className="v2-ornament" />
+        </div>
+        <div className="v2-inner">
+          <span className="v2-eyebrow">הספירה ל{eventType} של</span>
+          <p className="v2-names">{names}</p>
 
-      <div className="b-clock" dir="ltr">
-        {units?.map((u) => (
-          <div key={u.label} className="b-clock-item">
-            <div className="b-digits">{u.value}</div>
-            <small>{u.label}</small>
+          <div className="v2-units" dir="ltr">
+            {(units ?? []).map((u) => (
+              <div key={u.label} className="v2-unit">
+                <span className="v2-num">{u.value}</span>
+                <span className="v2-label">{u.label}</span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
 
-      <div className="b-divider">
-        <Diamond className="h-5 w-5" />
-      </div>
-      <p className="b-heb-date">{weddingDate ? toHebrewDateString(weddingDate) : " "}</p>
-      <p className="b-greg-date">{weddingDate ? toGregorianString(weddingDate) : " "}</p>
+          <div className="v2-rule" aria-hidden="true">
+            <span />
+            <svg viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" /></svg>
+            <span />
+          </div>
+          <p className="v2-date">{weddingDate ? toHebrewDateString(weddingDate) : " "}</p>
+          <p className="v2-greg">{weddingDate ? toGregorianString(weddingDate) : " "}</p>
+        </div>
+      </article>
     </div>
   );
 }
