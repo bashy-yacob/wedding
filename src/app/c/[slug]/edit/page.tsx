@@ -45,7 +45,15 @@ export default async function EditPage({
 
   return (
     <>
-    <EditTokenKeeper slug={slug} token={token} />
+    <EditTokenKeeper
+      slug={slug}
+      token={token}
+      remember={{
+        names: countdown.display_names,
+        eventType: countdown.event_type || "חתונה",
+        date: countdown.wedding_date,
+      }}
+    />
     <div className="px-6 pt-6">
       <DesignNotice slug={slug} version={countdown.design_version ?? 1} token={token} />
     </div>

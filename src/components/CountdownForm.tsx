@@ -54,6 +54,8 @@ interface CountdownFormProps {
   /** ערכים התחלתיים — לעריכה בלבד. בהיעדרם הטופס ריק (יצירה). */
   initial?: CountdownFormInitial;
   /** מפתח העריכה — נשלח כשדה נסתר במצב עריכה בלבד. */
+  /** תוכן מעל הטופס (למשל "כבר יצרתם ספירה" בדף היצירה) */
+  notice?: React.ReactNode;
   editToken?: string;
   /** סוג אירוע למילוי-מראש (מגיע מדפי הנחיתה, למשל ?event=בר מצווה). */
   defaultEventType?: string;
@@ -74,6 +76,7 @@ export function CountdownForm({
   editToken,
   defaultEventType,
   showAd = false,
+  notice,
 }: CountdownFormProps) {
   const isEdit = Boolean(editToken);
 
@@ -148,6 +151,8 @@ export function CountdownForm({
             <p>ממלאים כמה פרטים, בוחרים עיצוב, ומקבלים קישור ייחודי. בלי הרשמה, בחינם.</p>
           )}
         </div>
+
+        {notice}
 
         <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
           {/* ------------------------ תצוגה מקדימה חיה ------------------------ */}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setDesignVersion } from "@/app/c/[slug]/design-actions";
 import { Sparkles } from "@/components/Ornaments";
+import { rememberCountdown } from "@/lib/my-countdowns";
 
 // ============================================================================
 // הודעות גרסת העיצוב — מוצגות ליוצר הספירה בלבד (מי ששמר את מפתח העריכה).
@@ -31,8 +32,20 @@ export function saveEditToken(slug: string, token: string) {
   }
 }
 
-export function EditTokenKeeper({ slug, token }: { slug: string; token: string }) {
-  useEffect(() => saveEditToken(slug, token), [slug, token]);
+export function EditTokenKeeper({
+  slug,
+  token,
+  remember,
+}: {
+  slug: string;
+  token: string;
+  /** פרטי הספירה — כדי שדף היצירה במכשיר הזה יציע לחזור אליה */
+  remember?: { names: string; eventType: string; date: string };
+}) {
+  useEffect(() => {
+    saveEditToken(slug, token);
+    if (remember) rememberCountdown({ slug, token, ...remember });
+  }, [slug, token, remember?.names, remember?.eventType, remember?.date]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 

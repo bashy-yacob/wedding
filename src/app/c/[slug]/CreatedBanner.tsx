@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles, Key, Check } from "@/components/Ornaments";
+import { Sparkles, Key, Check, Palette } from "@/components/Ornaments";
 import { saveEditToken } from "@/components/DesignNotice";
+import { rememberCountdown } from "@/lib/my-countdowns";
 
 interface CreatedBannerProps {
   slug: string;
   editToken: string;
+  names: string;
+  eventType: string;
+  weddingDate: string;
 }
 
 // בנר ההצלחה שמוצג מיד אחרי יצירת הספירה. מציג שני קישורים נפרדים וברורים:
 // קישור שיתוף (לכולם) וקישור עריכה (סודי, ליוצר). מדגיש לשמור על קישור העריכה.
-export function CreatedBanner({ slug, editToken }: CreatedBannerProps) {
+export function CreatedBanner({ slug, editToken, names, eventType, weddingDate }: CreatedBannerProps) {
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
@@ -21,7 +25,9 @@ export function CreatedBanner({ slug, editToken }: CreatedBannerProps) {
     window.history.replaceState(null, "", `/c/${slug}`);
     // שומרים את המפתח בדפדפן היוצר כדי שיוכל לנהל את גרסת העיצוב מהעמוד הציבורי.
     saveEditToken(slug, editToken);
-  }, [slug, editToken]);
+    // זוכרים את הספירה במכשיר — דף היצירה יציע לערוך אותה במקום ליצור שוב.
+    rememberCountdown({ slug, token: editToken, names, eventType, date: weddingDate });
+  }, [slug, editToken, names, eventType, weddingDate]);
 
   const shareUrl = origin ? `${origin}/c/${slug}` : "";
   const editUrl = origin ? `${origin}/c/${slug}/edit?token=${editToken}` : "";
@@ -31,6 +37,20 @@ export function CreatedBanner({ slug, editToken }: CreatedBannerProps) {
       <p className="flex items-center justify-center gap-2 text-center font-semibold">
         הספירה נוצרה!
         <Sparkles className="h-5 w-5 text-[var(--accent)]" />
+      </p>
+
+      {/* שינוי עיצוב/פרטים — באותה ספירה, בלי ליצור חדשה (ואותו קישור שיתוף) */}
+      {editUrl && (
+        <a
+          href={`/c/${slug}/edit?token=${editToken}`}
+          className="mt-4 flex items-center justify-center gap-2 rounded-full border border-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
+        >
+          <Palette className="h-4 w-4" />
+          לשנות עיצוב, צבע או פרטים
+        </a>
+      )}
+      <p className="mt-1.5 text-center text-xs text-[var(--muted)]">
+        אין צורך ליצור ספירה חדשה. השינויים נשמרים באותה ספירה, וקישור השיתוף נשאר זהה.
       </p>
 
       <div className="mt-4 space-y-4">

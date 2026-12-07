@@ -67,7 +67,13 @@ export function PageV2({
       <section className="v2-hero">
         <div className="mx-auto w-full max-w-3xl">
           <DesignNotice slug={slug} version={countdown.design_version ?? 2} previewing={previewing} />
-          {created && token && <CreatedBanner slug={slug} editToken={token} />}
+          {created && token && <CreatedBanner
+              slug={slug}
+              editToken={token}
+              names={countdown.display_names}
+              eventType={eventType}
+              weddingDate={countdown.wedding_date}
+            />}
           {updated && (
             <div className="surface-card mx-auto mb-6 max-w-2xl p-5 text-center">
               <p className="flex items-center justify-center gap-1.5 font-semibold">

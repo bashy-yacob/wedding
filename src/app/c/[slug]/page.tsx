@@ -152,7 +152,13 @@ export default async function CountdownPage({
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">
         <div className="mx-auto w-full max-w-2xl">
           <DesignNotice slug={slug} version={1} />
-          {created && token && <CreatedBanner slug={slug} editToken={token} />}
+          {created && token && <CreatedBanner
+              slug={slug}
+              editToken={token}
+              names={countdown.display_names}
+              eventType={eventType}
+              weddingDate={countdown.wedding_date}
+            />}
 
           {updated && (
             <div className="surface-card reveal mb-8 rounded-2xl p-5 text-center">
