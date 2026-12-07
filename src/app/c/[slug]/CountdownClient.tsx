@@ -13,6 +13,8 @@ interface CountdownClientProps {
   displayNames: string;
   eventType?: string;
   blessing: string | null;
+  /** 2 = העיצוב החדש (הזמנת נייר) */
+  design?: 1 | 2;
 }
 
 export function CountdownClient({
@@ -21,6 +23,7 @@ export function CountdownClient({
   displayNames,
   eventType = "חתונה",
   blessing,
+  design = 1,
 }: CountdownClientProps) {
   // חישוב ראשוני זהה לשרת כדי למנוע הבהוב hydration
   const [state, setState] = useState<CountdownState>(() =>
@@ -50,6 +53,18 @@ export function CountdownClient({
           ? `${displayNames} נישאו בשעה טובה`
           : `ה${eventType} של ${displayNames} בשעה טובה`;
 
+    if (design === 2) {
+      return (
+        <div className="v2-celebrate w-full">
+          <p className="v2-mazal">מזל טוב!</p>
+          <p className="mt-3 text-xl text-[var(--muted)]">{subtitle}</p>
+          {blessing && (
+            <p className="v2-creator-blessing">{blessing}</p>
+          )}
+        </div>
+      );
+    }
+
     return (
       <motion.div
         initial={{ scale: 0.92, opacity: 0 }}
@@ -70,6 +85,25 @@ export function CountdownClient({
   }
 
   const r = state.remaining!;
+  if (design === 2) {
+    const p2 = (n: number) => String(n).padStart(2, "0");
+    const units = [
+      [String(r.days), "ימים"],
+      [p2(r.hours), "שעות"],
+      [p2(r.minutes), "דקות"],
+      [p2(r.seconds), "שניות"],
+    ];
+    return (
+      <div dir="ltr" className="v2-units">
+        {units.map(([v, l]) => (
+          <div key={l} className="v2-unit">
+            <span className="v2-num">{v}</span>
+            <span className="v2-label">{l}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <CountdownDisplay
       days={r.days}

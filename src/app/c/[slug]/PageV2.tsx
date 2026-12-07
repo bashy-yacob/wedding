@@ -1,0 +1,156 @@
+import Link from "next/link";
+import type { Countdown, Blessing } from "@/types/db";
+import { CountdownClient } from "./CountdownClient";
+import { CreatedBanner } from "./CreatedBanner";
+import { BlessingsWall } from "./BlessingsWall";
+import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
+import { DonationCTA } from "@/components/DonationCTA";
+import { AdSlot } from "@/components/AdSlot";
+import { InvitationView } from "@/components/InvitationView";
+import { WallpaperChip } from "@/components/WallpaperChip";
+import { AddToCalendar } from "@/components/AddToCalendar";
+import { Check, EventOrnament } from "@/components/Ornaments";
+import { DesignNotice } from "@/components/DesignNotice";
+import { invitationPublicUrl } from "@/lib/storage";
+import { customThemeVars } from "@/lib/themes";
+import "../../design-v2.css";
+
+interface Props {
+  countdown: Countdown;
+  blessings: Blessing[];
+  slug: string;
+  eventType: string;
+  hebrewDate: string;
+  gregorianDate: string;
+  baseUrl: string;
+  showCreatorBlessing: boolean;
+  created?: string;
+  token?: string;
+  updated?: string;
+  previewing: boolean;
+  deletionNotice: React.ReactNode;
+}
+
+// עיצוב גרסה 2 — "הזמנת נייר": כרטיס נייר עם מסגרת כפולה וחותם, ספירה בקווי שיער.
+export function PageV2({
+  countdown,
+  blessings,
+  slug,
+  eventType,
+  hebrewDate,
+  gregorianDate,
+  baseUrl,
+  showCreatorBlessing,
+  created,
+  token,
+  updated,
+  previewing,
+  deletionNotice,
+}: Props) {
+  const customStyle = customThemeVars({
+    accentColor: countdown.accent_color,
+    fontKey: countdown.font_key,
+  }) as React.CSSProperties;
+
+  return (
+    <main data-theme={countdown.theme} data-design="2" style={customStyle} className="v2 min-h-screen">
+      <WallpaperChip slug={slug} />
+
+      <section className="v2-hero">
+        <div className="mx-auto w-full max-w-3xl">
+          <DesignNotice slug={slug} version={countdown.design_version ?? 2} previewing={previewing} />
+          {created && token && <CreatedBanner slug={slug} editToken={token} />}
+          {updated && (
+            <div className="surface-card mx-auto mb-6 max-w-2xl p-5 text-center">
+              <p className="flex items-center justify-center gap-1.5 font-semibold">
+                <Check className="h-4 w-4 text-[var(--accent)]" />
+                השינויים נשמרו
+              </p>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                הספירה עודכנה. קישור השיתוף נשאר זהה.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <article className="v2-card">
+          <div className="v2-seal" aria-hidden="true">
+            <EventOrnament eventType={eventType} className="v2-ornament" />
+          </div>
+
+          <div className="v2-inner">
+            <span className="v2-eyebrow">הספירה ל{eventType} של</span>
+            <h1 className="v2-names">{countdown.display_names}</h1>
+
+            <CountdownClient
+              weddingDate={countdown.wedding_date}
+              weddingTime={countdown.wedding_time}
+              displayNames={countdown.display_names}
+              eventType={eventType}
+              blessing={countdown.blessing}
+              design={2}
+            />
+
+            <div className="v2-rule" aria-hidden="true">
+              <span />
+              <svg viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" /></svg>
+              <span />
+            </div>
+            <p className="v2-date">{hebrewDate}</p>
+            {countdown.show_gregorian && <p className="v2-greg">{gregorianDate}</p>}
+
+            <div className="v2-actions">
+              <AddToCalendar
+                slug={slug}
+                displayNames={countdown.display_names}
+                eventType={eventType}
+                weddingDate={countdown.wedding_date}
+                weddingTime={countdown.wedding_time}
+                hebrewDate={hebrewDate}
+                url={`${baseUrl}/c/${slug}`}
+              />
+              <ShareWhatsAppButton
+                compact
+                slug={slug}
+                displayNames={countdown.display_names}
+                eventType={eventType}
+                hebrewDate={hebrewDate}
+              />
+            </div>
+          </div>
+        </article>
+
+        {showCreatorBlessing && countdown.blessing && (
+          <p className="v2-creator-blessing">{countdown.blessing}</p>
+        )}
+      </section>
+
+      <div id="more" className="v2-more">
+        {deletionNotice}
+
+        <AdSlot slot="header" className="ad-countdown-header" lazy />
+
+        {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} />}
+
+        {countdown.invitation_path && (
+          <InvitationView
+            url={invitationPublicUrl(countdown.invitation_path)}
+            displayNames={countdown.display_names}
+          />
+        )}
+
+        <div className="mt-14 text-center">
+          <p className="mb-3 text-sm text-[var(--muted)]">רוצים ספירה כזו לחתונה שלכם?</p>
+          <Link
+            href="/create"
+            className="inline-block rounded-full bg-[var(--accent)] px-10 py-3.5 text-base font-bold text-[var(--on-accent)] transition hover:-translate-y-0.5 hover:opacity-90"
+          >
+            צרו ספירה משלכם
+          </Link>
+        </div>
+
+        <DonationCTA />
+      </div>
+    </main>
+  );
+}

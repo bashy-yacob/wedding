@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles, Key, Check } from "@/components/Ornaments";
+import { saveEditToken } from "@/components/DesignNotice";
 
 interface CreatedBannerProps {
   slug: string;
@@ -18,7 +19,9 @@ export function CreatedBanner({ slug, editToken }: CreatedBannerProps) {
     // מנקים את הטוקן משורת הכתובת כדי שהעתקה מקרית של ה-URL לא תחשוף את מפתח
     // העריכה. הקישורים בבנר עצמם נשארים מלאים.
     window.history.replaceState(null, "", `/c/${slug}`);
-  }, [slug]);
+    // שומרים את המפתח בדפדפן היוצר כדי שיוכל לנהל את גרסת העיצוב מהעמוד הציבורי.
+    saveEditToken(slug, editToken);
+  }, [slug, editToken]);
 
   const shareUrl = origin ? `${origin}/c/${slug}` : "";
   const editUrl = origin ? `${origin}/c/${slug}/edit?token=${editToken}` : "";
