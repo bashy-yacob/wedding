@@ -1,4 +1,5 @@
 import { CountdownForm } from "@/components/CountdownForm";
+import { MyCountdownsNotice } from "@/components/MyCountdownsNotice";
 import { createCountdown } from "./actions";
 
 // דף היצירה. קורא ?event=... כדי למלא מראש את סוג האירוע — כך דפי הנחיתה
@@ -18,6 +19,7 @@ export default async function CreatePage({
       pendingLabel="יוצר..."
       defaultEventType={event}
       showAd
+      notice={<MyCountdownsNotice />}
     />
   );
 }
