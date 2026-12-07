@@ -6,6 +6,7 @@ import { CountdownForm } from "@/components/CountdownForm";
 import type { Countdown } from "@/types/db";
 import type { ThemeKey } from "@/lib/themes";
 import { updateCountdown } from "./actions";
+import { DesignNotice, EditTokenKeeper } from "@/components/DesignNotice";
 
 export const metadata: Metadata = {
   title: "עריכת הספירה",
@@ -43,6 +44,11 @@ export default async function EditPage({
   if (!countdown || countdown.slug !== slug) notFound();
 
   return (
+    <>
+    <EditTokenKeeper slug={slug} token={token} />
+    <div className="px-6 pt-6">
+      <DesignNotice slug={slug} version={countdown.design_version ?? 1} token={token} />
+    </div>
     <CountdownForm
       action={updateCountdown}
       editToken={token}
@@ -63,11 +69,13 @@ export default async function EditPage({
         fontKey: countdown.font_key,
         showGregorian: countdown.show_gregorian,
         allowBlessings: countdown.allow_blessings,
+        designVersion: countdown.design_version === 2 ? 2 : 1,
         invitationPath: countdown.invitation_path,
         invitationPreview: countdown.invitation_path
           ? invitationPublicUrl(countdown.invitation_path)
           : null,
       }}
     />
+    </>
   );
 }

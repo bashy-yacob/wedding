@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import "@/app/design-v2.css";
+import { Rings, ArrowLeft } from "@/components/Ornaments";
 import { ThemePicker } from "@/components/ThemePicker";
 import { CustomDesignPicker } from "@/components/CustomDesignPicker";
 import { HebrewDateInput, type HebrewDateValue } from "@/components/HebrewDateInput";
@@ -40,6 +42,8 @@ export interface CountdownFormInitial {
   allowBlessings: boolean;
   invitationPath: string | null;
   invitationPreview: string | null;
+  /** גרסת העיצוב של הספירה הקיימת (עריכה). ביצירה — חדשה = 2 */
+  designVersion?: 1 | 2;
 }
 
 interface CountdownFormProps {
@@ -58,8 +62,8 @@ interface CountdownFormProps {
 }
 
 const fieldClass =
-  "w-full rounded-xl border border-[var(--accent)]/25 bg-[var(--surface)]/70 px-4 py-3 text-[var(--text)] outline-none backdrop-blur-sm transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20";
-const labelClass = "mb-2 block text-sm font-medium";
+  "w-full rounded-md border border-[var(--accent)]/40 bg-[var(--surface)] px-4 py-3 text-[var(--text)] outline-none transition focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15";
+const labelClass = "mb-2 block text-sm font-bold";
 
 export function CountdownForm({
   action,
@@ -125,19 +129,50 @@ export function CountdownForm({
   const customStyle = customThemeVars({ accentColor, fontKey }) as React.CSSProperties;
 
   return (
-    <main data-theme={theme} style={customStyle} className="bg-animated min-h-screen">
-      <div className="mx-auto max-w-5xl px-6 py-12">
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--accent)]">
-          → חזרה
+    <main data-theme={theme} data-design="2" style={customStyle} className="v2 min-h-screen">
+      <header className="v2-topbar">
+        <Link href="/" className="v2-brand">
+          <Rings className="h-[22px] w-9" />
+          עד החתונה
         </Link>
+        <Link href="/" className="v2-back">
+          <ArrowLeft className="h-4 w-4" />
+          חזרה לעמוד הבית
+        </Link>
+      </header>
 
-        <h1 className="font-display accent-gradient-text mt-4 mb-8 text-3xl font-extrabold sm:text-4xl">
-          {heading}
-        </h1>
+      <div className="mx-auto max-w-5xl px-5 pb-16 pt-8">
+        <div className="v2-pagehead">
+          <h1>{heading}</h1>
+          {!isEdit && (
+            <p>ממלאים כמה פרטים, בוחרים עיצוב, ומקבלים קישור ייחודי. בלי הרשמה, בחינם.</p>
+          )}
+        </div>
 
         <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
+          {/* ------------------------ תצוגה מקדימה חיה ------------------------ */}
+          <div className="order-2 lg:order-2 lg:sticky lg:top-8 lg:self-start">
+            <p className="v2-previewlabel">תצוגה מקדימה</p>
+            <CountdownPreview
+              eventType={eventType}
+              displayNames={displayNames}
+              weddingDate={weddingDate}
+              weddingTime={weddingTime}
+              blessing={blessing}
+              theme={theme}
+              accentColor={accentColor}
+              fontKey={fontKey}
+              showGregorian={showGregorian}
+              invitationPreview={invitationPreview}
+              design={initial?.designVersion ?? 2}
+            />
+
+            {/* פרסומת ריבועית מתחת לתצוגה המקדימה — בדף היצירה בלבד (showAd) */}
+            {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
+          </div>
+
           {/* ----------------------------- הטופס ----------------------------- */}
-          <form action={formAction} className="space-y-6">
+          <form action={formAction} className="v2-formcard order-1 space-y-6 lg:order-1">
             {editToken && (
               <input type="hidden" name="edit_token" value={editToken} />
             )}
@@ -347,28 +382,6 @@ export function CountdownForm({
               </p>
             )}
           </form>
-
-          {/* ------------------------ תצוגה מקדימה חיה ------------------------ */}
-          <div className="lg:sticky lg:top-8 lg:self-start">
-            <p className="mb-3 text-center text-sm text-[var(--muted)]">
-              תצוגה מקדימה
-            </p>
-            <CountdownPreview
-              eventType={eventType}
-              displayNames={displayNames}
-              weddingDate={weddingDate}
-              weddingTime={weddingTime}
-              blessing={blessing}
-              theme={theme}
-              accentColor={accentColor}
-              fontKey={fontKey}
-              showGregorian={showGregorian}
-              invitationPreview={invitationPreview}
-            />
-
-            {/* פרסומת ריבועית מתחת לתצוגה המקדימה — בדף היצירה בלבד (showAd) */}
-            {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
-          </div>
         </div>
       </div>
     </main>

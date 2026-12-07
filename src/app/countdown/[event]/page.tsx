@@ -161,6 +161,7 @@ export default async function LandingPage({
       {/* ------------------------------- Hero ------------------------------- */}
       <header className="b-hero" id="top">
         <BoutiqueNav
+          eventType={landing.eventType}
           createHref={createHref}
           links={[
             { href: "#example", label: "הספירה לדוגמה" },

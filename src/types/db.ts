@@ -16,6 +16,8 @@ export interface Countdown {
   allow_blessings: boolean;
   invitation_path: string | null;
   created_at: string;
+  // 1 = העיצוב המקורי, 2 = העיצוב החדש. ספירות קיימות נשארות 1 עד שהיוצר עובר.
+  design_version: 1 | 2;
   // הקריאה הציבורית (get_countdown) אינה מחזירה אותו; קיים רק בשליפה לעריכה
   // (get_countdown_for_edit) שדורשת את הטוקן עצמו.
   edit_token?: string;

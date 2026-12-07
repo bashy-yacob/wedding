@@ -1,50 +1,35 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/url";
-import { HeroDemo } from "@/components/HeroDemo";
-import {
-  BoutiqueNav,
-  BoutiqueSteps,
-  BoutiqueFeatures,
-  BoutiqueOccasions,
-  BoutiqueFinalCta,
-  BoutiqueFaq,
-  faqJsonLd,
-  type FaqItem,
-} from "@/components/Boutique";
-import {
-  Rings,
-  Diamond,
-  Send,
-  Calendar,
-  Chat,
-  Sparkles,
-  Palette,
-  Photo,
-  Gift,
-  ArrowLeft,
-  ArrowUp,
-  Heart,
-} from "@/components/Ornaments";
+import { faqJsonLd, type FaqItem } from "@/components/Boutique";
+import { EventOrnament, Rings, ArrowUp } from "@/components/Ornaments";
 import { WallpaperChip } from "@/components/WallpaperChip";
-import { BoutiqueMotion } from "@/components/BoutiqueMotion";
-import { AdSlot } from "@/components/AdSlot";
+import { HeroCard } from "@/components/home/HeroCard";
+import { ThemesShowcase } from "@/components/home/ThemesShowcase";
 import { LANDINGS } from "@/lib/landings";
 import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
-import "./home.css";
+import "./home-v2.css";
 
-// דף הבית בשפת עיצוב "בוטיק" (home.css, תחום תחת .boutique).
-// הפוטר הגלובלי (SiteFooter) מוסתר כאן — אזור הסטודיו בתחתית מחליף אותו.
+// דף הבית לפי לוח העיצוב "עמוד הבית" (home-v2.css, תחום תחת .hm).
+// הפוטר הגלובלי (SiteFooter) מוסתר כאן — הפוטר הכהה בתחתית מחליף אותו.
 
-const FEATURES = [
-  { label: "תאריך עברי כראשי", Icon: Calendar },
-  { label: "קיר ברכות פתוח", Icon: Chat },
-  { label: "שיתוף בוואטסאפ", Icon: Send },
-  { label: "מצב מזל טוב חגיגי", Icon: Sparkles },
-  { label: "6 ערכות עיצוב", Icon: Palette },
-  { label: "העלאת הזמנה", Icon: Photo },
-  { label: "ללא הרשמה, בחינם", Icon: Gift },
+const STEPS = [
+  { n: "01", t: "ממלאים פרטים", d: "שמות, תאריך החתונה בעברי או בלועזי, ובחירת ערכת עיצוב." },
+  { n: "02", t: "מקבלים קישור", d: "נוצר קישור ייחודי וקצר לספירה שלכם, בלי הרשמה." },
+  { n: "03", t: "משתפים בוואטסאפ", d: "כל מי שנכנס רואה את הספירה ויכול להשאיר ברכה." },
+];
+
+const OCCASIONS = [
+  { t: "חתונה", d: "השמות, התאריך העברי וספירה עד הרגע הגדול.", href: "/create", type: "חתונה", size: 60 },
+  { t: "בר מצווה", d: "ספירה לכל המשפחה, עם עיטור מגן דוד.", href: "/countdown/bar-mitzva", type: "בר מצווה", size: 48 },
+  { t: "יום הולדת", d: "עיטור בלונים לימים שכיף לספור.", href: "/countdown/birthday", type: "יום הולדת", size: 48 },
+  { t: "כל שמחה אחרת", d: "אירוסין, שבע ברכות, חנוכת בית ועוד.", href: "/create", type: "", size: 48 },
+];
+
+const WALLS = [
+  { q: "סופרים את הימים בהתרגשות גדולה. שתזכו לבית נאמן ומלא אור ושמחה.", by: "משפחת כהן" },
+  { q: "מחכים לרקוד אתכם בחתונה. מזל טוב ענק למשה ושרה.", by: "דוד ורחל" },
 ];
 
 // שאלות נפוצות — מוצגות בעמוד וגם כנתונים מובנים (FAQPage), ועונות על
@@ -75,9 +60,6 @@ const FAQ: FaqItem[] = [
     a: "כן. עם יצירת הספירה מקבלים קישור עריכה אישי, שדרכו אפשר לעדכן את הפרטים ואת העיצוב בכל זמן. כדאי לשמור אותו במקום בטוח.",
   },
 ];
-
-// מיקומי הניצוצות המרחפים ב-Hero (home.css → .b-spark-N).
-const SPARKLES = [1, 2, 3, 4, 5, 6, 7];
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -133,154 +115,201 @@ export default async function HomePage() {
   };
 
   return (
-    <main data-theme="classic" className="boutique">
+    <main className="hm" id="top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      {/* כפתור צד פינתי קבוע — מדריך לרקע חי על שולחן העבודה */}
       <WallpaperChip />
 
-      {/* אנימציות כניסה וגלילה (home.css → "תנועה") וסרגל התקדמות הגלילה */}
-      <BoutiqueMotion />
-      <div className="b-progress" aria-hidden />
-
-      {/* ------------------------------- Hero ------------------------------- */}
-      <header className="b-hero" id="top">
-        {/* ניצוצות מרחפים — קישוט בלבד */}
-        <div className="b-hero-sparkles" aria-hidden>
-          {SPARKLES.map((n) => (
-            <Diamond key={n} className={`b-spark b-spark-${n}`} />
-          ))}
-        </div>
-        <BoutiqueNav
-          createHref="/create"
-          links={[
-            { href: "#example", label: "הספירה לדוגמה" },
-            { href: "#how", label: "איך זה עובד" },
-            { href: "#events", label: "לא רק לחתונה" },
-            { href: "#studio", label: "מי בנתה את האתר?" },
-          ]}
-        />
-
-        <div className="b-hero-content b-container">
-          <Rings className="b-hero-rings mx-auto mb-1.5 h-[52px] w-[84px]" />
-          <div className="b-eyebrow b-hero-eyebrow">ספירה אישית לכל חתונה</div>
-          <h1 className="b-hero-title">
-            {/* כל אות נכנסת בנפרד (b-letter-in), והטקסט נשאר רציף לקוראי מסך */}
-            {Array.from("עד החתונה").map((ch, i) => (
-              <span
-                key={i}
-                className="b-letter"
-                style={{ "--i": i } as React.CSSProperties}
-              >
-                {ch === " " ? "\u00a0" : ch}
-              </span>
-            ))}
-            <span className="sr-only"> — ספירה לאחור לחתונה</span>
-          </h1>
-          <p className="b-intro b-hero-intro">
-            צרו ספירה לאחור חגיגית לחתונה — עם השמות, תאריך עברי כראשי, וקישור
-            ייחודי לשיתוף קל בוואטסאפ.
-          </p>
-          <div className="b-hero-cta">
-            <Link href="/create" className="b-btn b-btn-shine">
-              גם אני רוצה ספירה משלי
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-          </div>
-          <div className="b-micro b-hero-micro">בחינם · בלי הרשמה · מוכן תוך דקה</div>
-
-          <div className="b-hero-demo">
-            <p className="b-sample-label" id="example">
-              כך תיראה הספירה שלכם
-            </p>
-            <HeroDemo />
-          </div>
+      <header className="hm-header">
+        <div className="hm-header-in">
+          <a href="#top" className="hm-brand">
+            <Rings className="h-9 w-9" />
+            <span>עד החתונה</span>
+          </a>
+          <nav aria-label="ניווט ראשי" className="hm-nav">
+            <a className="hm-navlink" href="#how">איך זה עובד</a>
+            <a className="hm-navlink" href="#themes">ערכות עיצוב</a>
+            <a className="hm-navlink" href="#blessings">קיר ברכות</a>
+            <Link className="hm-btn hm-btn-sm" href="/create">יוצרים ספירה</Link>
+          </nav>
         </div>
       </header>
 
-      <BoutiqueSteps firstStepBody="שמות, תאריך החתונה (עברי או לועזי), ובוחרים ערכת עיצוב." />
-      <BoutiqueFeatures features={FEATURES} />
-
-      {/* לא רק לחתונה — קישורים פנימיים לדפי הנחיתה */}
-      <BoutiqueOccasions
-        occasions={LANDINGS.map((l) => ({
-          href: `/countdown/${l.slug}`,
-          eventType: l.eventType,
-          color: l.palette?.accent,
-        }))}
-      />
-
-      {/* פרסומת — במסך רחב קבועה בצד שמאל; במסך צר רצועה לפני השאלות (home.css) */}
-      <div className="b-ad-band">
-        <div className="b-container">
-          <AdSlot slot="story" className="b-ad" hideNear="#studio, body > footer" />
-        </div>
-      </div>
-
-      <BoutiqueFaq items={FAQ} />
-
-      <BoutiqueFinalCta createHref="/create" buttonLabel="צרו ספירה עכשיו" />
-
-      {/* ------------------------ סטודיו: מי בנתה את האתר ------------------------ */}
-      <section className="b-studio" id="studio" aria-labelledby="studio-title">
-        <div className="b-studio-grain" aria-hidden />
-        <div className="b-container b-studio-inner">
-          <div className="b-studio-topline" data-reveal="wipe">
-            <span className="b-studio-signature">
-              באשי קליין <span>/</span> פיתוח אתרים ומערכות דיגיטליות
-            </span>
-            <span className="b-studio-tagline">מרעיון למוצר שעובד.</span>
-          </div>
-          <div className="b-studio-main" data-stagger="0.12">
-            <div className="b-studio-kicker" data-reveal="blur">מאחורי האתר הזה</div>
-            <h2 id="studio-title" data-reveal="mask">
-              אהבתם את
-              <br />
-              <em>מה שראיתם?</em>
-            </h2>
-            <p className="b-studio-lead" data-reveal="up">עכשיו תארו לעצמכם מה אפשר ליצור בשבילכם.</p>
-            <p className="b-studio-description" data-reveal="up">
-              אני באשי קליין, מפתחת אתרים ומערכות דיגיטליות. מאתר תדמית לעסק ועד
-              מערכת מורכבת בהתאמה אישית — אני הופכת רעיונות למוצרים שנראים מצוין
-              ועובדים באמת.
+      <section className="hm-hero">
+        <svg aria-hidden className="hm-grain">
+          <filter id="hm-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
+            <feColorMatrix type="matrix" values="0 0 0 0 0.45 0 0 0 0 0.34 0 0 0 0 0.2 0 0 0 0.2 0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#hm-grain)" />
+        </svg>
+        <div className="hm-hero-in">
+          <div className="hm-hero-text">
+            <span className="hm-eyebrow hm-rise">ספירה אישית לכל חתונה</span>
+            <h1 className="hm-h1 hm-rise" style={{ animationDelay: ".12s" }}>
+              עד<br />החתונה
+              <span className="sr-only"> — ספירה לאחור לחתונה</span>
+            </h1>
+            <p className="hm-lead hm-rise" style={{ animationDelay: ".26s" }}>
+              השמות שלכם, תאריך עברי בראש הדף וקישור ייחודי שמשתפים בוואטסאפ.
             </p>
-            <p className="b-studio-proof" data-reveal="up">
-              האתר הזה הוא אחד הפרויקטים שפיתחתי, וכבר השתמשו בו אלפי אנשים.
-            </p>
-            <a
-              href={BUILD_CONTACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="b-studio-button"
-              data-reveal="pop"
-            >
-              <span>בואו נדבר על הפרויקט שלכם</span>
-              <ArrowLeft />
-            </a>
-            <div className="b-studio-contact" data-reveal="up">
-              מעדיפים לכתוב ישירות?{" "}
-              <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">
-                {CONTACT_EMAIL}
-              </a>
+            <div className="hm-cta-row hm-rise" style={{ animationDelay: ".4s" }}>
+              <Link href="/create" className="hm-btn hm-btn-lg">יוצרים ספירה</Link>
+              <a href="#how" className="hm-tlink">איך זה עובד</a>
             </div>
+            <div className="hm-micro hm-rise" style={{ animationDelay: ".52s" }}>
+              <span>בחינם</span><i aria-hidden /><span>בלי הרשמה</span><i aria-hidden /><span>קישור לוואטסאפ</span>
+            </div>
+          </div>
+          <div className="hm-hero-card">
+            <HeroCard />
           </div>
         </div>
       </section>
 
-      <footer className="b-footer">
-        <div className="b-container b-foot-inner">
-          <div>© {new Date().getFullYear()} עד החתונה</div>
-          <div className="b-credit">
-            עיצוב ופיתוח: באשי קליין
-            <Heart className="h-3.5 w-3.5" />
+      <section id="how" className="hm-how">
+        <div className="hm-wrap">
+          <div className="hm-head-row">
+            <h2 className="hm-title">איך זה עובד</h2>
+            <p className="hm-sub" style={{ maxWidth: 340 }}>שלושה צעדים קצרים, ויש לכם ספירה שכל המשפחה יכולה לפתוח.</p>
           </div>
-          <a href="#top" className="b-credit">
-            חזרה למעלה
-            <ArrowUp className="h-4 w-4" />
-          </a>
+          <div className="hm-steps">
+            {STEPS.map((s) => (
+              <div key={s.n} className="hm-step">
+                <span className="hm-step-n">{s.n}</span>
+                <h3>{s.t}</h3>
+                <p>{s.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="occasions" className="hm-occ">
+        <div className="hm-wrap">
+          <div className="hm-head-col">
+            <span className="hm-kicker">לכל שמחה משפחתית</span>
+            <h2 className="hm-title">לא רק לחתונה</h2>
+            <p className="hm-sub" style={{ maxWidth: 560, fontSize: 19 }}>
+              כל אירוע שווה ספירה לאחור. העיטור משתנה לפי סוג האירוע, והשאר נשאר זהה: תאריך עברי בראש הדף, קישור לוואטסאפ וקיר ברכות.
+            </p>
+          </div>
+          <div className="hm-occ-grid">
+            {OCCASIONS.map((o) => (
+              <Link key={o.t} href={o.href} className="hm-occ-card">
+                {o.type ? (
+                  <EventOrnament eventType={o.type} className="hm-occ-icon" />
+                ) : (
+                  <EventOrnament eventType="אחר" className="hm-occ-icon" />
+                )}
+                <h3>{o.t}</h3>
+                <p>{o.d}</p>
+              </Link>
+            ))}
+          </div>
+          <nav className="hm-occ-links" aria-label="ספירה לאירועים נוספים">
+            {LANDINGS.map((l) => (
+              <Link key={l.slug} href={`/countdown/${l.slug}`}>ספירה ל{l.eventType}</Link>
+            ))}
+          </nav>
+        </div>
+      </section>
+
+      <section id="themes" className="hm-themes">
+        <div className="hm-wrap">
+          <div className="hm-head-row" style={{ paddingBottom: 56 }}>
+            <h2 className="hm-title">שש ערכות עיצוב</h2>
+            <p className="hm-sub" style={{ maxWidth: 380 }}>
+              כל ערכה היא שפה שלמה: גופן, צורות ועיטורים. בחרו ערכה וראו את ההזמנה מתעדכנת.
+            </p>
+          </div>
+          <ThemesShowcase />
+        </div>
+      </section>
+
+      <section id="blessings" className="hm-bless">
+        <div className="hm-wrap">
+          <div className="hm-head-col" style={{ paddingBottom: 72 }}>
+            <span className="hm-kicker hm-kicker-gold">כל הפרטים הקטנים</span>
+            <h2 className="hm-title hm-title-light" style={{ maxWidth: 720 }}>קיר ברכות ושיתוף בוואטסאפ</h2>
+            <p className="hm-sub hm-sub-light" style={{ maxWidth: 520, fontSize: 19 }}>
+              ספירה שכיף לפתוח שוב ושוב, עם ברכות מהמשפחה והחברים ומסך חגיגי ביום עצמו.
+            </p>
+          </div>
+          <div className="hm-bless-grid">
+            {WALLS.map((w) => (
+              <article key={w.by} className="hm-bless-card">
+                <p className="hm-bless-q">{w.q}</p>
+                <span className="hm-bless-by">{w.by}</span>
+              </article>
+            ))}
+            <article className="hm-bless-card">
+              <span className="hm-bless-by">ההודעה שנשלחת בוואטסאפ</span>
+              <div className="hm-bubble">
+                <p>הצטרפו לספירה לאחור לחתונה של משה ושרה.</p>
+                <p className="hm-bubble-link">[הקישור שלכם לספירה]</p>
+              </div>
+              <Link href="/create" className="hm-btn hm-btn-gold">שתפו קישור בוואטסאפ</Link>
+            </article>
+          </div>
+          <div className="hm-mazal">
+            <div className="hm-mazal-seal" aria-hidden>
+              <Rings className="h-[42px] w-[42px]" />
+            </div>
+            <span className="hm-kicker hm-kicker-gold">ביום החתונה</span>
+            <span className="hm-statement">מזל טוב</span>
+            <p>כשהרגע מגיע, הספירה הופכת למסך ברכה חגיגי.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="hm-faq">
+        <div className="hm-wrap">
+          <div className="hm-head-col" style={{ paddingBottom: 40 }}>
+            <h2 className="hm-title">שאלות נפוצות</h2>
+          </div>
+          <div className="hm-faq-list">
+            {FAQ.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="creator" className="hm-creator">
+        <div className="hm-wrap hm-creator-in">
+          <div className="hm-creator-l">
+            <span className="hm-kicker" style={{ fontSize: 13 }}>באשי קליין, פיתוח אתרים ומערכות דיגיטליות</span>
+            <h2 className="hm-title">אהבתם את מה שראיתם?</h2>
+            <p className="hm-creator-lead">עכשיו תארו לעצמכם מה אפשר ליצור בשבילכם.</p>
+          </div>
+          <div className="hm-creator-r">
+            <p>
+              אני באשי קליין, מפתחת אתרים ומערכות דיגיטליות. מאתר תדמית לעסק ועד מערכת מורכבת בהתאמה אישית, אני הופכת רעיונות למוצרים שנראים מצוין ועובדים באמת. האתר הזה הוא אחד הפרויקטים שפיתחתי, וכבר השתמשו בו אלפי אנשים.
+            </p>
+            <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-lg">
+              בואו נדבר על הפרויקט שלכם
+            </a>
+            <p className="hm-creator-small">
+              מעדיפים לכתוב ישירות?{" "}
+              <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">{CONTACT_EMAIL}</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer className="hm-footer">
+        <div className="hm-footer-in">
+          <div className="hm-footer-l">
+            <span className="hm-footer-brand">עד החתונה</span>
+            <span>© {new Date().getFullYear()} עד החתונה · עיצוב ופיתוח: באשי קליין</span>
+          </div>
+          <a href="#top" className="hm-footer-up">חזרה למעלה <ArrowUp className="h-4 w-4" /></a>
         </div>
       </footer>
     </main>

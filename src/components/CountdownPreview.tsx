@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { getCountdownState, type CountdownState } from "@/lib/time";
 import { toHebrewDateString, toGregorianString } from "@/lib/hebcal";
 import { CountdownDisplay } from "./CountdownDisplay";
-import { Divider, Sparkles } from "./Ornaments";
+import { Divider, Sparkles, EventOrnament } from "./Ornaments";
+import "@/app/design-v2.css";
 import { customThemeVars, type ThemeKey, type FontKey } from "@/lib/themes";
 
 interface CountdownPreviewProps {
@@ -18,6 +19,8 @@ interface CountdownPreviewProps {
   fontKey?: FontKey | null;
   showGregorian: boolean;
   invitationPreview?: string | null;
+  /** גרסת העיצוב של הספירה: 2 (ברירת מחדל, ספירות חדשות) או 1 (ספירה קיימת) */
+  design?: 1 | 2;
 }
 
 function isValidDate(value: string): boolean {
@@ -35,6 +38,7 @@ export function CountdownPreview({
   fontKey,
   showGregorian,
   invitationPreview,
+  design = 2,
 }: CountdownPreviewProps) {
   const valid = isValidDate(weddingDate);
   const customStyle = customThemeVars({ accentColor, fontKey }) as React.CSSProperties;
@@ -52,6 +56,61 @@ export function CountdownPreview({
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [valid, weddingDate, weddingTime]);
+
+  if (design === 2) {
+    const r = state?.status === "countdown" ? state.remaining! : null;
+    const p2 = (n: number) => String(n).padStart(2, "0");
+    const units = r
+      ? [[String(r.days), "ימים"], [p2(r.hours), "שעות"], [p2(r.minutes), "דקות"], [p2(r.seconds), "שניות"]]
+      : [];
+    return (
+      <div data-theme={theme} data-design="2" style={customStyle} className="v2 v2-mini rounded-2xl px-3 pb-4 pt-10">
+        <article className="v2-card" style={{ marginTop: 0, animation: "none" }}>
+          <div className="v2-seal" aria-hidden="true">
+            <EventOrnament eventType={eventType} className="v2-ornament" />
+          </div>
+          <div className="v2-inner">
+            <span className="v2-eyebrow">הספירה ל{eventType || "חתונה"} של</span>
+            <p className="v2-names">{displayNames || "השמות שלכם"}</p>
+            {valid && state ? (
+              <>
+                {r ? (
+                  <div dir="ltr" className="v2-units">
+                    {units.map(([v, l]) => (
+                      <div key={l} className="v2-unit">
+                        <span className="v2-num">{v}</span>
+                        <span className="v2-label">{l}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="v2-mazal font-display">מזל טוב!</p>
+                )}
+                <div className="v2-rule" aria-hidden="true">
+                  <span />
+                  <svg viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" /></svg>
+                  <span />
+                </div>
+                <p className="v2-date">{toHebrewDateString(weddingDate)}</p>
+                {showGregorian && <p className="v2-greg">{toGregorianString(weddingDate)}</p>}
+              </>
+            ) : (
+              <p className="py-6 text-sm text-[var(--muted)]">בחרו תאריך כדי לראות את הספירה</p>
+            )}
+          </div>
+        </article>
+        {blessing && <p className="v2-creator-blessing">{blessing}</p>}
+        {invitationPreview && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={invitationPreview}
+            alt="תצוגה מקדימה של ההזמנה"
+            className="mx-auto mt-4 max-h-40 w-auto object-contain"
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div data-theme={theme} style={customStyle} className="bg-animated rounded-3xl p-1">

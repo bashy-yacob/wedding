@@ -20,6 +20,8 @@ import { Divider, EventOrnament, Check } from "@/components/Ornaments";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { customThemeVars } from "@/lib/themes";
+import { DesignNotice } from "@/components/DesignNotice";
+import { PageV2 } from "./PageV2";
 
 async function getCountdown(slug: string): Promise<Countdown | null> {
   try {
@@ -82,10 +84,10 @@ export default async function CountdownPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ created?: string; token?: string; updated?: string }>;
+  searchParams: Promise<{ created?: string; token?: string; updated?: string; preview?: string }>;
 }) {
   const { slug } = await params;
-  const { created, token, updated } = await searchParams;
+  const { created, token, updated, preview } = await searchParams;
 
   const countdown = await getCountdown(slug);
   if (!countdown) notFound();
@@ -112,6 +114,29 @@ export default async function CountdownPage({
     fontKey: countdown.font_key,
   }) as React.CSSProperties;
 
+  // גרסת העיצוב: השמורה ב-DB, או תצוגה מקדימה (?preview=2) שלא משנה כלום ב-DB.
+  const savedVersion = countdown.design_version === 2 ? 2 : 1;
+  const previewing = preview === "2" && savedVersion === 1;
+  if (savedVersion === 2 || previewing) {
+    return (
+      <PageV2
+        countdown={{ ...countdown, design_version: savedVersion }}
+        blessings={blessings}
+        slug={slug}
+        eventType={eventType}
+        hebrewDate={hebrewDate}
+        gregorianDate={gregorianDate}
+        baseUrl={baseUrl}
+        showCreatorBlessing={state.status === "countdown"}
+        created={created}
+        token={token}
+        updated={updated}
+        previewing={previewing}
+        deletionNotice={<DeletionNotice weddingDate={countdown.wedding_date} />}
+      />
+    );
+  }
+
   return (
     <main
       data-theme={countdown.theme}
@@ -126,6 +151,7 @@ export default async function CountdownPage({
       {/* ----- מסך ראשון: כותרת + ספירה במלוא הגובה ----- */}
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">
         <div className="mx-auto w-full max-w-2xl">
+          <DesignNotice slug={slug} version={1} />
           {created && token && <CreatedBanner slug={slug} editToken={token} />}
 
           {updated && (
