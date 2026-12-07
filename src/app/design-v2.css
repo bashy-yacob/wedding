@@ -405,3 +405,27 @@
 .wg-linkbox::before { content: ""; position: absolute; inset: 8px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); pointer-events: none; }
 .wg-linkbox > * { position: relative; }
 .wg-link-title { font-family: var(--font-display); font-size: 28px; margin: 12px 0 4px; color: var(--text); }
+
+/* ---- דף הספירה: חץ "לקיר הברכות" ---- */
+@keyframes v2-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.v2 .v2-hint { width: 140px; margin: clamp(8px, 2vh, 18px) auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--accent); animation: v2-bob 2s ease-in-out infinite; }
+.v2 .v2-hint span { padding: 6px 18px; border-radius: 50px; background: var(--surface); border: 1px solid var(--v2-hair); font-size: 15px; font-weight: 700; box-shadow: 0 8px 16px -10px rgba(20,14,6,.4); }
+
+/* ---- קיר ברכות: פתקי נייר מוטים ---- */
+.v2-wall h2 { font-size: 38px; font-weight: 500; }
+.v2-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 32px 26px; padding-top: 8px; list-style: none; margin: 0; }
+.v2-note { box-sizing: border-box; min-height: 180px; padding: 28px 24px 22px; background: var(--surface); border: 1px solid var(--v2-hair); box-shadow: 0 18px 30px -24px rgba(20,14,6,.45); display: flex; flex-wrap: wrap; flex-direction: column; gap: 18px; transition: transform .3s ease, box-shadow .3s ease; transform: rotate(-1.4deg); }
+.v2-note:nth-child(5n+2) { transform: rotate(1deg); }
+.v2-note:nth-child(5n+3) { transform: rotate(-.7deg); }
+.v2-note:nth-child(5n+4) { transform: rotate(1.5deg); }
+.v2-note:nth-child(5n+5) { transform: rotate(-1deg); }
+.v2-note:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 26px 40px -26px rgba(20,14,6,.5); }
+.v2-note-line { width: 28px; height: 1px; background: var(--accent); }
+.v2-note > div { display: flex; flex-direction: column; gap: 18px; flex: 1; }
+.v2-note-text { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.55; color: var(--text); white-space: pre-wrap; }
+.v2-note-by { margin: auto 0 0; font-size: 15px; font-weight: 700; color: var(--accent); }
+.v2-wallform { display: flex; flex-direction: column; gap: 16px; padding: 28px; margin-bottom: 32px; background: var(--surface); border: 1px solid var(--v2-hair); }
+.v2-wallform input, .v2-wallform textarea { border-radius: 6px !important; background: var(--surface) !important; border: 1px solid var(--v2-hair) !important; font-size: 17px; backdrop-filter: none !important; }
+.v2-wallform input:focus, .v2-wallform textarea:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+.v2-wallform .v2-wallsubmit { width: auto; align-self: flex-start; padding: 0 36px; min-height: 48px; }
+@media (prefers-reduced-motion: reduce) { .v2 .v2-hint { animation: none; } }

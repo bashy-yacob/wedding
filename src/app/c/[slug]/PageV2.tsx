@@ -15,6 +15,14 @@ import { invitationPublicUrl } from "@/lib/storage";
 import { customThemeVars } from "@/lib/themes";
 import "../../design-v2.css";
 
+function ChevronDown() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
 interface Props {
   countdown: Countdown;
   blessings: Blessing[];
@@ -123,6 +131,11 @@ export function PageV2({
         {showCreatorBlessing && countdown.blessing && (
           <p className="v2-creator-blessing">{countdown.blessing}</p>
         )}
+
+        <a href="#more" aria-label="לקיר הברכות" className="v2-hint">
+          <span>לקיר הברכות</span>
+          <ChevronDown />
+        </a>
       </section>
 
       <div id="more" className="v2-more">
@@ -130,7 +143,7 @@ export function PageV2({
 
         <AdSlot slot="header" className="ad-countdown-header" lazy />
 
-        {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} />}
+        {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} design={2} />}
 
         {countdown.invitation_path && (
           <InvitationView

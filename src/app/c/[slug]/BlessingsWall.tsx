@@ -14,6 +14,8 @@ import type { Blessing } from "@/types/db";
 interface BlessingsWallProps {
   slug: string;
   blessings: Blessing[];
+  /** עיצוב 2: פתקי נייר מוטים בתוך רשת (לפי לוח דף הספירה) */
+  design?: 1 | 2;
 }
 
 const fieldClass =
@@ -37,7 +39,8 @@ function loadTokens(slug: string): TokenMap {
   }
 }
 
-export function BlessingsWall({ slug, blessings }: BlessingsWallProps) {
+export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProps) {
+  const v2 = design === 2;
   const [state, formAction, pending] = useActionState<BlessingState, FormData>(
     postBlessing,
     {},
@@ -139,7 +142,7 @@ export function BlessingsWall({ slug, blessings }: BlessingsWallProps) {
   }
 
   return (
-    <section className="mt-16">
+    <section className={v2 ? "v2-wall mt-16" : "mt-16"}>
       <Divider className="mb-8" />
 
       <div className="mb-6 flex items-center justify-between">
@@ -164,7 +167,7 @@ export function BlessingsWall({ slug, blessings }: BlessingsWallProps) {
             transition={{ duration: 0.3 }}
             className="overflow-hidden"
           >
-            <div className="surface-card mb-8 space-y-3 rounded-2xl p-5">
+            <div className={v2 ? "v2-wallform" : "surface-card mb-8 space-y-3 rounded-2xl p-5"}>
               <input type="hidden" name="slug" value={slug} />
               <input type="hidden" name="rendered_at" value={renderedAt.current} />
               <input
@@ -199,7 +202,7 @@ export function BlessingsWall({ slug, blessings }: BlessingsWallProps) {
               <button
                 type="submit"
                 disabled={pending}
-                className="w-full rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-[var(--on-accent)] transition hover:-translate-y-0.5 disabled:opacity-50"
+                className="v2-wallsubmit w-full rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-[var(--on-accent)] transition hover:-translate-y-0.5 disabled:opacity-50"
               >
                 {pending ? "שולח…" : "שליחת איחול"}
               </button>
@@ -214,18 +217,19 @@ export function BlessingsWall({ slug, blessings }: BlessingsWallProps) {
           <Heart className="h-4 w-4 text-[var(--accent)]" />
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className={v2 ? "v2-notes" : "space-y-3"}>
           {blessings.map((b, i) => (
             <motion.li
               key={b.id}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: Math.min(i * 0.05, 0.4) }}
-              className="surface-card flex gap-3 rounded-2xl p-4"
+              className={v2 ? "v2-note" : "surface-card flex gap-3 rounded-2xl p-4"}
             >
-              <span className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--on-accent)]">
+              {v2 && <span className="v2-note-line" aria-hidden />}
+              {!v2 && <span className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold text-[var(--on-accent)]">
                 {initials(b.author_name)}
-              </span>
+              </span>}
               <div className="min-w-0 flex-1">
                 {editingId === b.id ? (
                   <div className="space-y-2">
@@ -267,11 +271,11 @@ export function BlessingsWall({ slug, blessings }: BlessingsWallProps) {
                   </div>
                 ) : (
                   <>
-                    <p className="mb-1 whitespace-pre-wrap text-[var(--text)]">
+                    <p className={v2 ? "v2-note-text" : "mb-1 whitespace-pre-wrap text-[var(--text)]"}>
                       {b.message}
                     </p>
-                    <p className="text-sm font-semibold text-[var(--text)]">
-                      — {b.author_name}
+                    <p className={v2 ? "v2-note-by" : "text-sm font-semibold text-[var(--text)]"}>
+                      {v2 ? "" : "— "}{b.author_name}
                     </p>
                   </>
                 )}
