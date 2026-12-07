@@ -1,0 +1,38 @@
+# הקטנה חד-פעמית של הזמנות ישנות ב-Storage (ראו scripts/compress-existing-invitations.mjs).
+# מריצים ידנית: Actions → Compress existing invitations → Run workflow.
+# בלי לסמן "apply" זו הרצת ניסיון שרק מדפיסה כמה ייחסך.
+# דרושים Secrets בריפו: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+name: Compress existing invitations
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "להחליף את הקבצים בפועל (בלי סימון = הרצת ניסיון)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install script dependencies
+        run: |
+          mkdir -p /tmp/deps && cd /tmp/deps
+          npm init -y >/dev/null
+          npm i --no-audit --no-fund sharp @supabase/supabase-js
+      - name: Run
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          cp -r /tmp/deps/node_modules ./node_modules
+          node scripts/compress-existing-invitations.mjs ${{ inputs.apply && '--apply --no-backup' || '' }}
