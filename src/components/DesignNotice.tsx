@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setDesignVersion } from "@/app/c/[slug]/design-actions";
-import { Sparkles, Check } from "@/components/Ornaments";
+import { Sparkles } from "@/components/Ornaments";
 
 // ============================================================================
 // הודעות גרסת העיצוב — מוצגות ליוצר הספירה בלבד (מי ששמר את מפתח העריכה).
@@ -118,20 +118,6 @@ export function DesignNotice({ slug, version, previewing, token: tokenProp }: Pr
     );
   }
 
-  // גרסה 2 — קישור קטן וצנוע לחזרה אחורה, רק ליוצר
-  return (
-    <div className="mx-auto mb-4 flex max-w-2xl items-center justify-center gap-2 text-xs text-[var(--muted)]">
-      <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
-      <span>הספירה מוצגת בעיצוב החדש.</span>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => switchTo(1)}
-        className="underline underline-offset-4 hover:text-[var(--accent)] disabled:opacity-50"
-      >
-        {pending ? "מחזירים..." : "חזרה לעיצוב הקודם"}
-      </button>
-      {error && <span className="text-red-600">נכשל, נסו שוב.</span>}
-    </div>
-  );
+  // גרסה 2 (ספירות חדשות) — אין הודעה
+  return null;
 }
