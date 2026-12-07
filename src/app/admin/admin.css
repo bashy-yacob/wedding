@@ -1,0 +1,74 @@
+/* ============================================================================
+   admin.css — צבעים של דף הניהול בלבד.
+   הבסיס הוא ערכת classic (data-theme="classic"); כאן רק הפס הכהה העליון
+   (אותם ערכים כמו --deep בדף הבית) וצבעי מצב: תקין / אזהרה / תקלה.
+   הקומפוננטות משתמשות רק במשתנים האלה, בלי צבעים קשיחים.
+   ============================================================================ */
+
+.admin {
+  --adm-deep: #17222f;
+  --adm-deep-line: #3a4756;
+  --adm-deep-text: #f7f0e5;
+  --adm-deep-muted: #b8c0c9;
+  --adm-deep-accent: #d1b27b;
+
+  --adm-line: #e2d6c1;
+  --adm-line-soft: #efe7d6;
+  --adm-ink: #86663a; /* זהב כהה לטקסט קטן ולכפתור — 5:1 על הרקע */
+  --adm-muted: #77716a; /* טקסט משני שעובר 4.5:1 */
+
+  --adm-ok: #2f4a26;
+  --adm-ok-bg: #eef4ea;
+  --adm-warn: #6b4f1c;
+  --adm-warn-bg: #fbf1dc;
+  --adm-danger: #9a3b26;
+  --adm-danger-ink: #7a2e1d;
+  --adm-danger-bg: #fdf1ec;
+  --adm-danger-line: #ecc4b4;
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+.admin-card {
+  background: var(--surface);
+  border: 1px solid var(--adm-line);
+  border-radius: 1rem;
+}
+
+.admin-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.admin-chip[data-tone="ok"] { background: var(--adm-ok-bg); color: var(--adm-ok); }
+.admin-chip[data-tone="warn"] { background: var(--adm-warn-bg); color: var(--adm-warn); }
+.admin-chip[data-tone="danger"] { background: var(--adm-danger-bg); color: var(--adm-danger-ink); }
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 700;
+  font-size: 15px;
+  background: var(--adm-ink);
+  color: var(--on-accent);
+  transition: opacity 0.15s;
+}
+.admin-btn:hover { opacity: 0.9; }
+.admin-btn:disabled { opacity: 0.6; }
+.admin-btn[data-tone="danger"] { background: var(--adm-danger); }
+.admin-btn[data-variant="ghost"] {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--adm-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin * { transition: none !important; animation: none !important; }
+}

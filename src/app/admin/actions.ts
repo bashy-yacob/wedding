@@ -2,11 +2,16 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { drainImageQueue, runPurge } from "@/lib/purge";
+import { syncTraffic } from "@/lib/traffic";
+import { createServerClient } from "@/lib/supabase/server";
 import {
   ADMIN_COOKIE,
   ADMIN_COOKIE_MAX_AGE,
   checkPassword,
   getAdminPassword,
+  isAdmin,
   newSessionValue,
 } from "@/lib/admin-auth";
 
@@ -37,4 +42,71 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export async function logout() {
   (await cookies()).delete({ name: ADMIN_COOKIE, path: "/admin" });
   redirect("/admin");
+}
+
+// ----------------------------------------------------------------------------
+// לשונית "מערכת": הרצת הניקוי ידנית (אותו ניקוי שה-Cron מריץ כל לילה).
+// ----------------------------------------------------------------------------
+export type RunPurgeState = {
+  done?: boolean;
+  ok?: boolean;
+  deleted?: number | null;
+  removedImages?: number | null;
+  error?: string;
+};
+
+export async function runPurgeNow(_prev: RunPurgeState): Promise<RunPurgeState> {
+  if (!(await isAdmin())) return { error: "צריך להיכנס מחדש." };
+  const r = await runPurge("manual");
+  revalidatePath("/admin", "layout");
+  return { done: true, ok: r.ok, deleted: r.deleted, removedImages: r.removedImages, error: r.error };
+}
+
+// ----------------------------------------------------------------------------
+// לשונית "ספירות וברכות": מחיקה ידנית.
+// ----------------------------------------------------------------------------
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type DeleteResult = { ok: boolean; deleted?: number; error?: string };
+
+export async function deleteCountdowns(ids: string[]): Promise<DeleteResult> {
+  if (!(await isAdmin())) return { ok: false, error: "צריך להיכנס מחדש." };
+  const clean = [...new Set(ids)].filter((id) => UUID_RE.test(id)).slice(0, 200);
+  if (!clean.length) return { ok: false, error: "לא נבחרו ספירות." };
+
+  const { data, error } = await createServerClient().rpc("admin_delete_countdowns", {
+    p_password: getAdminPassword(),
+    p_ids: clean,
+  });
+  if (error) return { ok: false, error: error.message };
+
+  // תמונות ההזמנה של הספירות שנמחקו נכנסו לתור — מוחקים אותן מיד.
+  await drainImageQueue();
+  revalidatePath("/admin", "layout");
+  return { ok: true, deleted: Number(data ?? 0) };
+}
+
+export async function deleteBlessing(id: string): Promise<DeleteResult> {
+  if (!(await isAdmin())) return { ok: false, error: "צריך להיכנס מחדש." };
+  if (!UUID_RE.test(id)) return { ok: false, error: "מזהה לא תקין." };
+
+  const { data, error } = await createServerClient().rpc("admin_delete_blessing", {
+    p_password: getAdminPassword(),
+    p_id: id,
+  });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin", "layout");
+  return { ok: true, deleted: data ? 1 : 0 };
+}
+
+// ----------------------------------------------------------------------------
+// לשונית "מערכת": משיכת כניסות מ-Vercel Web Analytics.
+// ----------------------------------------------------------------------------
+export type SyncTrafficState = { done?: boolean; ok?: boolean; days?: number; error?: string };
+
+export async function syncTrafficNow(_prev: SyncTrafficState): Promise<SyncTrafficState> {
+  if (!(await isAdmin())) return { done: true, ok: false, error: "צריך להיכנס מחדש." };
+  const r = await syncTraffic(30);
+  revalidatePath("/admin", "layout");
+  return { done: true, ok: r.ok, days: r.days, error: r.error };
 }
