@@ -34,7 +34,7 @@
 .v2[data-theme="gold"]::before,
 .v2[data-theme="midnight"]::before { mix-blend-mode: screen; opacity: 0.12; }
 
-.v2 > *:not(.fixed) { position: relative; }
+.v2 > *:not(.fixed):not(.ad-side-pinned) { position: relative; }
 
 .v2-hero {
   min-height: 100vh;
