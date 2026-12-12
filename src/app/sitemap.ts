@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getBaseUrl } from "@/lib/url";
 import { LANDINGS } from "@/lib/landings";
 
-const CONTENT_UPDATED = "2026-10-25";
+const CONTENT_UPDATED = "2026-12-12";
 
 // מפת אתר לגוגל. כוללת אך ורק את העמודים הציבוריים והקבועים —
 // דפי הספירה האישיים (/c/[slug]) הם פרטיים ולא נכנסים לאינדוקס.
@@ -34,6 +34,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     ...landings,
+    {
+      url: `${baseUrl}/faq`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
     {
       url: `${baseUrl}/policy`,
       lastModified,

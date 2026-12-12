@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Sparkles, Key, Check, Palette } from "@/components/Ornaments";
 import { saveEditToken } from "@/components/DesignNotice";
 import { rememberCountdown } from "@/lib/my-countdowns";
+import { WhatsAppIcon } from "@/components/ShareWhatsAppButton";
 
 interface CreatedBannerProps {
   slug: string;
@@ -66,7 +67,7 @@ export function CreatedBanner({ slug, editToken, names, eventType, weddingDate }
           hint="שמרו אותו! רק דרכו תוכלו לעדכן פרטים או להוסיף את ההזמנה בהמשך. אל תשתפו אותו."
           url={editUrl}
           highlight
-          whatsappText={`קישור העריכה לספירת החתונה שלי (לשמירה אישית): ${editUrl}`}
+          whatsappText={`קישור העריכה לספירה ל${eventType} שלי (לשמירה אישית, לא לשתף): ${editUrl}`}
         />
       </div>
     </div>
@@ -141,14 +142,22 @@ function LinkRow({
       </div>
 
       {whatsappText && url && (
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 inline-block text-xs text-[var(--accent)] underline"
-        >
-          שליחת הקישור לעצמי בוואטסאפ →
-        </a>
+        <>
+          {/* הדרך הבטוחה ביותר לא לאבד את קישור העריכה: לשלוח אותו לעצמכם.
+              לכן זה כפתור מלא ובולט, ולא קישור טקסט קטן. */}
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 font-semibold text-[var(--on-accent)] shadow-md shadow-[var(--accent)]/25 transition hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          >
+            <WhatsAppIcon className="h-5 w-5" />
+            שליחת קישור העריכה לעצמי בוואטסאפ
+          </a>
+          <p className="mt-1.5 text-center text-xs text-[var(--muted)]">
+            כך הוא יישמר אצלכם בשיחה, ותמצאו אותו גם בעוד כמה חודשים.
+          </p>
+        </>
       )}
     </div>
   );

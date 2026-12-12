@@ -75,6 +75,8 @@ export function SiteFooter() {
             דיגיטליות
           </div>
           <div>
+            <a href="/faq">שאלות נפוצות</a>
+            <span className="sf-slash"> / </span>
             <a href="/policy">מדיניות האתר</a>
             <span className="sf-slash"> / </span>
             מעדיפים לכתוב ישירות?{" "}
