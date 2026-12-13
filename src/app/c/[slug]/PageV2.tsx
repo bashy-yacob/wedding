@@ -12,6 +12,7 @@ import { AddToCalendar } from "@/components/AddToCalendar";
 import { Check } from "@/components/Ornaments";
 import { AnimatedEventOrnament, AnimatedPlus } from "@/components/AnimatedIcons";
 import { DesignNotice } from "@/components/DesignNotice";
+import { UpgradeButton } from "@/components/UpgradeButton";
 import { invitationPublicUrl } from "@/lib/storage";
 import { customThemeVars } from "@/lib/themes";
 import "../../design-v2.css";
@@ -68,6 +69,7 @@ export function PageV2({
       <section className="v2-hero">
         <div className="mx-auto w-full max-w-3xl">
           <DesignNotice slug={slug} version={countdown.design_version ?? 2} previewing={previewing} />
+          {!created && !previewing && <UpgradeButton slug={slug} placement="page" />}
           {created && token && <CreatedBanner
               slug={slug}
               editToken={token}

@@ -14,7 +14,7 @@ import { rememberCountdown } from "@/lib/my-countdowns";
 
 const keyFor = (slug: string) => `ad-edit-token:${slug}`;
 
-function readToken(slug: string): string | null {
+export function readToken(slug: string): string | null {
   try {
     return window.localStorage.getItem(keyFor(slug));
   } catch {

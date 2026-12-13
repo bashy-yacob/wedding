@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { isValidUpgradeEmail, UPGRADE_PRICE } from "./upgrade";
+
+describe("isValidUpgradeEmail", () => {
+  it("accepts a normal address", () => {
+    expect(isValidUpgradeEmail("name@example.com")).toBe(true);
+    expect(isValidUpgradeEmail("  name@example.co.il ")).toBe(true);
+  });
+
+  it("rejects empty or malformed values", () => {
+    expect(isValidUpgradeEmail("")).toBe(false);
+    expect(isValidUpgradeEmail("name")).toBe(false);
+    expect(isValidUpgradeEmail("name@example")).toBe(false);
+    expect(isValidUpgradeEmail("a b@example.com")).toBe(false);
+    expect(isValidUpgradeEmail(`${"a".repeat(250)}@x.co`)).toBe(false);
+  });
+});
+
+describe("UPGRADE_PRICE", () => {
+  it("is 29", () => {
+    expect(UPGRADE_PRICE).toBe(29);
+  });
+});
