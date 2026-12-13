@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { createCountdownSchema } from "@/lib/validation";
 import { generateSlug, generateEditToken } from "@/lib/slug";
+import { cleanTag, cleanVisitorId } from "@/lib/campaign";
 
 export interface CreateState {
   error?: string;
@@ -78,6 +79,22 @@ export async function createCountdown(
 
     if (!inserted) {
       return { error: "לא ניתן היה ליצור קישור ייחודי. נסו שוב." };
+    }
+
+    // ספירה שנוצרה ממבקר שהגיע מקמפיין (עד 30 יום) — נרשמת לדף הניהול.
+    // כשל ברישום לא עוצר את היצירה.
+    const utmSource = cleanTag(formData.get("utm_source") as string | null);
+    const utmCampaign = cleanTag(formData.get("utm_campaign") as string | null);
+    if (utmSource && utmCampaign) {
+      await supabase
+        .rpc("log_campaign_event", {
+          p_event: "create",
+          p_source: utmSource,
+          p_campaign: utmCampaign,
+          p_referrer_host: null,
+          p_visitor_id: cleanVisitorId(formData.get("visitor_id") as string | null),
+        })
+        .then(() => undefined, () => undefined);
     }
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

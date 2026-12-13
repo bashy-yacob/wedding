@@ -166,6 +166,39 @@ export async function getRecentClicks(limit = 100): Promise<RecentClick[] | Admi
 }
 
 // ----------------------------------------------------------------------------
+// קמפיינים (utm) — כניסות וספירות שנוצרו, לפי יום ולפי אתר מפנה
+// ----------------------------------------------------------------------------
+export type CampaignStatRow = {
+  day: string;
+  source: string;
+  campaign: string;
+  visits: number;
+  unique_visitors: number;
+  creates: number;
+};
+
+export async function getCampaignStats(days: number): Promise<CampaignStatRow[] | AdminError> {
+  const rows = await rpcRows<CampaignStatRow>("get_campaign_stats", { p_days: days });
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({
+    day: String(r.day),
+    source: r.source,
+    campaign: r.campaign,
+    visits: Number(r.visits),
+    unique_visitors: Number(r.unique_visitors),
+    creates: Number(r.creates),
+  }));
+}
+
+export type CampaignReferrerRow = { source: string; campaign: string; referrer_host: string; visits: number };
+
+export async function getCampaignReferrers(from: string, to: string): Promise<CampaignReferrerRow[] | AdminError> {
+  const rows = await rpcRows<CampaignReferrerRow>("get_campaign_referrers", { p_from: from, p_to: to });
+  if (isAdminError(rows)) return rows;
+  return rows.map((r) => ({ ...r, visits: Number(r.visits) }));
+}
+
+// ----------------------------------------------------------------------------
 // ספירות וברכות
 // ----------------------------------------------------------------------------
 export type CountdownFilters = {

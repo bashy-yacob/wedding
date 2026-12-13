@@ -10,6 +10,7 @@ import { HebrewDateInput, type HebrewDateValue } from "@/components/HebrewDateIn
 import { CountdownPreview } from "@/components/CountdownPreview";
 import { InvitationUpload } from "@/components/InvitationUpload";
 import { AdSlot } from "@/components/AdSlot";
+import { CampaignFields } from "@/components/CampaignTracker";
 import {
   DEFAULT_THEME,
   customThemeVars,
@@ -181,6 +182,7 @@ export function CountdownForm({
             {editToken && (
               <input type="hidden" name="edit_token" value={editToken} />
             )}
+            {!editToken && <CampaignFields />}
 
             <div>
               <label htmlFor="event_type" className={labelClass}>

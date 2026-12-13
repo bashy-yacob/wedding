@@ -15,6 +15,7 @@ import { SITE_DESCRIPTION } from "@/lib/site";
 import "./globals.css";
 import "./animated-icons.css";
 import { SiteFooter } from "@/components/SiteFooter";
+import { CampaignTracker } from "@/components/CampaignTracker";
 
 // פונט הממשק (טקסט גוף, תוויות) — אחיד בכל הערכות לשם קריאוּת.
 const heebo = Heebo({
@@ -143,6 +144,7 @@ export default function RootLayout({
         <SiteFooter />
         <Analytics />
         <SpeedInsights />
+        <CampaignTracker />
       </body>
     </html>
   );
