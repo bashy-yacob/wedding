@@ -3,7 +3,8 @@ import { createServerClient } from "@/lib/supabase/server";
 import { toHebrewDateString, toGregorianString } from "@/lib/hebcal";
 import { getCountdownState } from "@/lib/time";
 import { getTheme, HEX_COLOR_RE } from "@/lib/themes";
-import { loadHebrewFont } from "@/lib/og";
+import { loadHebrewFont, ogFonts, OG_FONT_FAMILY } from "@/lib/og";
+import { OgRtlText } from "@/lib/OgRtlText";
 import type { Countdown } from "@/types/db";
 
 export const runtime = "edge";
@@ -60,39 +61,38 @@ export default async function OgImage({
           direction: "rtl",
           background: theme.bgGradient,
           color: theme.text,
-          fontFamily: font ? "Frank" : "sans-serif",
+          fontFamily: font ? OG_FONT_FAMILY : "sans-serif",
           padding: 80,
         }}
       >
-        <div style={{ fontSize: 34, color: theme.muted, marginBottom: 12 }}>
-          הספירה ל{eventType} של
-        </div>
-        <div style={{ fontSize: 88, fontWeight: 700, marginBottom: 28 }}>
-          {names}
-        </div>
-        <div
-          style={{
-            fontSize: 64,
-            fontWeight: 700,
-            color: accent,
-            marginBottom: 28,
-          }}
-        >
-          {headline}
-        </div>
-        <div style={{ fontSize: 46, fontWeight: 700 }}>{hebrewDate}</div>
+        <OgRtlText
+          text={`הספירה ל${eventType} של`}
+          fontSize={34}
+          style={{ color: theme.muted, marginBottom: 12 }}
+        />
+        <OgRtlText
+          text={names}
+          fontSize={88}
+          style={{ fontWeight: 700, marginBottom: 28 }}
+        />
+        <OgRtlText
+          text={headline}
+          fontSize={64}
+          style={{ fontWeight: 700, color: accent, marginBottom: 28 }}
+        />
+        <OgRtlText text={hebrewDate} fontSize={46} style={{ fontWeight: 700 }} />
         {countdown?.show_gregorian && (
-          <div style={{ fontSize: 30, color: theme.muted, marginTop: 8 }}>
-            {gregDate}
-          </div>
+          <OgRtlText
+            text={gregDate}
+            fontSize={30}
+            style={{ color: theme.muted, marginTop: 8 }}
+          />
         )}
       </div>
     ),
     {
       ...size,
-      fonts: font
-        ? [{ name: "Frank", data: font, style: "normal", weight: 700 }]
-        : [],
+      fonts: ogFonts(font),
     },
   );
 }
