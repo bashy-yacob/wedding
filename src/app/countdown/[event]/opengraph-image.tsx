@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 import { getTheme } from "@/lib/themes";
 import { getLanding } from "@/lib/landings";
-import { loadHebrewFont } from "@/lib/og";
+import { loadHebrewFont, ogFonts, OG_FONT_FAMILY } from "@/lib/og";
+import { OgRtlText } from "@/lib/OgRtlText";
 
 // תמונת שיתוף לכל דף נחיתה — עם עיטור, צבע וכותרת של האירוע עצמו, כך ששיתוף
 // דף בר המצווה בוואטסאפ לא מציג טבעות ו"עד החתונה".
@@ -67,7 +68,7 @@ export default async function LandingOgImage({
           direction: "rtl",
           background: theme.bgGradient,
           color: theme.text,
-          fontFamily: font ? "Frank" : "sans-serif",
+          fontFamily: font ? OG_FONT_FAMILY : "sans-serif",
           padding: 80,
         }}
       >
@@ -87,20 +88,22 @@ export default async function LandingOgImage({
           ))}
         </svg>
 
-        <div style={{ fontSize: 92, fontWeight: 700, marginBottom: 24 }}>
-          {title}
-        </div>
-        <div style={{ fontSize: 40, color: accent, marginBottom: 40 }}>
-          {tagline}
-        </div>
-        <div style={{ fontSize: 30, color: theme.muted }}>{brand}</div>
+        <OgRtlText
+          text={title}
+          fontSize={92}
+          style={{ fontWeight: 700, marginBottom: 24 }}
+        />
+        <OgRtlText
+          text={tagline}
+          fontSize={40}
+          style={{ color: accent, marginBottom: 40 }}
+        />
+        <OgRtlText text={brand} fontSize={30} style={{ color: theme.muted }} />
       </div>
     ),
     {
       ...size,
-      fonts: font
-        ? [{ name: "Frank", data: font, style: "normal", weight: 700 }]
-        : [],
+      fonts: ogFonts(font),
     },
   );
 }

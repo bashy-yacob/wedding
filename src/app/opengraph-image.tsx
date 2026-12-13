@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getTheme } from "@/lib/themes";
-import { loadHebrewFont } from "@/lib/og";
+import { loadHebrewFont, ogFonts, OG_FONT_FAMILY } from "@/lib/og";
+import { OgRtlText } from "@/lib/OgRtlText";
 
 // תמונת שיתוף לדף הבית — מה שמופיע כשמשתפים את הלינק הראשי בוואטסאפ.
 export const runtime = "edge";
@@ -29,7 +30,7 @@ export default async function HomeOgImage() {
           direction: "rtl",
           background: theme.bgGradient,
           color: theme.text,
-          fontFamily: font ? "Frank" : "sans-serif",
+          fontFamily: font ? OG_FONT_FAMILY : "sans-serif",
           padding: 80,
         }}
       >
@@ -40,20 +41,22 @@ export default async function HomeOgImage() {
           <path d="M33 4 l4 7 h-8 z" fill={theme.accent} />
         </svg>
 
-        <div style={{ fontSize: 104, fontWeight: 700, marginBottom: 24 }}>
-          {title}
-        </div>
-        <div style={{ fontSize: 46, color: theme.accent, marginBottom: 18 }}>
-          {tagline}
-        </div>
-        <div style={{ fontSize: 32, color: theme.muted }}>{sub}</div>
+        <OgRtlText
+          text={title}
+          fontSize={104}
+          style={{ fontWeight: 700, marginBottom: 24 }}
+        />
+        <OgRtlText
+          text={tagline}
+          fontSize={46}
+          style={{ color: theme.accent, marginBottom: 18 }}
+        />
+        <OgRtlText text={sub} fontSize={32} style={{ color: theme.muted }} />
       </div>
     ),
     {
       ...size,
-      fonts: font
-        ? [{ name: "Frank", data: font, style: "normal", weight: 700 }]
-        : [],
+      fonts: ogFonts(font),
     },
   );
 }
