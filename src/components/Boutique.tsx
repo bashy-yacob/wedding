@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ComponentType } from "react";
 import { THEMES, THEME_KEYS } from "@/lib/themes";
 import { DonationCTA } from "@/components/DonationCTA";
+import { AnimatedRings, AnimatedEventOrnament } from "@/components/AnimatedIcons";
 import {
-  Rings,
   Pencil,
   LinkIcon,
   Send,
@@ -35,9 +35,9 @@ export function BoutiqueNav({
     <nav className="b-nav b-container">
       <Link href="/" className="b-brand">
         {eventType && eventType !== "חתונה" ? (
-          <EventOrnament eventType={eventType} className="h-[25px] w-[25px]" />
+          <AnimatedEventOrnament eventType={eventType} className="h-[25px] w-[25px]" />
         ) : (
-          <Rings className="h-[25px] w-10" />
+          <AnimatedRings className="h-[25px] w-10" />
         )}
         עד החתונה
       </Link>

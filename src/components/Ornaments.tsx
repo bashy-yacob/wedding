@@ -266,6 +266,18 @@ export function BabyBottle({ className = "" }: { className?: string }) {
  * בלון, לידה/ברית בקבוק, וכל אירוע אחר מקבל ניצוצות חגיגיים ונייטרליים.
  * סוג האירוע הוא טקסט חופשי, ולכן ההתאמה לפי מילות מפתח.
  */
+export type EventKind = "rings" | "star" | "balloon" | "bottle" | "sparkles";
+
+/** סוג העיטור לפי סוג האירוע (טקסט חופשי) — משותף לגרסה הרגילה ולמונפשת. */
+export function eventKind(eventType?: string): EventKind {
+  const t = (eventType ?? "").trim();
+  if (/חתונה|חינה|אירוס|כלה|חתן|נישוא/.test(t)) return "rings";
+  if (/מצווה|מצוה/.test(t)) return "star";
+  if (/הולדת|יומולדת/.test(t)) return "balloon";
+  if (/לידה|נולד|תינוק|ברית/.test(t)) return "bottle";
+  return "sparkles";
+}
+
 export function EventOrnament({
   eventType,
   className = "",
@@ -273,20 +285,18 @@ export function EventOrnament({
   eventType?: string;
   className?: string;
 }) {
-  const t = (eventType ?? "").trim();
-  if (/חתונה|חינה|אירוס|כלה|חתן|נישוא/.test(t)) {
-    return <Rings className={className} />;
+  switch (eventKind(eventType)) {
+    case "rings":
+      return <Rings className={className} />;
+    case "star":
+      return <StarOfDavid className={className} />;
+    case "balloon":
+      return <Balloon className={className} />;
+    case "bottle":
+      return <BabyBottle className={className} />;
+    default:
+      return <Sparkles className={className} />;
   }
-  if (/מצווה|מצוה/.test(t)) {
-    return <StarOfDavid className={className} />;
-  }
-  if (/הולדת|יומולדת/.test(t)) {
-    return <Balloon className={className} />;
-  }
-  if (/לידה|נולד|תינוק|ברית/.test(t)) {
-    return <BabyBottle className={className} />;
-  }
-  return <Sparkles className={className} />;
 }
 
 /** חץ עדין לסוף קישור (פונה שמאלה — מתאים ל-RTL). */

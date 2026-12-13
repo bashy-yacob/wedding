@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { getCountdownState, type CountdownState } from "@/lib/time";
 import { CountdownDisplay } from "@/components/CountdownDisplay";
 import { Sparkles } from "@/components/Ornaments";
+import { AnimatedMazalTov } from "@/components/AnimatedIcons";
 import { useConfetti } from "@/lib/useConfetti";
 
 interface CountdownClientProps {
@@ -56,6 +57,7 @@ export function CountdownClient({
     if (design === 2) {
       return (
         <div className="v2-celebrate w-full">
+          <AnimatedMazalTov className="v2-mazal-burst" />
           <p className="v2-mazal">מזל טוב!</p>
           <p className="mt-3 text-xl text-[var(--muted)]">{subtitle}</p>
           {blessing && (

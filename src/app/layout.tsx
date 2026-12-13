@@ -13,6 +13,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getBaseUrl } from "@/lib/url";
 import { SITE_DESCRIPTION } from "@/lib/site";
 import "./globals.css";
+import "./animated-icons.css";
 import { SiteFooter } from "@/components/SiteFooter";
 
 // פונט הממשק (טקסט גוף, תוויות) — אחיד בכל הערכות לשם קריאוּת.

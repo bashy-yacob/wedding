@@ -1,4 +1,5 @@
 import { Calendar, Google, Apple } from "@/components/Ornaments";
+import { AnimatedCalendarIcon } from "@/components/AnimatedIcons";
 import {
   googleCalendarUrl,
   icsDataUrl,
@@ -7,14 +8,24 @@ import {
 
 // כפתור "הוספה ליומן" — נפתח (disclosure נטיב, ללא JS) לשתי אפשרויות:
 // Google Calendar (קישור) ו-Apple/Outlook (קובץ ICS להורדה). הזמן בשעון ישראל.
-export function AddToCalendar(props: CalendarEventInput) {
+export function AddToCalendar({
+  animated = false,
+  ...props
+}: CalendarEventInput & {
+  /** אייקון מונפש (העיצוב החדש): הדף מתהפך כשהתפריט נפתח */
+  animated?: boolean;
+}) {
   const googleUrl = googleCalendarUrl(props);
   const ics = icsDataUrl(props);
 
   return (
     <details className="group relative mx-auto w-fit">
-      <summary className="surface-card accent-text flex cursor-pointer list-none items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold shadow-md transition hover:-translate-y-0.5">
-        <Calendar className="h-4 w-4 text-[var(--accent)]" />
+      <summary className={`${animated ? "ai-hover-host " : ""}surface-card accent-text flex cursor-pointer list-none items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold shadow-md transition hover:-translate-y-0.5`}>
+        {animated ? (
+          <AnimatedCalendarIcon className="h-4 w-4 text-[var(--accent)]" />
+        ) : (
+          <Calendar className="h-4 w-4 text-[var(--accent)]" />
+        )}
         הוספה ליומן
       </summary>
 

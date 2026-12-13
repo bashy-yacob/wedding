@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "@/components/Ornaments";
+import { AnimatedCopyIcon } from "@/components/AnimatedIcons";
 
 interface ShareWhatsAppButtonProps {
   slug: string;
@@ -11,6 +12,8 @@ interface ShareWhatsAppButtonProps {
   eventType?: string;
   /** גרסה קטנה ומאופקת לפינה/צד, במקום כפתורים גדולים במרכז */
   compact?: boolean;
+  /** אייקונים מונפשים (העיצוב החדש): גל סביב כפתור השיתוף, קישור שהופך לוי */
+  animated?: boolean;
 }
 
 export function ShareWhatsAppButton({
@@ -19,6 +22,7 @@ export function ShareWhatsAppButton({
   hebrewDate,
   eventType = "חתונה",
   compact = false,
+  animated = false,
 }: ShareWhatsAppButtonProps) {
   const [copied, setCopied] = useState(false);
   // נבנה את הכתובת מה-origin האמיתי של הדפדפן — לעולם לא localhost
@@ -50,7 +54,7 @@ export function ShareWhatsAppButton({
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] shadow-md shadow-[var(--accent)]/20 transition hover:-translate-y-0.5 hover:shadow-lg"
+          className={`${animated ? "ai-wa " : ""}inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] shadow-md shadow-[var(--accent)]/20 transition hover:-translate-y-0.5 hover:shadow-lg`}
         >
           {waSvg}
           שיתוף
@@ -61,7 +65,12 @@ export function ShareWhatsAppButton({
           onClick={copy}
           className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--surface)]/60 px-4 py-2 text-sm font-medium text-[var(--text)] backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[var(--accent)]"
         >
-          {copied ? (
+          {animated ? (
+            <>
+              <AnimatedCopyIcon copied={copied} className="h-4 w-4" />
+              <span aria-live="polite">{copied ? "הועתק" : "העתקת קישור"}</span>
+            </>
+          ) : copied ? (
             <>
               <Check className="h-4 w-4" />
               הועתק

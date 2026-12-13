@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/url";
 import { faqJsonLd, type FaqItem } from "@/components/Boutique";
-import { EventOrnament, Rings, ArrowUp } from "@/components/Ornaments";
+import { EventOrnament, ArrowUp } from "@/components/Ornaments";
+import { AnimatedRings, AnimatedPlus } from "@/components/AnimatedIcons";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { HeroCard } from "@/components/home/HeroCard";
 import { ThemesShowcase } from "@/components/home/ThemesShowcase";
@@ -125,7 +126,7 @@ export default async function HomePage() {
       <header className="hm-header">
         <div className="hm-header-in">
           <a href="#top" className="hm-brand">
-            <Rings className="h-9 w-9" />
+            <AnimatedRings className="h-9 w-9" />
             <span>עד החתונה</span>
           </a>
           <nav aria-label="ניווט ראשי" className="hm-nav">
@@ -156,7 +157,10 @@ export default async function HomePage() {
               השמות שלכם, תאריך עברי בראש הדף וקישור ייחודי שמשתפים בוואטסאפ.
             </p>
             <div className="hm-cta-row hm-rise" style={{ animationDelay: ".4s" }}>
-              <Link href="/create" className="hm-btn hm-btn-lg">יוצרים ספירה</Link>
+              <Link href="/create" className="hm-btn hm-btn-lg ai-hover-host">
+                <AnimatedPlus className="h-5 w-5" />
+                יוצרים ספירה
+              </Link>
               <a href="#how" className="hm-tlink">איך זה עובד</a>
             </div>
             <div className="hm-micro hm-rise" style={{ animationDelay: ".52s" }}>
@@ -256,7 +260,7 @@ export default async function HomePage() {
           </div>
           <div className="hm-mazal">
             <div className="hm-mazal-seal" aria-hidden>
-              <Rings className="h-[42px] w-[42px]" />
+              <AnimatedRings className="h-[42px] w-[42px]" />
             </div>
             <span className="hm-kicker hm-kicker-gold">ביום החתונה</span>
             <span className="hm-statement">מזל טוב</span>
