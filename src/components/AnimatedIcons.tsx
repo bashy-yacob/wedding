@@ -288,19 +288,3 @@ export function AnimatedPlus({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-
-/* ---------------- חותם הטבעות בכרטיס ההזמנה בדף הבית ---------------- */
-
-export function AnimatedRingsSeal({ className = "", style }: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" className={`ai ${className}`} style={style} fill="none" stroke="currentColor" strokeWidth=".95" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle className="ai-draw" style={k(0.3)} pathLength={1} cx="8" cy="16" r="5" transform="rotate(-90 8 16)" />
-      <circle className="ai-draw" style={k(0.5)} pathLength={1} cx="16" cy="16" r="5" transform="rotate(90 16 16)" />
-      <path className="ai-draw" style={k(0.9)} pathLength={1} d="M11 6l2-3h6l2 3-5 5.5z" />
-      <path className="ai-draw" style={k(1.2)} pathLength={1} d="M11 6h10" />
-      <path className="ai-draw" style={k(1.3)} pathLength={1} d="M13 3l1.5 3L16 3l1.5 3L19 3" />
-      <path className="ai-draw" style={k(1.4)} pathLength={1} d="M14.5 6L16 11.5 17.5 6" />
-      <path className="t ai-spark-loop" fill="currentColor" stroke="none" d="M20.5 1.2l.45 1.2 1.2.45-1.2.45-.45 1.2-.45-1.2-1.2-.45 1.2-.45z" />
-    </svg>
-  );
-}
