@@ -1,20 +1,8 @@
 "use client";
 
 import { Chat } from "@/components/Ornaments";
+import { AnimatedRings } from "@/components/AnimatedIcons";
 import { useDemoUnits } from "./useTick";
-
-function RingsSeal() {
-  return (
-    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#d1b27b" strokeWidth="0.95" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="8" cy="16" r="5" />
-      <circle cx="16" cy="16" r="5" />
-      <path d="M11 6l2-3h6l2 3-5 5.5z" />
-      <path d="M11 6h10" />
-      <path d="M13 3l1.5 3L16 3l1.5 3L19 3" />
-      <path d="M14.5 6L16 11.5 17.5 6" />
-    </svg>
-  );
-}
 
 /** כרטיס ההזמנה המוטה בראש דף הבית, עם ספירה חיה לתאריך הדוגמה. */
 export function HeroCard() {
@@ -26,7 +14,7 @@ export function HeroCard() {
         <div className="hm-card-frame" aria-hidden />
         <div className="hm-card-frame hm-card-frame2" aria-hidden />
         <div className="hm-seal hm-seal-in" aria-hidden>
-          <RingsSeal />
+          <AnimatedRings className="h-[34px] w-[54px]" style={{ color: "#d1b27b", "--ai-delay": "1.5s" } as React.CSSProperties} />
         </div>
         <div className="hm-card-body">
           <span className="hm-card-kicker">הזמנה לחתונה</span>

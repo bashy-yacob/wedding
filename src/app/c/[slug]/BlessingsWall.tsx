@@ -9,6 +9,7 @@ import {
   type BlessingState,
 } from "./actions";
 import { Divider, Heart, Trash, Pencil, Check } from "@/components/Ornaments";
+import { AnimatedBlessingIcon } from "@/components/AnimatedIcons";
 import type { Blessing } from "@/types/db";
 
 interface BlessingsWallProps {
@@ -46,6 +47,8 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
     {},
   );
   const [open, setOpen] = useState(false);
+  // כל ברכה חדשה מחליפה את ה-key של אייקון הבועה — והלב פועם שוב.
+  const [beat, setBeat] = useState(0);
   const renderedAt = useRef(Date.now());
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -78,6 +81,7 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
       formRef.current?.reset();
       renderedAt.current = Date.now();
       setOpen(false);
+      setBeat((n) => n + 1);
       // שומרים את טוקן-המחיקה של הברכה החדשה כדי שכפתור המחיקה יופיע עבורה.
       if (state.created) {
         persistTokens({
@@ -146,7 +150,14 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
       <Divider className="mb-8" />
 
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="accent-text font-display text-2xl font-bold">קיר ברכות</h2>
+        {v2 ? (
+          <h2 className="accent-text font-display flex items-center gap-2 text-2xl font-bold">
+            <AnimatedBlessingIcon key={beat} className="h-7 w-7 text-[var(--accent)]" />
+            קיר ברכות
+          </h2>
+        ) : (
+          <h2 className="accent-text font-display text-2xl font-bold">קיר ברכות</h2>
+        )}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}

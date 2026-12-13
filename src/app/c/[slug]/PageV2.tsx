@@ -9,7 +9,8 @@ import { AdSlot } from "@/components/AdSlot";
 import { InvitationView } from "@/components/InvitationView";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { AddToCalendar } from "@/components/AddToCalendar";
-import { Check, EventOrnament } from "@/components/Ornaments";
+import { Check } from "@/components/Ornaments";
+import { AnimatedEventOrnament, AnimatedPlus } from "@/components/AnimatedIcons";
 import { DesignNotice } from "@/components/DesignNotice";
 import { invitationPublicUrl } from "@/lib/storage";
 import { customThemeVars } from "@/lib/themes";
@@ -89,7 +90,10 @@ export function PageV2({
 
         <article className="v2-card">
           <div className="v2-seal" aria-hidden="true">
-            <EventOrnament eventType={eventType} className="v2-ornament" />
+            <AnimatedEventOrnament
+              eventType={eventType}
+              className="v2-ornament"
+            />
           </div>
 
           <div className="v2-inner">
@@ -122,9 +126,11 @@ export function PageV2({
                 weddingTime={countdown.wedding_time}
                 hebrewDate={hebrewDate}
                 url={`${baseUrl}/c/${slug}`}
+                animated
               />
               <ShareWhatsAppButton
                 compact
+                animated
                 slug={slug}
                 displayNames={countdown.display_names}
                 eventType={eventType}
@@ -162,8 +168,9 @@ export function PageV2({
           <p className="mb-3 text-sm text-[var(--muted)]">רוצים ספירה כזו לחתונה שלכם?</p>
           <Link
             href="/create"
-            className="inline-block rounded-full bg-[var(--accent)] px-10 py-3.5 text-base font-bold text-[var(--on-accent)] transition hover:-translate-y-0.5 hover:opacity-90"
+            className="ai-hover-host inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-10 py-3.5 text-base font-bold text-[var(--on-accent)] transition hover:-translate-y-0.5 hover:opacity-90"
           >
+            <AnimatedPlus className="h-5 w-5" />
             צרו ספירה משלכם
           </Link>
         </div>

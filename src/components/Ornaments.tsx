@@ -65,7 +65,7 @@ export function Heart({
       fill="currentColor"
       aria-hidden
     >
-      <path d="M12 21s-7.5-4.9-10-9.2C.3 8.6 1.7 5 5 5c2 0 3.3 1.2 4 2.3C9.7 6.2 11 5 13 5c3.3 0 4.7 3.6 3 6.8C19.5 16.1 12 21 12 21z" />
+      <path d="M12 20.5s-7.5-4.6-9.3-9.1C1.4 8.1 3.3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3.1 1.6-1.9 3.1-3.1 5.2-3.1 3.5 0 5.4 3.6 4.1 6.9-1.8 4.5-9.3 9.1-9.3 9.1z" />
     </svg>
   );
 }
@@ -266,6 +266,18 @@ export function BabyBottle({ className = "" }: { className?: string }) {
  * בלון, לידה/ברית בקבוק, וכל אירוע אחר מקבל ניצוצות חגיגיים ונייטרליים.
  * סוג האירוע הוא טקסט חופשי, ולכן ההתאמה לפי מילות מפתח.
  */
+export type EventKind = "rings" | "star" | "balloon" | "bottle" | "sparkles";
+
+/** סוג העיטור לפי סוג האירוע (טקסט חופשי) — משותף לגרסה הרגילה ולמונפשת. */
+export function eventKind(eventType?: string): EventKind {
+  const t = (eventType ?? "").trim();
+  if (/חתונה|חינה|אירוס|כלה|חתן|נישוא/.test(t)) return "rings";
+  if (/מצווה|מצוה/.test(t)) return "star";
+  if (/הולדת|יומולדת/.test(t)) return "balloon";
+  if (/לידה|נולד|תינוק|ברית/.test(t)) return "bottle";
+  return "sparkles";
+}
+
 export function EventOrnament({
   eventType,
   className = "",
@@ -273,20 +285,18 @@ export function EventOrnament({
   eventType?: string;
   className?: string;
 }) {
-  const t = (eventType ?? "").trim();
-  if (/חתונה|חינה|אירוס|כלה|חתן|נישוא/.test(t)) {
-    return <Rings className={className} />;
+  switch (eventKind(eventType)) {
+    case "rings":
+      return <Rings className={className} />;
+    case "star":
+      return <StarOfDavid className={className} />;
+    case "balloon":
+      return <Balloon className={className} />;
+    case "bottle":
+      return <BabyBottle className={className} />;
+    default:
+      return <Sparkles className={className} />;
   }
-  if (/מצווה|מצוה/.test(t)) {
-    return <StarOfDavid className={className} />;
-  }
-  if (/הולדת|יומולדת/.test(t)) {
-    return <Balloon className={className} />;
-  }
-  if (/לידה|נולד|תינוק|ברית/.test(t)) {
-    return <BabyBottle className={className} />;
-  }
-  return <Sparkles className={className} />;
 }
 
 /** חץ עדין לסוף קישור (פונה שמאלה — מתאים ל-RTL). */
