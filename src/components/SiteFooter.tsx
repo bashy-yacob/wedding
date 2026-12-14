@@ -8,8 +8,22 @@
 // אפליקציית מייל מוגדרת במכשיר).
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "@/components/Ornaments";
-import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
+import { BUILD_CONTACT_URL, CONTACT_EMAIL, VENDOR_CONTACT_URL } from "@/lib/contact";
 import "./site-footer.css";
+
+// קישור קטן לספקי חתונות שרוצים לפרסם באתר — מופיע בשתי גרסאות הפוטר.
+function VendorLink({ className }: { className?: string }) {
+  return (
+    <a
+      href={VENDOR_CONTACT_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      ספקי חתונות? פרסמו כאן
+    </a>
+  );
+}
 
 function ContactButton({ label }: { label: string }) {
   return (
@@ -48,6 +62,7 @@ export function SiteFooter() {
               אני <b>באשי קליין</b>, מעצבת ובונה אתרים מהירים ויפים לעסקים
               וליחידים. בואו נדבר על שלכם.
             </span>
+            <VendorLink className="sf-vendor" />
           </div>
           <ContactButton label="דברו איתי" />
         </div>
@@ -78,6 +93,8 @@ export function SiteFooter() {
             <a href="/faq">שאלות נפוצות</a>
             <span className="sf-slash"> / </span>
             <a href="/policy">מדיניות האתר</a>
+            <span className="sf-slash"> / </span>
+            <VendorLink />
             <span className="sf-slash"> / </span>
             מעדיפים לכתוב ישירות?{" "}
             <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">

@@ -173,6 +173,14 @@
   color: #f0e7d9;
   font-weight: 600;
 }
+.sf-mini .sf-vendor {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--sf-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .sf-mini .sf-contact {
   flex-shrink: 0;
   gap: 12px;
