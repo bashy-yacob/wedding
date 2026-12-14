@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupRows, lastUtcDays, pageGroup } from "./traffic-groups";
+import { groupRows, lastUtcDays, pageGroup, utcDayRange } from "./traffic-groups";
 
 describe("pageGroup", () => {
   it("ממפה נתיבים וראוטים לקבוצות", () => {
@@ -40,5 +40,14 @@ describe("lastUtcDays", () => {
       "2026-12-05",
       "2026-12-04",
     ]);
+  });
+});
+
+describe("utcDayRange", () => {
+  it("מכסה את כל יום ה-UTC ולא רק את השעה הראשונה", () => {
+    expect(utcDayRange("2026-12-09")).toEqual({
+      since: "2026-12-09T00:00:00.000Z",
+      until: "2026-12-09T23:59:59.999Z",
+    });
   });
 });

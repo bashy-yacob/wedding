@@ -56,3 +56,11 @@ export function lastUtcDays(n: number, now = new Date()): string[] {
     new Date(base - (i + 1) * 86_400_000).toISOString().slice(0, 10),
   );
 }
+
+/**
+ * טווח של יום UTC שלם לשאילתת Vercel. תאריך בלי שעה ב-until מתפרש כחצות,
+ * ואז השאילתה מחזירה רק את השעה הראשונה של היום (00:00–01:00 UTC).
+ */
+export function utcDayRange(day: string): { since: string; until: string } {
+  return { since: `${day}T00:00:00.000Z`, until: `${day}T23:59:59.999Z` };
+}
