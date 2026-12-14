@@ -20,7 +20,7 @@ export function VendorsLink({
 }) {
   const forVendors = audience === "vendors";
   return (
-    <Link href="/vendors" className={`vendors-link ${className}`}>
+    <Link href={forVendors ? "/vendors/join" : "/vendors"} className={`vendors-link ${className}`}>
       <span className="vl-icon" aria-hidden="true">
         <Briefcase className="h-6 w-6" />
       </span>

@@ -9,7 +9,7 @@ import { WallpaperChip } from "@/components/WallpaperChip";
 import { HeroCard } from "@/components/home/HeroCard";
 import { ThemesShowcase } from "@/components/home/ThemesShowcase";
 import { LANDINGS } from "@/lib/landings";
-import { BUILD_CONTACT_URL, CONTACT_EMAIL, VENDOR_CONTACT_URL } from "@/lib/contact";
+import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import "./home-v2.css";
 
@@ -293,7 +293,7 @@ export default async function HomePage() {
             </p>
             <p className="hm-creator-small">
               ספקי חתונות?{" "}
-              <a href={VENDOR_CONTACT_URL} target="_blank" rel="noopener noreferrer">פרסמו את העסק שלכם באתר</a>
+              <Link href="/vendors/join">פרסמו את העסק שלכם באתר</Link>
             </p>
           </div>
         </div>

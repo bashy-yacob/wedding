@@ -30,9 +30,9 @@ const dateTime = (iso: string) =>
   }).format(new Date(iso));
 
 const PLACEMENT_LABEL: Record<string, string> = {
-  "vendors-page": "דף הספקים",
-  "vendors-band": "פס בתחתית הדף",
-  footer: "הפוטר",
+  "vendors-page": "כפתור עליון",
+  "vendors-band": "פס ההצעה",
+  footer: "הפוטר (ישן)",
 };
 
 const shortDate = (d: string) => d.split("-").reverse().map(Number).join(".");
@@ -89,6 +89,12 @@ export default async function VendorsAdminPage({ searchParams }: { searchParams:
             </Link>
           ))}
         </nav>
+        <a href="/vendors" target="_blank" rel="noopener noreferrer" className="admin-btn" data-variant="ghost">
+          דף הספקים באתר
+        </a>
+        <a href="/vendors/join" target="_blank" rel="noopener noreferrer" className="admin-btn" data-variant="ghost">
+          עמוד ההסבר לספקים
+        </a>
         <Link href={q({ edit: "new" })} className="admin-btn">
           הוספת ספק
         </Link>

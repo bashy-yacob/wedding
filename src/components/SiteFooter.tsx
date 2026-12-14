@@ -7,23 +7,17 @@
 // הקריאה לפעולה פותחת חלון כתיבת מייל ב-Gmail (אמין יותר מ-mailto, שדורש
 // אפליקציית מייל מוגדרת במכשיר).
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeft } from "@/components/Ornaments";
-import { BUILD_CONTACT_URL, CONTACT_EMAIL, VENDOR_CONTACT_URL } from "@/lib/contact";
-import { callRpc } from "@/lib/supabase/rpc";
+import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import "./site-footer.css";
 
 // קישור קטן לספקי חתונות שרוצים לפרסם באתר — מופיע בשתי גרסאות הפוטר.
 function VendorLink({ className }: { className?: string }) {
   return (
-    <a
-      href={VENDOR_CONTACT_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={className}
-      onClick={() => void callRpc("log_vendor_signup_click", { p_placement: "footer" })}
-    >
+    <Link href="/vendors/join" className={className}>
       ספקי חתונות? פרסמו כאן
-    </a>
+    </Link>
   );
 }
 
