@@ -7,6 +7,7 @@ import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
 import { AdSlot } from "@/components/AdSlot";
 import { VendorsLink } from "@/components/VendorsLink";
+import { SiteHeader } from "@/components/SiteHeader";
 import type { VendorsAudience } from "@/lib/vendors";
 import { InvitationView } from "@/components/InvitationView";
 import { WallpaperChip } from "@/components/WallpaperChip";
@@ -69,6 +70,7 @@ export function PageV2({
   return (
     <main data-theme={countdown.theme} data-design="2" style={customStyle} className="v2 min-h-screen">
       <WallpaperChip slug={slug} />
+      <SiteHeader themed />
 
       <section className="v2-hero">
         <div className="mx-auto w-full max-w-3xl">

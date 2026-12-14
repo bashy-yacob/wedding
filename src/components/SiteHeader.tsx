@@ -4,7 +4,8 @@ import "./site-header.css";
 
 // ============================================================================
 // SiteHeader — הנאבבר של דף הבית, בכל דפי האתר (בית, נחיתה, יצירה, ספקים,
-// שאלות נפוצות, מדיניות). לא בדפי הספירה עצמם, שיש להם עיצוב משלהם.
+// שאלות נפוצות, מדיניות), ובדפי הספירה בגרסה "themed" שלוקחת את צבעי
+// ערכת העיצוב של הזוג.
 // בדף הבית הקישורים הם עוגנים בעמוד; בשאר הדפים הם מובילים לדף הבית.
 // ============================================================================
 
@@ -15,12 +16,15 @@ export function SiteHeader({
   current,
   createHref = "/create",
   eventType,
+  themed = false,
 }: {
   onHome?: boolean;
   current?: SiteSection;
   createHref?: string;
   /** בדפי נחיתה לאירוע שאינו חתונה — סמל המותג לפי האירוע. */
   eventType?: string;
+  /** בדף הספירה: צבעים מה-theme של הספירה (משתני CSS) ושורה דקה יותר. */
+  themed?: boolean;
 }) {
   const home = onHome ? "" : "/";
   const links = [
@@ -29,7 +33,7 @@ export function SiteHeader({
     { href: `${home}#blessings`, label: "קיר ברכות" },
   ];
   return (
-    <header className="sh">
+    <header className="sh" data-variant={themed ? "themed" : undefined}>
       <div className="sh-in">
         <Link href={onHome ? "#top" : "/"} className="sh-brand">
           {eventType && eventType !== "חתונה" ? (

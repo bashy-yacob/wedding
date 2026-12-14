@@ -22,3 +22,18 @@
   .sh-nav { gap:16px; }
 }
 @media (prefers-reduced-motion:reduce) { .sh .sh-btn { transition:none; } }
+
+/* ---------- בדף הספירה: לפי ה-theme של הזוג ---------- */
+.sh[data-variant="themed"] {
+  position:relative; z-index:2; background:color-mix(in srgb, var(--surface) 70%, transparent);
+  border-bottom-color:color-mix(in srgb, var(--accent) 30%, transparent);
+  font-family:var(--font-ui);
+}
+.sh[data-variant="themed"] .sh-in { padding-top:12px; padding-bottom:12px; }
+.sh[data-variant="themed"] .sh-brand { color:var(--text); }
+.sh[data-variant="themed"] .sh-brand svg { color:var(--accent); }
+.sh[data-variant="themed"] .sh-brand span { font-size:22px; }
+.sh[data-variant="themed"] .sh-link { color:var(--muted); }
+.sh[data-variant="themed"] .sh-link:hover { color:var(--text); }
+.sh[data-variant="themed"] .sh-btn { background:var(--accent); color:var(--on-accent); min-height:40px; padding:0 22px; font-size:15px; }
+.sh[data-variant="themed"] .sh-btn:hover { background:color-mix(in srgb, var(--accent) 85%, #000); color:var(--on-accent); }

@@ -1,17 +1,23 @@
 import { VendorSignupButton } from "@/components/VendorSignupButton";
 import { FREE_MONTHS, FREE_SPOTS, LAUNCH_PRICE } from "@/lib/vendors";
+import type { SiteStats } from "@/lib/vendors-data";
 
 // ============================================================================
 // VendorsLaunch — דף הספקים כל עוד אין ספק פעיל: עמוד גיוס לספקי חתונות,
-// בשפה של דף הבית (home-v2.css, בתוך .hm). המספרים מעוגלים כלפי מטה מנתוני
-// האתר (Vercel + מסך הניהול, דצמבר 2026) — לעדכן כשהם משתנים משמעותית.
+// בשפה של דף הבית (home-v2.css, בתוך .hm). פס המספרים מציג נתונים אמיתיים
+// מ-30 הימים האחרונים (get_site_stats_30d), ומתעדכן לבד פעם בשעה.
 // ============================================================================
 
-const STATS = [
-  { n: "10,000+", t: "מבקרים באתר בכל חודש" },
-  { n: "600", t: "ספירות חדשות לחתונה בכל חודש" },
-  { n: "2,000+", t: "ברכות שנכתבות בכל חודש" },
-];
+const nf = new Intl.NumberFormat("he-IL");
+
+/** מספרים אמיתיים מ-30 הימים האחרונים. בלי נתונים (תקלה) — הפס לא מוצג. */
+function statsRows(s: SiteStats) {
+  return [
+    { n: nf.format(s.visits), t: "ביקורים באתר" },
+    { n: nf.format(s.weddingCountdowns), t: "ספירות חדשות לחתונה" },
+    { n: nf.format(s.blessings), t: "ברכות שנכתבו" },
+  ];
+}
 
 const WHY = [
   {
@@ -49,7 +55,7 @@ const FAQ = [
   },
 ];
 
-export function VendorsLaunch() {
+export function VendorsLaunch({ stats }: { stats: SiteStats | null }) {
   return (
     <>
       <section className="hm-hero">
@@ -71,16 +77,21 @@ export function VendorsLaunch() {
         </div>
       </section>
 
-      <section className="vdl-stats" aria-label="האתר במספרים">
-        <div className="hm-wrap vdl-stats-row">
-          {STATS.map((s) => (
-            <div key={s.t} className="vdl-stat">
-              <span className="vdl-stat-n">{s.n}</span>
-              <span className="vdl-stat-t">{s.t}</span>
+      {stats && stats.visits > 0 && (
+        <section className="vdl-stats" aria-label="האתר בחודש האחרון">
+          <div className="hm-wrap">
+            <p className="vdl-stats-title">ב-30 הימים האחרונים</p>
+            <div className="vdl-stats-row">
+              {statsRows(stats).map((r) => (
+                <div key={r.t} className="vdl-stat">
+                  <span className="vdl-stat-n">{r.n}</span>
+                  <span className="vdl-stat-t">{r.t}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       <section className="hm-occ">
         <div className="hm-wrap">

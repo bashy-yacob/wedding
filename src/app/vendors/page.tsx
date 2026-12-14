@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { VendorSignupButton } from "@/components/VendorSignupButton";
-import { getPublicVendors } from "@/lib/vendors-data";
+import { getPublicVendors, getSiteStats } from "@/lib/vendors-data";
 import { LAUNCH_OFFER, LAUNCH_PRICE_LINE, spotsLeft } from "@/lib/vendors";
 import { VendorsGrid } from "./VendorsGrid";
 import { VendorsLaunch } from "./VendorsLaunch";
@@ -39,7 +39,7 @@ export default async function VendorsPage() {
     return (
       <main className="hm min-h-screen">
         <SiteHeader current="vendors" />
-        <VendorsLaunch />
+        <VendorsLaunch stats={await getSiteStats()} />
       </main>
     );
   }
