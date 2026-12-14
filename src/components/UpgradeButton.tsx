@@ -155,7 +155,7 @@ function UpgradeDialog({
         </h2>
         <p className="mt-1 text-[var(--muted)]">מה כלול:</p>
 
-        <ul className="mt-4 flex flex-col gap-3">
+        <ul className="mt-4 flex flex-col gap-2.5">
           {UPGRADE_FEATURES.map((f) => (
             <li key={f.title} className="flex items-start gap-2.5">
               <Check className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" />
