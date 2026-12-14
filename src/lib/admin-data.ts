@@ -275,3 +275,41 @@ export type FoundBlessing = AdminBlessing & {
 export async function searchBlessings(q: string): Promise<FoundBlessing[] | AdminError> {
   return rpcRows<FoundBlessing>("admin_search_blessings", { p_query: q, p_limit: 50 });
 }
+
+// ----------------------------------------------------------------------------
+// שדרוג (בדיקת ביקוש) — לחיצות על "שדרוג" ומיילים שהושארו
+// ----------------------------------------------------------------------------
+export type UpgradeSummary = {
+  clicks: number;
+  clicked_countdowns: number;
+  emails: number;
+  clicks_edit: number;
+  clicks_page: number;
+  first_at: string | null;
+};
+
+export async function getUpgradeSummary(): Promise<UpgradeSummary | AdminError> {
+  const rows = await rpcRows<Record<string, unknown>>("get_upgrade_interest_summary");
+  if (isAdminError(rows)) return rows;
+  const r = rows[0] ?? {};
+  return {
+    clicks: Number(r.clicks ?? 0),
+    clicked_countdowns: Number(r.clicked_countdowns ?? 0),
+    emails: Number(r.emails ?? 0),
+    clicks_edit: Number(r.clicks_edit ?? 0),
+    clicks_page: Number(r.clicks_page ?? 0),
+    first_at: (r.first_at as string | null) ?? null,
+  };
+}
+
+export type UpgradeEmailRow = {
+  email: string;
+  slug: string | null;
+  placement: "edit" | "page";
+  created_at: string;
+  still_live: boolean;
+};
+
+export async function getUpgradeEmails(limit = 500): Promise<UpgradeEmailRow[] | AdminError> {
+  return rpcRows<UpgradeEmailRow>("get_upgrade_interest_emails", { p_limit: limit });
+}

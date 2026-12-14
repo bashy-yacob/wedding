@@ -228,6 +228,15 @@ export function Check({ className = "" }: { className?: string }) {
   );
 }
 
+/** איקס — "סגירה". */
+export function Close({ className = "" }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </LineIcon>
+  );
+}
+
 /** מגן דוד — לאירועים יהודיים (בר/בת מצווה). */
 export function StarOfDavid({ className = "" }: { className?: string }) {
   return (

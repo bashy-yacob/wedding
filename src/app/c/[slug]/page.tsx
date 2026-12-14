@@ -21,6 +21,7 @@ import { WallpaperChip } from "@/components/WallpaperChip";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { customThemeVars } from "@/lib/themes";
 import { DesignNotice } from "@/components/DesignNotice";
+import { UpgradeButton } from "@/components/UpgradeButton";
 import { PageV2 } from "./PageV2";
 
 async function getCountdown(slug: string): Promise<Countdown | null> {
@@ -152,6 +153,7 @@ export default async function CountdownPage({
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">
         <div className="mx-auto w-full max-w-2xl">
           <DesignNotice slug={slug} version={1} />
+          {!created && <UpgradeButton slug={slug} placement="page" />}
           {created && token && <CreatedBanner
               slug={slug}
               editToken={token}

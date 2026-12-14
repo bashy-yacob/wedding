@@ -1,0 +1,33 @@
+"use server";
+
+import { createServerClient } from "@/lib/supabase/server";
+import { isValidUpgradeEmail, type UpgradePlacement } from "@/lib/upgrade";
+
+// רישום התעניינות בשדרוג (לחיצה או מייל). מורשה רק למי שמחזיק את מפתח
+// העריכה — הספירה מזוהה לפי הטוקן ב-DB (log_upgrade_interest, migration 0020).
+// אין כאן שום תשלום.
+export async function logUpgradeInterest(
+  token: string,
+  kind: "click" | "email",
+  placement: UpgradePlacement,
+  email?: string,
+): Promise<{ ok: boolean }> {
+  if (!token || typeof token !== "string" || token.length > 128) return { ok: false };
+  if (kind !== "click" && kind !== "email") return { ok: false };
+  const where: UpgradePlacement = placement === "page" ? "page" : "edit";
+  if (kind === "email" && (typeof email !== "string" || !isValidUpgradeEmail(email))) {
+    return { ok: false };
+  }
+  try {
+    const { data, error } = await createServerClient().rpc("log_upgrade_interest", {
+      p_token: token,
+      p_kind: kind,
+      p_placement: where,
+      p_email: kind === "email" ? email!.trim() : null,
+    });
+    if (error) return { ok: false };
+    return { ok: data === true };
+  } catch {
+    return { ok: false };
+  }
+}
