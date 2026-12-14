@@ -118,10 +118,6 @@ export function VendorForm({ vendor }: { vendor: AdminVendor | null }) {
           בתוקף עד
           <input name="ends_on" type="date" defaultValue={vendor?.ends_on ?? ""} className={field} />
         </label>
-        <label className={lbl}>
-          סדר הצגה (גבוה = קודם)
-          <input name="sort_order" type="number" min={-1000} max={1000} defaultValue={vendor?.sort_order ?? 0} className={field} />
-        </label>
       </div>
 
       <label className={lbl}>
