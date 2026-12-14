@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
+import { LazyMotionProvider } from "@/components/LazyMotionProvider";
 
 interface CountdownDisplayProps {
   days: number;
@@ -35,8 +36,9 @@ function Unit({
             compact ? "h-9 lg:h-11" : "h-12 sm:h-16"
           }`}
         >
+          <LazyMotionProvider>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
+            <m.span
               key={text}
               initial={{ y: "-100%", opacity: 0 }}
               animate={{ y: "0%", opacity: 1 }}
@@ -47,8 +49,9 @@ function Unit({
               }`}
             >
               {text}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
+          </LazyMotionProvider>
         </div>
       </div>
       <span

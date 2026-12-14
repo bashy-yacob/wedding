@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createBrowserClient } from "@/lib/supabase/client";
+import { callRpc } from "@/lib/supabase/rpc";
 
 // משבצת פרסומת של איזיקליק.
 // הסקריפט של איזיקליק מוצא את מקומו דרך document.currentScript ומכניס את
@@ -87,18 +87,13 @@ export function AdSlot({
       }
       if (!campaignId) return;
       const img = link.querySelector("img");
-      try {
-        void createBrowserClient()
-          .rpc("log_ad_click", {
-            p_slot: placement ?? slot,
-            p_campaign_id: campaignId,
-            p_image_url: img?.src ?? null,
-            p_page_path: window.location.pathname,
-          })
-          .then(() => undefined, () => undefined);
-      } catch {
-        // משתני סביבה חסרים וכו' — לעולם לא חוסמים את הלחיצה עצמה.
-      }
+      // לעולם לא חוסם את הלחיצה עצמה (callRpc לא זורק).
+      void callRpc("log_ad_click", {
+        p_slot: placement ?? slot,
+        p_campaign_id: campaignId,
+        p_image_url: img?.src ?? null,
+        p_page_path: window.location.pathname,
+      });
     };
     host.addEventListener("click", onClick);
     host.addEventListener("auxclick", onClick);

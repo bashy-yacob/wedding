@@ -43,7 +43,7 @@ export const THEMES: Record<ThemeKey, Theme> = {
     bgGradient: "linear-gradient(160deg, #fdfcf8 0%, #f0ebe0 100%)",
     surface: "#ffffff",
     text: "#26303f",
-    muted: "#8c8576",
+    muted: "#767063",
     accent: "#b08d57",
   },
   // ארט דקו — רקע אספרסו כהה עם זוהר זהב גאומטרי.
@@ -66,7 +66,7 @@ export const THEMES: Record<ThemeKey, Theme> = {
     bgGradient: "linear-gradient(160deg, #f3f6ec 0%, #dde7cc 100%)",
     surface: "#fbfdf6",
     text: "#2f3d27",
-    muted: "#6f7d5e",
+    muted: "#637054",
     accent: "#6b8e4e",
   },
   // רומנטי — ענני ורוד חולמניים, קפסולות רכות.
@@ -77,7 +77,7 @@ export const THEMES: Record<ThemeKey, Theme> = {
     bgGradient: "linear-gradient(160deg, #fff7f8 0%, #fbdfe6 100%)",
     surface: "#fffafb",
     text: "#5b3a44",
-    muted: "#b08a92",
+    muted: "#91626c",
     accent: "#d98ba0",
   },
   // נועז — קרם בניגוד לבורדו עז, ספרות סאנס ענקיות.
@@ -88,7 +88,7 @@ export const THEMES: Record<ThemeKey, Theme> = {
     bgGradient: "linear-gradient(160deg, #f4ede4 0%, #f4ede4 58%, #c8475a 100%)",
     surface: "#fffaf5",
     text: "#3a0d16",
-    muted: "#9a6b72",
+    muted: "#8a5e65",
     accent: "#9b1b30",
   },
   // שמי לילה — שמי כוכבים כהים, ספרות זוהרות.

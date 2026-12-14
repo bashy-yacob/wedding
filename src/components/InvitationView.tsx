@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
+import { LazyMotionProvider } from "@/components/LazyMotionProvider";
 import { Divider } from "./Ornaments";
 
 interface InvitationViewProps {
@@ -48,9 +49,11 @@ export function InvitationView({ url, displayNames }: InvitationViewProps) {
         </span>
       </button>
 
+      <LazyMotionProvider>
+
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -60,7 +63,7 @@ export function InvitationView({ url, displayNames }: InvitationViewProps) {
             role="dialog"
             aria-modal="true"
           >
-            <motion.img
+            <m.img
               initial={{ scale: 0.92 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.92 }}
@@ -78,9 +81,10 @@ export function InvitationView({ url, displayNames }: InvitationViewProps) {
             >
               ×
             </button>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
+      </LazyMotionProvider>
     </section>
   );
 }

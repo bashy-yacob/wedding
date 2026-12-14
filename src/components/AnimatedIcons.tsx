@@ -4,7 +4,7 @@
 // ההנפשות עצמן ב-src/app/animated-icons.css (מיובא בדפים שמשתמשים בהם).
 // צבע תמיד currentColor ומשתני ה-theme; ללא תמונות וללא ספריות.
 
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { eventKind } from "@/components/Ornaments";
 
 type IconProps = { className?: string; style?: React.CSSProperties };
@@ -286,5 +286,43 @@ export function AnimatedPlus({ className = "" }: { className?: string }) {
         ))}
       </g>
     </svg>
+  );
+}
+
+/* ---------------- הפעלה רק כשנכנס למסך ---------------- */
+
+/**
+ * עוטף אייקונים מונפשים שנמצאים נמוך בעמוד: ההנפשה מחכה (מושהית במצב
+ * ההתחלה) עד שהאזור נכנס למסך, ורק אז נכתבת — כדי שהגולשים יראו אותה.
+ */
+export function AnimateInView({
+  className = "",
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`ai-wait ${inView ? "ai-inview " : ""}${className}`} {...rest}>
+      {children}
+    </div>
   );
 }
