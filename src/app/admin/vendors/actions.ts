@@ -28,7 +28,6 @@ const schema = z.object({
   kind: z.enum(["listing", "featured"]),
   active: z.boolean(),
   ends_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
-  sort_order: z.coerce.number().int().min(-1000).max(1000),
 });
 
 export type SaveVendorState = { ok?: boolean; id?: string; error?: string };
@@ -53,7 +52,6 @@ export async function saveVendor(_prev: SaveVendorState, formData: FormData): Pr
     kind: formData.get("kind") === "featured" ? "featured" : "listing",
     active: formData.get("active") === "on",
     ends_on: formData.get("ends_on") ?? "",
-    sort_order: formData.get("sort_order") || 0,
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "נא לבדוק את הפרטים." };
 
