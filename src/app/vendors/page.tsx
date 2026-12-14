@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BoutiqueNav } from "@/components/Boutique";
 import { VendorSignupButton } from "@/components/VendorSignupButton";
 import { getPublicVendors } from "@/lib/vendors-data";
-import { FREE_MONTHS, FREE_SPOTS, LAUNCH_OFFER, spotsLeft } from "@/lib/vendors";
+import { LAUNCH_OFFER, LAUNCH_PRICE_LINE, spotsLeft } from "@/lib/vendors";
 import { VendorsGrid } from "./VendorsGrid";
 import "../home.css";
 import "./vendors.css";
@@ -38,9 +38,7 @@ export default async function VendorsPage() {
           </p>
           <div className="vd-offer">
             <p className="vd-offer-title b-display">{LAUNCH_OFFER}</p>
-            <p className="vd-offer-sub">
-              נותרו {left} מתוך {FREE_SPOTS} מקומות. בסיום {FREE_MONTHS} החודשים ממשיכים רק אם תרצו.
-            </p>
+            <p className="vd-offer-sub">{LAUNCH_PRICE_LINE} ממשיכים רק אם תרצו.</p>
             <VendorSignupButton placement="vendors-page" className="b-btn">
               אני רוצה להצטרף
             </VendorSignupButton>
@@ -72,7 +70,7 @@ export default async function VendorsPage() {
             <h2 className="b-display">רוצים להופיע כאן?</h2>
             <p>
               {left > 0
-                ? `${LAUNCH_OFFER}. נותרו ${left} מקומות.`
+                ? `${LAUNCH_OFFER}. ${LAUNCH_PRICE_LINE}`
                 : "מאות זוגות ומשפחות יוצרים כאן ספירה לאחור לחתונה בכל חודש."}
             </p>
           </div>

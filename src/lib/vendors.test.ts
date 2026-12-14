@@ -12,6 +12,7 @@ import {
   vendorsLinkLabel,
   spotsLeft,
   LAUNCH_OFFER,
+  LAUNCH_PRICE_LINE,
 } from "./vendors";
 
 describe("vendors", () => {
@@ -51,5 +52,6 @@ describe("vendors", () => {
     expect(vendorsAudience(0)).toBe("vendors");
     expect(vendorsAudience(1)).toBe("couples");
     expect(LAUNCH_OFFER).toBe("10 העסקים הראשונים מתפרסמים 3 חודשים בחינם");
+    expect(LAUNCH_PRICE_LINE).toBe('אחרי 3 החודשים: 49 ש"ח לחודש בלבד, מחיר לרגל ההשקה.');
   });
 });
