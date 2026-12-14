@@ -6,14 +6,17 @@ export const CONTACT_EMAIL = "bashy3309@gmail.com";
 export function gmailComposeUrl({
   subject,
   body,
+  to = CONTACT_EMAIL,
 }: {
   subject: string;
   body: string;
+  /** נמען אחר (למשל ספק בדף הניהול). ברירת מחדל: בשי. */
+  to?: string;
 }): string {
   const params = new URLSearchParams({
     view: "cm",
     fs: "1",
-    to: CONTACT_EMAIL,
+    to,
     su: subject,
     body,
   });
@@ -31,5 +34,5 @@ export const BUILD_CONTACT_URL = gmailComposeUrl({
 export const VENDOR_AD_SUBJECT = "פרסום ספק ב'עד החתונה'";
 export const VENDOR_CONTACT_URL = gmailComposeUrl({
   subject: VENDOR_AD_SUBJECT,
-  body: "הי בשי,\nאני ספק/ית חתונות ואשמח לשמוע על פרסום באתר.\n\nשם העסק:\nתחום (צילום, אולם, תזמורת, שמלות וכו'):\nטלפון לחזרה:\n",
+  body: "הי בשי,\nאני ספק/ית חתונות ואשמח להצטרף למתחם הספקים באתר.\n\nשם העסק:\nתחום (צילום, אולם, תזמורת, שמלות וכו'):\nטלפון לחזרה:\n",
 });

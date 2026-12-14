@@ -1,0 +1,113 @@
+/* ============================================================================
+   vendors.css — מדור הספקים (/vendors ועמוד ספק). בתוך .boutique (home.css),
+   על הפלטה הקלאסית. צבעים רק דרך משתני CSS.
+   ========================================================================== */
+
+.vd-hero { text-align: center; padding: 64px 0 32px; }
+.vd-hero h1 { margin-top: 14px; font-size: clamp(40px, 6vw, 56px); line-height: 1.15; color: var(--accent-display); }
+.vd-hero p { margin: 16px auto 0; max-width: 620px; font-size: 19px; line-height: 1.7; color: var(--body-soft); }
+.vd-hero .vd-note { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+.vd-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding-bottom: 32px; }
+.vd-chip {
+  min-height: 44px; padding: 10px 20px; border-radius: 999px; font-size: 15px;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--text); cursor: pointer;
+}
+.vd-chip[aria-pressed="true"] { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent); font-weight: 700; }
+
+.vd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; padding-bottom: 80px; }
+.vd-empty { text-align: center; color: var(--muted); padding: 40px 0 80px; }
+
+.vd-card {
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+  background: var(--paper); border: 1px solid var(--line);
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.vd-cover { position: relative; aspect-ratio: 16 / 10; background: var(--bg-2); }
+.vd-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vd-cover .vd-cat {
+  position: absolute; top: 14px; right: 14px; padding: 5px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent); color: var(--accent-ink); font-size: 13px; font-weight: 700;
+}
+.vd-logo {
+  position: absolute; bottom: -30px; left: 20px; width: 64px; height: 64px; border-radius: 999px; overflow: hidden;
+  background: var(--paper); border: 3px solid var(--paper); box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.vd-logo img { width: 100%; height: 100%; object-fit: contain; }
+.vd-body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.vd-body h2 { font-size: 25px; font-weight: 700; line-height: 1.2; padding-left: 70px; }
+.vd-body h2 a { color: inherit; }
+.vd-region { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.vd-region svg { color: var(--accent); }
+.vd-desc { font-size: 16px; line-height: 1.6; color: var(--body-soft); }
+.vd-actions { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vd-call {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 22px; border-radius: 50px;
+  background: var(--accent-ink); color: var(--on-accent); font-size: 16px; font-weight: 700; box-shadow: 0 10px 22px #7960382a;
+}
+.vd-call:hover { background: color-mix(in srgb, var(--accent-ink) 86%, #000); }
+.vd-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--accent-ink); }
+
+.vd-band { background: var(--deep); color: var(--deep-text); }
+.vd-band .b-container { padding: 56px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.vd-band h2 { margin-top: 10px; font-size: 36px; }
+.vd-band p { margin-top: 8px; max-width: 560px; font-size: 17px; line-height: 1.6; color: var(--deep-muted); }
+.vd-band .b-eyebrow { color: var(--deep-accent); }
+.vd-band a.vd-band-btn { padding: 14px 28px; border-radius: 50px; background: var(--deep-accent); color: var(--deep); font-size: 16px; font-weight: 700; }
+
+/* ---------- עמוד ספק ---------- */
+.vd-page { padding: 32px 0 80px; display: flex; flex-direction: column; gap: 32px; }
+.vd-back { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: var(--accent-ink); }
+.vd-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 200px; gap: 12px; }
+.vd-gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; background: var(--bg-2); }
+.vd-gallery img:first-child { grid-column: span 2; grid-row: span 2; border-radius: 18px; }
+.vd-gallery[data-count="1"] { grid-template-columns: 1fr; grid-auto-rows: 360px; }
+.vd-gallery[data-count="1"] img:first-child { grid-column: auto; grid-row: auto; }
+@media (max-width: 700px) {
+  .vd-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 140px; }
+}
+.vd-main { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+.vd-info { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.vd-id { display: flex; gap: 18px; align-items: center; }
+.vd-id .vd-logo { position: static; width: 84px; height: 84px; border: 1px solid var(--line); flex-shrink: 0; }
+.vd-id h1 { margin-top: 6px; font-size: clamp(32px, 5vw, 44px); font-weight: 700; line-height: 1.15; }
+.vd-about { border-top: 1px solid var(--line); padding-top: 20px; }
+.vd-about h2 { font-family: var(--font-ui); font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+.vd-about p { font-size: 17px; line-height: 1.75; color: var(--body-soft); white-space: pre-line; }
+.vd-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.vd-site {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 24px; border-radius: 50px;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--text); font-size: 16px; font-weight: 700;
+}
+.vd-mention { font-size: 15px; color: var(--muted); }
+
+.vd-form {
+  flex: 1 1 320px; min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.vd-form h2 { font-size: 26px; font-weight: 700; }
+.vd-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.vd-form input, .vd-form textarea {
+  font: 400 16px var(--font-ui); padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text);
+}
+.vd-form input:focus-visible, .vd-form textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.vd-form button {
+  font: 700 16px var(--font-ui); min-height: 48px; border-radius: 50px; border: none; background: var(--accent-ink); color: var(--on-accent); cursor: pointer;
+}
+.vd-form button:disabled { opacity: 0.6; }
+.vd-form .vd-small { font-size: 13px; color: var(--muted); }
+.vd-form .vd-error { font-size: 14px; color: #9a3b26; }
+.vd-form .vd-ok { font-size: 16px; line-height: 1.6; color: var(--text); }
+.vd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- הכרזת הפתיחה ---------- */
+.vd-offer {
+  margin: 36px auto 0; max-width: 560px; padding: 28px 24px; border-radius: 20px;
+  background: var(--paper); border: 1px solid var(--line);
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.vd-offer .vd-offer-title { margin: 0; max-width: none; font-size: clamp(24px, 3.4vw, 30px); line-height: 1.3; color: var(--text); }
+.vd-offer .vd-offer-sub { margin: 0; font-size: 15px; color: var(--muted); }
+.vd-offer .b-btn { margin-top: 6px; }

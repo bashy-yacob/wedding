@@ -133,6 +133,7 @@ export default async function HomePage() {
             <a className="hm-navlink" href="#how">איך זה עובד</a>
             <a className="hm-navlink" href="#themes">ערכות עיצוב</a>
             <a className="hm-navlink" href="#blessings">קיר ברכות</a>
+            <Link className="hm-navlink" href="/vendors">ספקים</Link>
             <Link className="hm-btn hm-btn-sm" href="/create">יוצרים ספירה</Link>
           </nav>
         </div>

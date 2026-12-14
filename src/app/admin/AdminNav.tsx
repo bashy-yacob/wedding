@@ -8,6 +8,7 @@ const TABS = [
   { href: "/admin/ads", label: "פרסומות", badge: null },
   { href: "/admin/campaigns", label: "הפרסום שלי", badge: null },
   { href: "/admin/upgrade", label: "שדרוג", badge: null },
+  { href: "/admin/vendors", label: "ספקים", badge: null },
   { href: "/admin/countdowns", label: "ספירות וברכות", badge: "countdowns" },
   { href: "/admin/system", label: "מערכת", badge: "system" },
 ] as const;

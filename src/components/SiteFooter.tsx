@@ -9,6 +9,7 @@
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "@/components/Ornaments";
 import { BUILD_CONTACT_URL, CONTACT_EMAIL, VENDOR_CONTACT_URL } from "@/lib/contact";
+import { callRpc } from "@/lib/supabase/rpc";
 import "./site-footer.css";
 
 // קישור קטן לספקי חתונות שרוצים לפרסם באתר — מופיע בשתי גרסאות הפוטר.
@@ -19,6 +20,7 @@ function VendorLink({ className }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={className}
+      onClick={() => void callRpc("log_vendor_signup_click", { p_placement: "footer" })}
     >
       ספקי חתונות? פרסמו כאן
     </a>
