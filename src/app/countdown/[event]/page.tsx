@@ -167,6 +167,7 @@ export default async function LandingPage({
             { href: "#example", label: "הספירה לדוגמה" },
             { href: "#how", label: "איך זה עובד" },
             { href: "#events", label: "ספירות נוספות" },
+            { href: "/vendors", label: "ספקים" },
           ]}
         />
 

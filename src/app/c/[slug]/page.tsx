@@ -13,6 +13,7 @@ import { BlessingsWall } from "./BlessingsWall";
 import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
 import { AdSlot } from "@/components/AdSlot";
+import { VendorsLink } from "@/components/VendorsLink";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { InvitationView } from "@/components/InvitationView";
 import { invitationPublicUrl } from "@/lib/storage";
@@ -258,6 +259,9 @@ export default async function CountdownPage({
         {/* פרסומת (באנר הידר) — מתחת למסך הראשון, כך שנראית רק בגלילה;
             הסקריפט נטען רק כשהמשבצת מתקרבת למסך */}
         <AdSlot slot="header" className="ad-countdown-header" lazy />
+
+        {/* ספקים מומלצים — קישור קטן לדף הספקים */}
+        <VendorsLink eventType={eventType} />
 
         {/* קיר ברכות — מיד מתחת לספירה */}
         {countdown.allow_blessings && (

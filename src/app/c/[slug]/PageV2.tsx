@@ -6,6 +6,7 @@ import { BlessingsWall } from "./BlessingsWall";
 import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
 import { AdSlot } from "@/components/AdSlot";
+import { VendorsLink } from "@/components/VendorsLink";
 import { InvitationView } from "@/components/InvitationView";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { AddToCalendar } from "@/components/AddToCalendar";
@@ -156,6 +157,8 @@ export function PageV2({
         {deletionNotice}
 
         <AdSlot slot="header" className="ad-countdown-header" lazy />
+
+        <VendorsLink eventType={eventType} />
 
         {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} design={2} />}
 

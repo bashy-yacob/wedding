@@ -6,14 +6,17 @@ export const CONTACT_EMAIL = "bashy3309@gmail.com";
 export function gmailComposeUrl({
   subject,
   body,
+  to = CONTACT_EMAIL,
 }: {
   subject: string;
   body: string;
+  /** נמען אחר (למשל ספק בדף הניהול). ברירת מחדל: בשי. */
+  to?: string;
 }): string {
   const params = new URLSearchParams({
     view: "cm",
     fs: "1",
-    to: CONTACT_EMAIL,
+    to,
     su: subject,
     body,
   });

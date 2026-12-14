@@ -10,6 +10,7 @@ import { HebrewDateInput, type HebrewDateValue } from "@/components/HebrewDateIn
 import { CountdownPreview } from "@/components/CountdownPreview";
 import { InvitationUpload } from "@/components/InvitationUpload";
 import { AdSlot } from "@/components/AdSlot";
+import { VendorsLink } from "@/components/VendorsLink";
 import { CampaignFields } from "@/components/CampaignTracker";
 import {
   DEFAULT_THEME,
@@ -175,6 +176,7 @@ export function CountdownForm({
 
             {/* פרסומת ריבועית מתחת לתצוגה המקדימה — בדף היצירה בלבד (showAd) */}
             {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
+            {showAd && <VendorsLink eventType={eventType} className="mt-6" />}
           </div>
 
           {/* ----------------------------- הטופס ----------------------------- */}
