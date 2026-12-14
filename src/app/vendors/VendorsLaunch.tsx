@@ -13,7 +13,7 @@ const nf = new Intl.NumberFormat("he-IL");
 /** מספרים אמיתיים מ-30 הימים האחרונים. בלי נתונים (תקלה) — הפס לא מוצג. */
 function statsRows(s: SiteStats) {
   return [
-    { n: nf.format(s.visits), t: "ביקורים באתר" },
+    { n: nf.format(s.pageViews), t: "צפיות בדפי האתר" },
     { n: nf.format(s.weddingCountdowns), t: "ספירות חדשות לחתונה" },
     { n: nf.format(s.blessings), t: "ברכות שנכתבו" },
   ];
@@ -77,7 +77,7 @@ export function VendorsLaunch({ stats }: { stats: SiteStats | null }) {
         </div>
       </section>
 
-      {stats && stats.visits > 0 && (
+      {stats && stats.pageViews > 0 && (
         <section className="vdl-stats" aria-label="האתר בחודש האחרון">
           <div className="hm-wrap">
             <p className="vdl-stats-title">ב-30 הימים האחרונים</p>
