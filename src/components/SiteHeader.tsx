@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { AnimatedEventOrnament, AnimatedRings } from "@/components/AnimatedIcons";
+import "./site-header.css";
+
+// ============================================================================
+// SiteHeader — הנאבבר של דף הבית, בכל דפי האתר (בית, נחיתה, יצירה, ספקים,
+// שאלות נפוצות, מדיניות), ובדפי הספירה בגרסה "themed" שלוקחת את צבעי
+// ערכת העיצוב של הזוג.
+// בדף הבית הקישורים הם עוגנים בעמוד; בשאר הדפים הם מובילים לדף הבית.
+// ============================================================================
+
+export type SiteSection = "vendors" | "faq";
+
+export function SiteHeader({
+  onHome = false,
+  current,
+  createHref = "/create",
+  eventType,
+  themed = false,
+}: {
+  onHome?: boolean;
+  current?: SiteSection;
+  createHref?: string;
+  /** בדפי נחיתה לאירוע שאינו חתונה — סמל המותג לפי האירוע. */
+  eventType?: string;
+  /** בדף הספירה: צבעים מה-theme של הספירה (משתני CSS) ושורה דקה יותר. */
+  themed?: boolean;
+}) {
+  const home = onHome ? "" : "/";
+  const links = [
+    { href: `${home}#how`, label: "איך זה עובד" },
+    { href: `${home}#themes`, label: "ערכות עיצוב" },
+    { href: `${home}#blessings`, label: "קיר ברכות" },
+  ];
+  return (
+    <header className="sh" data-variant={themed ? "themed" : undefined}>
+      <div className="sh-in">
+        <Link href={onHome ? "#top" : "/"} className="sh-brand">
+          {eventType && eventType !== "חתונה" ? (
+            <AnimatedEventOrnament eventType={eventType} className="h-9 w-9" />
+          ) : (
+            <AnimatedRings className="h-9 w-9" />
+          )}
+          <span>עד החתונה</span>
+        </Link>
+        <nav aria-label="ניווט ראשי" className="sh-nav">
+          {links.map((l) => (
+            <a key={l.href} className="sh-link" href={l.href}>
+              {l.label}
+            </a>
+          ))}
+          <Link className="sh-link" href="/vendors" aria-current={current === "vendors" ? "page" : undefined}>
+            ספקים
+          </Link>
+          <Link className="sh-btn" href={createHref}>
+            יוצרים ספירה
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}

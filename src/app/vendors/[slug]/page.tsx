@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BoutiqueNav } from "@/components/Boutique";
+import { SiteHeader } from "@/components/SiteHeader";
 import { ArrowLeft, Globe, MapPin, Phone } from "@/components/Ornaments";
 import { getPublicVendor } from "@/lib/vendors-data";
 import { categoryLabel, safeWebsite, telHref, vendorImageUrl } from "@/lib/vendors";
@@ -38,7 +38,7 @@ export default async function VendorPage({ params }: Props) {
 
   return (
     <main data-theme="classic" className="boutique min-h-screen">
-      <BoutiqueNav links={[]} createHref="/create" />
+      <SiteHeader current="vendors" />
 
       <div className="vd-page b-container">
         <Link href="/vendors" className="vd-back">

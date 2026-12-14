@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
 import "../design-v2.css";
 import { Plus, Rings } from "@/components/Ornaments";
 import { CONTACT_EMAIL, gmailComposeUrl } from "@/lib/contact";
@@ -40,11 +41,11 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "אפשר ליצור ספירה גם לאירוע שאינו חתונה?",
-        a: "כן. בטופס היצירה יש שדה \"סוג האירוע\", ואפשר לבחור בו אירוע אחר. הנוסח והקישוט מתאימים את עצמם לסוג האירוע.",
+        a: 'כן. בטופס היצירה יש שדה "סוג האירוע", ואפשר לבחור בו אירוע אחר. הנוסח והקישוט מתאימים את עצמם לסוג האירוע.',
       },
       {
         q: "איזה תאריך מופיע בספירה?",
-        a: "התאריך העברי מוצג ראשון, ואפשר להציג לצידו גם את התאריך הלועזי. ביום האירוע עצמו הספירה עוברת למצב \"מזל טוב\" לפי שעון ישראל.",
+        a: 'התאריך העברי מוצג ראשון, ואפשר להציג לצידו גם את התאריך הלועזי. ביום האירוע עצמו הספירה עוברת למצב "מזל טוב" לפי שעון ישראל.',
       },
       {
         q: "אפשר להוסיף את תמונת ההזמנה?",
@@ -61,7 +62,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "איבדתי את קישור העריכה. מה עושים?",
-        a: "אם אתם באותו מכשיר ובאותו דפדפן שבהם יצרתם את הספירה, היכנסו לדף \"צרו ספירה\". תופיע שם ההודעה \"כבר יצרתם כאן ספירה\" עם כפתור לעריכה. אם זה לא עובד, כתבו לי וצרפו את קישור השיתוף של הספירה, ואשלח לכם את קישור העריכה.",
+        a: 'אם אתם באותו מכשיר ובאותו דפדפן שבהם יצרתם את הספירה, היכנסו לדף "צרו ספירה". תופיע שם ההודעה "כבר יצרתם כאן ספירה" עם כפתור לעריכה. אם זה לא עובד, כתבו לי וצרפו את קישור השיתוף של הספירה, ואשלח לכם את קישור העריכה.',
         link: { href: FAQ_CONTACT_URL, label: "כתבו לי", external: true },
       },
       {
@@ -83,7 +84,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "כתבתי ברכה ואני רוצה לתקן או למחוק אותה",
-        a: "מאותו מכשיר ומאותו דפדפן שבהם כתבתם אותה מופיעים ליד הברכה הכפתורים \"עריכת הברכה שלי\" ו\"מחיקת הברכה שלי\".",
+        a: 'מאותו מכשיר ומאותו דפדפן שבהם כתבתם אותה מופיעים ליד הברכה הכפתורים "עריכת הברכה שלי" ו"מחיקת הברכה שלי".',
       },
       {
         q: "מישהו כתב ברכה לא ראויה",
@@ -116,7 +117,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       },
       {
         q: "איך מסירים את הרקע?",
-        a: "בהגדרות של Windows: אפליקציות, אפליקציות מותקנות, מוצאים את Lively Wallpaper, לוחצים על שלוש הנקודות ובוחרים \"הסרת התקנה\".",
+        a: 'בהגדרות של Windows: אפליקציות, אפליקציות מותקנות, מוצאים את Lively Wallpaper, לוחצים על שלוש הנקודות ובוחרים "הסרת התקנה".',
         link: { href: "/wallpaper#undo", label: "הסבר מלא במדריך" },
       },
       {
@@ -169,45 +170,58 @@ export default function FaqPage() {
   };
 
   return (
-    <main data-theme="classic" data-design="2" className="v2 min-h-screen px-6 py-14">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-      <article className="mx-auto max-w-2xl">
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--accent)]">
-          → חזרה לדף הבית
-        </Link>
+    <>
+      <SiteHeader />
+      <main
+        data-theme="classic"
+        data-design="2"
+        className="v2 min-h-screen px-6 py-14"
+      >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+        <article className="mx-auto max-w-2xl">
+          <Link
+            href="/"
+            className="text-sm text-[var(--muted)] hover:text-[var(--accent)]"
+          >
+            → חזרה לדף הבית
+          </Link>
 
-        <header className="mt-6 mb-10 text-center">
-          <Rings className="mx-auto mb-4 h-10 w-16" />
-          <h1 className="font-display accent-gradient-text text-4xl font-extrabold sm:text-5xl">
-            שאלות נפוצות
-          </h1>
-          <p className="mt-3 text-[var(--muted)]">
-            כל מה שכדאי לדעת על הספירה, העריכה וקיר הברכות.
-          </p>
-        </header>
+          <header className="mt-6 mb-10 text-center">
+            <Rings className="mx-auto mb-4 h-10 w-16" />
+            <h1 className="font-display accent-gradient-text text-4xl font-extrabold sm:text-5xl">
+              שאלות נפוצות
+            </h1>
+            <p className="mt-3 text-[var(--muted)]">
+              כל מה שכדאי לדעת על הספירה, העריכה וקיר הברכות.
+            </p>
+          </header>
 
-        <div className="space-y-10">
-          {SECTIONS.map((section) => (
-            <section key={section.title} aria-labelledby={`faq-${section.title}`}>
-              <h2
-                id={`faq-${section.title}`}
-                className="font-display mb-4 text-2xl font-bold text-[var(--accent)]"
+          <div className="space-y-10">
+            {SECTIONS.map((section) => (
+              <section
+                key={section.title}
+                aria-labelledby={`faq-${section.title}`}
               >
-                {section.title}
-              </h2>
-              <div className="space-y-3">
-                {section.items.map((item) => (
-                  <Question key={item.q} item={item} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      </article>
-    </main>
+                <h2
+                  id={`faq-${section.title}`}
+                  className="font-display mb-4 text-2xl font-bold text-[var(--accent)]"
+                >
+                  {section.title}
+                </h2>
+                <div className="space-y-3">
+                  {section.items.map((item) => (
+                    <Question key={item.q} item={item} />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </article>
+      </main>
+    </>
   );
 }
 

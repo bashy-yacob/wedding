@@ -1,0 +1,39 @@
+/* ============================================================================
+   SiteHeader — הנאבבר של דף הבית, משותף לכל דפי האתר (לא לדפי הספירה עצמם).
+   עצמאי: לא תלוי ב-.hm או ב-.boutique.
+   ========================================================================== */
+.sh { background:#faf8f3; border-bottom:1px solid #cbbb9e; font-family:var(--font-heebo),Heebo,sans-serif; }
+.sh * { box-sizing:border-box; }
+.sh-in { max-width:1240px; margin:0 auto; padding:20px 32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.sh .sh-brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#26303f; }
+.sh-brand svg { color:#86663a; flex:none; }
+.sh-brand span { font-family:var(--font-frank),'Frank Ruhl Libre',serif; font-size:26px; font-weight:700; }
+.sh-nav { display:flex; flex-wrap:wrap; align-items:center; gap:32px; font-size:15px; }
+.sh .sh-link { color:#625e57; text-decoration:none; }
+.sh .sh-link:hover, .sh .sh-link[aria-current="page"] { color:#26303f; }
+.sh .sh-link[aria-current="page"] { font-weight:700; text-decoration:underline; text-underline-offset:8px; text-decoration-color:#b08d57; }
+.sh .sh-btn {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 28px; border-radius:50px;
+  background:#86663a; color:#fff; font-size:16px; font-weight:700; text-decoration:none; transition:transform .2s ease, background .2s ease;
+}
+.sh .sh-btn:hover { background:#6f5330; color:#fff; transform:translateY(-2px); }
+@media (max-width:640px) {
+  .sh-in { padding:16px 20px; }
+  .sh-nav { gap:16px; }
+}
+@media (prefers-reduced-motion:reduce) { .sh .sh-btn { transition:none; } }
+
+/* ---------- בדף הספירה: לפי ה-theme של הזוג ---------- */
+.sh[data-variant="themed"] {
+  position:relative; z-index:2; background:color-mix(in srgb, var(--surface) 70%, transparent);
+  border-bottom-color:color-mix(in srgb, var(--accent) 30%, transparent);
+  font-family:var(--font-ui);
+}
+.sh[data-variant="themed"] .sh-in { padding-top:12px; padding-bottom:12px; }
+.sh[data-variant="themed"] .sh-brand { color:var(--text); }
+.sh[data-variant="themed"] .sh-brand svg { color:var(--accent); }
+.sh[data-variant="themed"] .sh-brand span { font-size:22px; }
+.sh[data-variant="themed"] .sh-link { color:var(--muted); }
+.sh[data-variant="themed"] .sh-link:hover { color:var(--text); }
+.sh[data-variant="themed"] .sh-btn { background:var(--accent); color:var(--on-accent); min-height:40px; padding:0 22px; font-size:15px; }
+.sh[data-variant="themed"] .sh-btn:hover { background:color-mix(in srgb, var(--accent) 85%, #000); color:var(--on-accent); }

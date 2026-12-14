@@ -35,3 +35,25 @@ export const getLiveVendorCount = unstable_cache(
   ["live-vendor-count"],
   { revalidate: 300, tags: ["vendors"] },
 );
+
+export type SiteStats = { visits: number; weddingCountdowns: number; blessings: number };
+
+/** נתוני האתר ב-30 הימים האחרונים (get_site_stats_30d ב-0022). מטמון של שעה. */
+export const getSiteStats = unstable_cache(
+  async (): Promise<SiteStats | null> => {
+    try {
+      const { data, error } = await createServerClient().rpc("get_site_stats_30d");
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) return null;
+      return {
+        visits: Number(row.visits ?? 0),
+        weddingCountdowns: Number(row.wedding_countdowns ?? 0),
+        blessings: Number(row.blessings ?? 0),
+      };
+    } catch {
+      return null;
+    }
+  },
+  ["site-stats-30d"],
+  { revalidate: 3600 },
+);

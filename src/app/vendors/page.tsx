@@ -1,25 +1,35 @@
 import type { Metadata } from "next";
-import { BoutiqueNav } from "@/components/Boutique";
+import { SiteHeader } from "@/components/SiteHeader";
 import { VendorSignupButton } from "@/components/VendorSignupButton";
-import { getPublicVendors } from "@/lib/vendors-data";
+import { getPublicVendors, getSiteStats } from "@/lib/vendors-data";
 import { LAUNCH_OFFER, LAUNCH_PRICE_LINE, spotsLeft } from "@/lib/vendors";
 import { VendorsGrid } from "./VendorsGrid";
+import { VendorsLaunch } from "./VendorsLaunch";
 import "../home.css";
+import "../home-v2.css";
 import "./vendors.css";
 
 // ============================================================================
-// /vendors — ספקים מומלצים לחתונה. ספקים פעילים בלבד (get_public_vendors).
-// כל עוד נשארו מקומות בהכרזת הפתיחה (10 הראשונים, 3 חודשים בחינם) ההצעה
-// מופיעה; כשאין עדיין אף ספק, הדף כולו הוא ההכרזה.
+// /vendors — כל עוד אין ספק פעיל: עמוד גיוס לספקים (VendorsLaunch).
+// כשיש ספקים: ספקים מומלצים לחתונה, וההצעה לספקים חדשים בפס התחתון.
 // ============================================================================
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "ספקים מומלצים לחתונה",
-  description: "צלמים, אולמות, תזמורות ועוד ספקים לחתונה. פונים ישירות לספק, בטלפון או באתר שלו.",
-  alternates: { canonical: "/vendors" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const hasVendors = (await getPublicVendors()).length > 0;
+  return hasVendors
+    ? {
+        title: "ספקים מומלצים לחתונה",
+        description: "צלמים, אולמות, תזמורות ועוד ספקים לחתונה. פונים ישירות לספק, בטלפון או באתר שלו.",
+        alternates: { canonical: "/vendors" },
+      }
+    : {
+        title: "מתחם ספקים לחתונה: פרסמו את העסק שלכם",
+        description: `${LAUNCH_OFFER}. בכל חודש מאות זוגות פותחים כאן ספירה לאחור לחתונה.`,
+        alternates: { canonical: "/vendors" },
+      };
+}
 
 export default async function VendorsPage() {
   const vendors = await getPublicVendors();
@@ -27,30 +37,16 @@ export default async function VendorsPage() {
 
   if (vendors.length === 0) {
     return (
-      <main data-theme="classic" className="boutique min-h-screen">
-        <BoutiqueNav links={[]} createHref="/create" />
-        <section className="vd-hero b-container">
-          <div className="b-eyebrow">חדש באתר</div>
-          <h1>מתחם ספקים לחתונה</h1>
-          <p>
-            מאות זוגות ומשפחות יוצרים כאן ספירה לאחור לחתונה בכל חודש. בקרוב הם ימצאו כאן גם צלמים, אולמות,
-            תזמורות וכל מה שצריך לחתונה.
-          </p>
-          <div className="vd-offer">
-            <p className="vd-offer-title b-display">{LAUNCH_OFFER}</p>
-            <p className="vd-offer-sub">{LAUNCH_PRICE_LINE} ממשיכים רק אם תרצו.</p>
-            <VendorSignupButton placement="vendors-page" className="b-btn">
-              אני רוצה להצטרף
-            </VendorSignupButton>
-          </div>
-        </section>
+      <main className="hm min-h-screen">
+        <SiteHeader current="vendors" />
+        <VendorsLaunch stats={await getSiteStats()} />
       </main>
     );
   }
 
   return (
     <main data-theme="classic" className="boutique min-h-screen">
-      <BoutiqueNav links={[]} createHref="/create" />
+      <SiteHeader current="vendors" />
 
       <section className="vd-hero b-container">
         <div className="b-eyebrow">ספקים מומלצים</div>

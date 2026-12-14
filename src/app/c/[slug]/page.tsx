@@ -14,6 +14,7 @@ import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
 import { AdSlot } from "@/components/AdSlot";
 import { VendorsLink } from "@/components/VendorsLink";
+import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVendorCount } from "@/lib/vendors-data";
 import { vendorsAudience } from "@/lib/vendors";
 import { FloatingBackground } from "@/components/FloatingBackground";
@@ -154,6 +155,7 @@ export default async function CountdownPage({
 
       {/* כפתור צד פינתי קבוע — מדריך לרקע חי על שולחן העבודה */}
       <WallpaperChip slug={slug} />
+      <SiteHeader themed />
 
       {/* ----- מסך ראשון: כותרת + ספירה במלוא הגובה ----- */}
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">

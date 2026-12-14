@@ -1,6 +1,7 @@
 import { CountdownForm } from "@/components/CountdownForm";
 import { MyCountdownsNotice } from "@/components/MyCountdownsNotice";
 import { createCountdown } from "./actions";
+import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVendorCount } from "@/lib/vendors-data";
 import { vendorsAudience } from "@/lib/vendors";
 
@@ -15,15 +16,18 @@ export default async function CreatePage({
   const audience = vendorsAudience(await getLiveVendorCount());
 
   return (
-    <CountdownForm
-      action={createCountdown}
-      heading="יצירת ספירה"
-      submitLabel="צרו את הספירה"
-      pendingLabel="יוצר..."
-      defaultEventType={event}
-      showAd
-      vendorsAudience={audience}
-      notice={<MyCountdownsNotice />}
-    />
+    <>
+      <SiteHeader createHref="/create" />
+      <CountdownForm
+        action={createCountdown}
+        heading="יצירת ספירה"
+        submitLabel="צרו את הספירה"
+        pendingLabel="יוצר..."
+        defaultEventType={event}
+        showAd
+        vendorsAudience={audience}
+        notice={<MyCountdownsNotice />}
+      />
+    </>
   );
 }

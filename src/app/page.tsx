@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/url";
 import { faqJsonLd, type FaqItem } from "@/components/Boutique";
@@ -123,21 +124,7 @@ export default async function HomePage() {
       />
       <WallpaperChip />
 
-      <header className="hm-header">
-        <div className="hm-header-in">
-          <a href="#top" className="hm-brand">
-            <AnimatedRings className="h-9 w-9" />
-            <span>עד החתונה</span>
-          </a>
-          <nav aria-label="ניווט ראשי" className="hm-nav">
-            <a className="hm-navlink" href="#how">איך זה עובד</a>
-            <a className="hm-navlink" href="#themes">ערכות עיצוב</a>
-            <a className="hm-navlink" href="#blessings">קיר ברכות</a>
-            <Link className="hm-navlink" href="/vendors">ספקים</Link>
-            <Link className="hm-btn hm-btn-sm" href="/create">יוצרים ספירה</Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader onHome />
 
       <section className="hm-hero">
         <svg aria-hidden className="hm-grain">
