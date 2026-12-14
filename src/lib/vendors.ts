@@ -23,12 +23,15 @@ export type VendorCategory = (typeof VENDOR_CATEGORIES)[number]["key"];
 /** הכרזת הפתיחה: כמה ספקים ראשונים מתפרסמים בחינם, ולכמה חודשים. */
 export const FREE_SPOTS = 10;
 export const FREE_MONTHS = 3;
+/** מחיר לרגל ההשקה, לחודש, אחרי חודשי החינם (עוסקת פטורה: בלי מע"מ). */
+export const LAUNCH_PRICE = 49;
 
 export function spotsLeft(liveVendors: number): number {
   return Math.max(0, FREE_SPOTS - liveVendors);
 }
 
 export const LAUNCH_OFFER = `${FREE_SPOTS} העסקים הראשונים מתפרסמים ${FREE_MONTHS} חודשים בחינם`;
+export const LAUNCH_PRICE_LINE = `אחרי ${FREE_MONTHS} החודשים: ${LAUNCH_PRICE} ש"ח לחודש בלבד, מחיר לרגל ההשקה.`;
 
 /** סינון לפי תחום מופיע רק כשיש יותר ספקים מזה. */
 export const FILTER_THRESHOLD = 5;
