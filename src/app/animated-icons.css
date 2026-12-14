@@ -218,3 +218,7 @@
   .ai-copy[data-copied="true"] .ai-link-part { opacity: 0; }
   .ai-copy[data-copied="true"] .ai-chk { stroke-dashoffset: 0; }
 }
+
+/* ---------- ממתין עד שנכנס למסך (AnimateInView) ---------- */
+.ai-wait:not(.ai-inview) .ai,
+.ai-wait:not(.ai-inview) .ai * { animation-play-state: paused !important; }

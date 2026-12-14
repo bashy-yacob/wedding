@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/url";
 import { faqJsonLd, type FaqItem } from "@/components/Boutique";
 import { EventOrnament, ArrowUp } from "@/components/Ornaments";
-import { AnimatedRings, AnimatedPlus } from "@/components/AnimatedIcons";
+import { AnimatedRings, AnimatedPlus, AnimateInView } from "@/components/AnimatedIcons";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { HeroCard } from "@/components/home/HeroCard";
 import { ThemesShowcase } from "@/components/home/ThemesShowcase";
@@ -259,9 +259,9 @@ export default async function HomePage() {
             </article>
           </div>
           <div className="hm-mazal">
-            <div className="hm-mazal-seal" aria-hidden>
+            <AnimateInView className="hm-mazal-seal" aria-hidden>
               <AnimatedRings className="h-[42px] w-[42px]" />
-            </div>
+            </AnimateInView>
             <span className="hm-kicker hm-kicker-gold">ביום החתונה</span>
             <span className="hm-statement">מזל טוב</span>
             <p>כשהרגע מגיע, הספירה הופכת למסך ברכה חגיגי.</p>
