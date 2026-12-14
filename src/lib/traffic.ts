@@ -1,6 +1,6 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { getAdminPassword } from "@/lib/admin-auth";
-import { groupRows, lastUtcDays } from "@/lib/traffic-groups";
+import { groupRows, lastUtcDays, utcDayRange } from "@/lib/traffic-groups";
 
 // ============================================================================
 // traffic.ts — משיכת כניסות מ-Vercel Web Analytics אל page_views_daily.
@@ -20,10 +20,11 @@ export function trafficConfigured(): boolean {
 type VercelRow = { route?: string; requestPath?: string; pageviews?: number; visitors?: number };
 
 async function fetchDay(day: string): Promise<VercelRow[]> {
+  const { since, until } = utcDayRange(day);
   const params = new URLSearchParams({
     projectId: process.env.VERCEL_PROJECT_ID!,
-    since: day,
-    until: day,
+    since,
+    until,
     by: "route",
     limit: "100",
   });
