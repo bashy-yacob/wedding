@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
+import { LazyMotionProvider } from "@/components/LazyMotionProvider";
 import {
   postBlessing,
   deleteBlessing,
@@ -167,9 +168,11 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
         </button>
       </div>
 
+      <LazyMotionProvider>
+
       <AnimatePresence>
         {open && (
-          <motion.form
+          <m.form
             ref={formRef}
             action={formAction}
             initial={{ height: 0, opacity: 0 }}
@@ -218,9 +221,10 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
                 {pending ? "שולח…" : "שליחת איחול"}
               </button>
             </div>
-          </motion.form>
+          </m.form>
         )}
       </AnimatePresence>
+      </LazyMotionProvider>
 
       {blessings.length === 0 ? (
         <p className="flex items-center justify-center gap-1.5 text-center text-[var(--muted)]">
@@ -228,9 +232,10 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
           <Heart className="h-4 w-4 text-[var(--accent)]" />
         </p>
       ) : (
+        <LazyMotionProvider>
         <ul className={v2 ? "v2-notes" : "space-y-3"}>
           {blessings.map((b, i) => (
-            <motion.li
+            <m.li
               key={b.id}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -320,9 +325,10 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
                   </button>
                 </div>
               )}
-            </motion.li>
+            </m.li>
           ))}
         </ul>
+        </LazyMotionProvider>
       )}
     </section>
   );

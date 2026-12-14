@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createBrowserClient } from "@/lib/supabase/client";
+import { callRpc } from "@/lib/supabase/rpc";
 import {
   ATTR_KEY,
   VISITOR_KEY,
@@ -38,15 +38,13 @@ export function CampaignTracker() {
       const attr = attributionFromSearch(window.location.search);
       if (!attr) return;
       window.localStorage.setItem(ATTR_KEY, JSON.stringify(attr));
-      void createBrowserClient()
-        .rpc("log_campaign_event", {
-          p_event: "visit",
-          p_source: attr.source,
-          p_campaign: attr.campaign,
-          p_referrer_host: referrerHost(document.referrer, window.location.hostname),
-          p_visitor_id: getVisitorId(),
-        })
-        .then(() => undefined, () => undefined);
+      void callRpc("log_campaign_event", {
+        p_event: "visit",
+        p_source: attr.source,
+        p_campaign: attr.campaign,
+        p_referrer_host: referrerHost(document.referrer, window.location.hostname),
+        p_visitor_id: getVisitorId(),
+      });
     } catch {
       // localStorage חסום, משתני סביבה חסרים וכו' — מוותרים בשקט.
     }

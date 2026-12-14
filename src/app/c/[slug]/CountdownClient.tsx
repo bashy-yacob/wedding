@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
+import { LazyMotionProvider } from "@/components/LazyMotionProvider";
 import { getCountdownState, type CountdownState } from "@/lib/time";
 import { CountdownDisplay } from "@/components/CountdownDisplay";
 import { Sparkles } from "@/components/Ornaments";
@@ -68,7 +69,8 @@ export function CountdownClient({
     }
 
     return (
-      <motion.div
+      <LazyMotionProvider>
+      <m.div
         initial={{ scale: 0.92, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -82,7 +84,8 @@ export function CountdownClient({
         {blessing && (
           <p className="creator-blessing font-display mt-6 text-lg">{blessing}</p>
         )}
-      </motion.div>
+      </m.div>
+      </LazyMotionProvider>
     );
   }
 
