@@ -34,5 +34,5 @@ export const BUILD_CONTACT_URL = gmailComposeUrl({
 export const VENDOR_AD_SUBJECT = "פרסום ספק ב'עד החתונה'";
 export const VENDOR_CONTACT_URL = gmailComposeUrl({
   subject: VENDOR_AD_SUBJECT,
-  body: "הי בשי,\nאני ספק/ית חתונות ואשמח לשמוע על פרסום באתר.\n\nשם העסק:\nתחום (צילום, אולם, תזמורת, שמלות וכו'):\nטלפון לחזרה:\n",
+  body: "הי בשי,\nאני ספק/ית חתונות ואשמח להצטרף למתחם הספקים באתר.\n\nשם העסק:\nתחום (צילום, אולם, תזמורת, שמלות וכו'):\nטלפון לחזרה:\n",
 });

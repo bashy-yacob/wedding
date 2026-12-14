@@ -103,3 +103,19 @@ export async function listInquiries(days = 90): Promise<VendorInquiry[] | AdminE
 }
 
 export const EMPTY_STATS: VendorStats = { impressions: 0, page_views: 0, phone: 0, site: 0, inquiries: 0 };
+
+export async function signupClicks(days = 90): Promise<{ placement: string; clicks: number }[] | AdminError> {
+  try {
+    const { data, error } = await createServerClient().rpc("admin_vendor_signup_clicks", {
+      p_password: getAdminPassword(),
+      p_days: days,
+    });
+    if (error) return err(error);
+    return ((data as { placement: string; clicks: number }[]) ?? []).map((r) => ({
+      placement: r.placement,
+      clicks: Number(r.clicks),
+    }));
+  } catch (e) {
+    return err(e);
+  }
+}

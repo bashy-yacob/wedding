@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { BoutiqueNav } from "@/components/Boutique";
+import { VendorSignupButton } from "@/components/VendorSignupButton";
 import { getPublicVendors } from "@/lib/vendors-data";
-import { VENDOR_CONTACT_URL } from "@/lib/contact";
+import { FREE_MONTHS, FREE_SPOTS, LAUNCH_OFFER, spotsLeft } from "@/lib/vendors";
 import { VendorsGrid } from "./VendorsGrid";
 import "../home.css";
 import "./vendors.css";
 
 // ============================================================================
 // /vendors — ספקים מומלצים לחתונה. ספקים פעילים בלבד (get_public_vendors).
-// מתעדכן כל 5 דקות; ספק שנכבה או שתוקפו עבר יורד מהדף לבד.
+// כל עוד נשארו מקומות בהכרזת הפתיחה (10 הראשונים, 3 חודשים בחינם) ההצעה
+// מופיעה; כשאין עדיין אף ספק, הדף כולו הוא ההכרזה.
 // ============================================================================
 
 export const revalidate = 300;
@@ -21,6 +23,32 @@ export const metadata: Metadata = {
 
 export default async function VendorsPage() {
   const vendors = await getPublicVendors();
+  const left = spotsLeft(vendors.length);
+
+  if (vendors.length === 0) {
+    return (
+      <main data-theme="classic" className="boutique min-h-screen">
+        <BoutiqueNav links={[]} createHref="/create" />
+        <section className="vd-hero b-container">
+          <div className="b-eyebrow">חדש באתר</div>
+          <h1>מתחם ספקים לחתונה</h1>
+          <p>
+            מאות זוגות ומשפחות יוצרים כאן ספירה לאחור לחתונה בכל חודש. בקרוב הם ימצאו כאן גם צלמים, אולמות,
+            תזמורות וכל מה שצריך לחתונה.
+          </p>
+          <div className="vd-offer">
+            <p className="vd-offer-title b-display">{LAUNCH_OFFER}</p>
+            <p className="vd-offer-sub">
+              נותרו {left} מתוך {FREE_SPOTS} מקומות. בסיום {FREE_MONTHS} החודשים ממשיכים רק אם תרצו.
+            </p>
+            <VendorSignupButton placement="vendors-page" className="b-btn">
+              אני רוצה להצטרף
+            </VendorSignupButton>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main data-theme="classic" className="boutique min-h-screen">
@@ -34,11 +62,7 @@ export default async function VendorsPage() {
       </section>
 
       <div className="b-container">
-        {vendors.length > 0 ? (
-          <VendorsGrid vendors={vendors} />
-        ) : (
-          <p className="vd-empty">הספקים הראשונים יופיעו כאן בקרוב.</p>
-        )}
+        <VendorsGrid vendors={vendors} />
       </div>
 
       <section className="vd-band">
@@ -46,11 +70,15 @@ export default async function VendorsPage() {
           <div>
             <div className="b-eyebrow">לספקי חתונות</div>
             <h2 className="b-display">רוצים להופיע כאן?</h2>
-            <p>מאות זוגות ומשפחות יוצרים כאן ספירה לאחור לחתונה בכל חודש.</p>
+            <p>
+              {left > 0
+                ? `${LAUNCH_OFFER}. נותרו ${left} מקומות.`
+                : "מאות זוגות ומשפחות יוצרים כאן ספירה לאחור לחתונה בכל חודש."}
+            </p>
           </div>
-          <a href={VENDOR_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="vd-band-btn">
-            פרסמו את העסק שלכם
-          </a>
+          <VendorSignupButton placement="vendors-band" className="vd-band-btn">
+            {left > 0 ? "אני רוצה להצטרף" : "פרסמו את העסק שלכם"}
+          </VendorSignupButton>
         </div>
       </section>
     </main>

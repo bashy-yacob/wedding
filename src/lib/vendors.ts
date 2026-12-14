@@ -20,6 +20,16 @@ export const VENDOR_CATEGORIES = [
 
 export type VendorCategory = (typeof VENDOR_CATEGORIES)[number]["key"];
 
+/** הכרזת הפתיחה: כמה ספקים ראשונים מתפרסמים בחינם, ולכמה חודשים. */
+export const FREE_SPOTS = 10;
+export const FREE_MONTHS = 3;
+
+export function spotsLeft(liveVendors: number): number {
+  return Math.max(0, FREE_SPOTS - liveVendors);
+}
+
+export const LAUNCH_OFFER = `${FREE_SPOTS} העסקים הראשונים מתפרסמים ${FREE_MONTHS} חודשים בחינם`;
+
 /** סינון לפי תחום מופיע רק כשיש יותר ספקים מזה. */
 export const FILTER_THRESHOLD = 5;
 
@@ -70,6 +80,13 @@ export function safeWebsite(url: string | null | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/** למי הקישור לדף הספקים פונה: לזוגות (יש ספקים) או לספקים (עוד אין). */
+export type VendorsAudience = "couples" | "vendors";
+
+export function vendorsAudience(liveVendors: number): VendorsAudience {
+  return liveVendors > 0 ? "couples" : "vendors";
 }
 
 /** "ספקים מומלצים לחתונה" / "לאירוע" לפי סוג הספירה. */

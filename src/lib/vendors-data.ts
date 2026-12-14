@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { createServerClient } from "@/lib/supabase/server";
 import type { PublicVendor, PublicVendorDetail } from "@/lib/vendors";
 
@@ -27,3 +28,10 @@ export async function getPublicVendor(slug: string): Promise<PublicVendorDetail 
     return null;
   }
 }
+
+/** כמה ספקים פעילים יש עכשיו. נשמר במטמון 5 דקות, כי נקרא בכל דף ספירה. */
+export const getLiveVendorCount = unstable_cache(
+  async (): Promise<number> => (await getPublicVendors()).length,
+  ["live-vendor-count"],
+  { revalidate: 300, tags: ["vendors"] },
+);

@@ -8,7 +8,10 @@ import {
   showCategoryFilter,
   telHref,
   vendorFileName,
+  vendorsAudience,
   vendorsLinkLabel,
+  spotsLeft,
+  LAUNCH_OFFER,
 } from "./vendors";
 
 describe("vendors", () => {
@@ -40,5 +43,13 @@ describe("vendors", () => {
   it("תווית לפי סוג האירוע", () => {
     expect(vendorsLinkLabel("חתונה")).toBe("ספקים מומלצים לחתונה");
     expect(vendorsLinkLabel("בר מצווה")).toBe("ספקים מומלצים לאירוע");
+  });
+  it("הכרזת הפתיחה: מקומות שנותרו וקהל הקישור", () => {
+    expect(spotsLeft(0)).toBe(10);
+    expect(spotsLeft(4)).toBe(6);
+    expect(spotsLeft(12)).toBe(0);
+    expect(vendorsAudience(0)).toBe("vendors");
+    expect(vendorsAudience(1)).toBe("couples");
+    expect(LAUNCH_OFFER).toBe("10 העסקים הראשונים מתפרסמים 3 חודשים בחינם");
   });
 });

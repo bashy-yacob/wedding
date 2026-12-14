@@ -14,6 +14,8 @@ import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
 import { AdSlot } from "@/components/AdSlot";
 import { VendorsLink } from "@/components/VendorsLink";
+import { getLiveVendorCount } from "@/lib/vendors-data";
+import { vendorsAudience } from "@/lib/vendors";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { InvitationView } from "@/components/InvitationView";
 import { invitationPublicUrl } from "@/lib/storage";
@@ -99,6 +101,8 @@ export default async function CountdownPage({
     : [];
 
   const baseUrl = await getBaseUrl();
+  // קישור הספקים: לספקים בזמן הכרזת הפתיחה (אין ספקים פעילים), אחר כך לזוגות.
+  const vendorsAudienceValue = vendorsAudience(await getLiveVendorCount());
   const hebrewDate = toHebrewDateString(countdown.wedding_date);
   const gregorianDate = toGregorianString(countdown.wedding_date);
   // סוג האירוע — נופל ל"חתונה" עבור ספירות ישנות שנוצרו לפני התוספת.
@@ -130,6 +134,7 @@ export default async function CountdownPage({
         gregorianDate={gregorianDate}
         baseUrl={baseUrl}
         showCreatorBlessing={state.status === "countdown"}
+        vendorsAudience={vendorsAudienceValue}
         created={created}
         token={token}
         updated={updated}
@@ -261,7 +266,7 @@ export default async function CountdownPage({
         <AdSlot slot="header" className="ad-countdown-header" lazy />
 
         {/* ספקים מומלצים — קישור קטן לדף הספקים */}
-        <VendorsLink eventType={eventType} />
+        <VendorsLink eventType={eventType} audience={vendorsAudienceValue} />
 
         {/* קיר ברכות — מיד מתחת לספירה */}
         {countdown.allow_blessings && (

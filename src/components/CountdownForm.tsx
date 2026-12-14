@@ -11,6 +11,7 @@ import { CountdownPreview } from "@/components/CountdownPreview";
 import { InvitationUpload } from "@/components/InvitationUpload";
 import { AdSlot } from "@/components/AdSlot";
 import { VendorsLink } from "@/components/VendorsLink";
+import type { VendorsAudience } from "@/lib/vendors";
 import { CampaignFields } from "@/components/CampaignTracker";
 import {
   DEFAULT_THEME,
@@ -63,6 +64,8 @@ interface CountdownFormProps {
   defaultEventType?: string;
   /** באנר פרסומת ריבועי מתחת לתצוגה המקדימה — בדף היצירה בלבד, לא בעריכה. */
   showAd?: boolean;
+  /** למי פונה קישור הספקים בדף היצירה (ראו VendorsLink). */
+  vendorsAudience?: VendorsAudience;
 }
 
 const fieldClass =
@@ -78,6 +81,7 @@ export function CountdownForm({
   editToken,
   defaultEventType,
   showAd = false,
+  vendorsAudience,
   notice,
 }: CountdownFormProps) {
   const isEdit = Boolean(editToken);
@@ -176,7 +180,7 @@ export function CountdownForm({
 
             {/* פרסומת ריבועית מתחת לתצוגה המקדימה — בדף היצירה בלבד (showAd) */}
             {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
-            {showAd && <VendorsLink eventType={eventType} className="mt-6" />}
+            {showAd && <VendorsLink eventType={eventType} audience={vendorsAudience} className="mt-6" />}
           </div>
 
           {/* ----------------------------- הטופס ----------------------------- */}

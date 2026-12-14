@@ -9,6 +9,7 @@
 --   vendor_stats_daily   — ספירה יומית לכל ספק: הצגות, כניסות לעמוד, לחיצות
 --                          על טלפון ועל האתר, ופניות. נכתבת רק דרך log_vendor_*.
 --   vendor_inquiries     — פניות מטופס "השאירו פרטים" בעמוד הספק.
+--   vendor_signup_clicks — לחיצות על "אני רוצה להצטרף" בהכרזת הפתיחה.
 --   vendor_upload_slots  — "כרטיס העלאה": האדמין מקבל נתיב אקראי לתמונה,
 --                          ורק נתיב כזה (בתוקף 30 דקות) מותר להעלאה ל-bucket.
 --
@@ -50,6 +51,7 @@ alter table public.vendors enable row level security;
 create or replace function public.vendors_check_images()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   if exists (
@@ -73,6 +75,7 @@ create or replace function public.vendor_is_live(v public.vendors)
 returns boolean
 language sql
 stable
+set search_path = public
 as $$
   select v.active
      and (v.ends_on is null or v.ends_on >= (now() at time zone 'Asia/Jerusalem')::date);
@@ -446,3 +449,50 @@ grant execute on function public.admin_save_vendor(text, uuid, jsonb)           
 grant execute on function public.admin_vendor_stats(text, date, date)              to anon;
 grant execute on function public.admin_list_vendor_inquiries(text, int)            to anon;
 grant execute on function public.admin_mark_vendor_inquiry(text, bigint, boolean)  to anon;
+
+-- ----------------------------------------------------------------------------
+-- 7. הכרזת הפתיחה: לחיצות על "אני רוצה להצטרף" (ספקים שמתעניינים)
+-- ----------------------------------------------------------------------------
+create table if not exists public.vendor_signup_clicks (
+  day       date not null,
+  placement text not null check (placement ~ '^[a-z][a-z0-9-]{0,39}$'),
+  clicks    integer not null default 0,
+  primary key (day, placement)
+);
+
+alter table public.vendor_signup_clicks enable row level security;
+
+create or replace function public.log_vendor_signup_click(p_placement text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_placement is null or p_placement !~ '^[a-z][a-z0-9-]{0,39}$' then return; end if;
+  insert into public.vendor_signup_clicks (day, placement, clicks)
+  values ((now() at time zone 'Asia/Jerusalem')::date, p_placement, 1)
+  on conflict (day, placement) do update set clicks = vendor_signup_clicks.clicks + 1;
+end;
+$$;
+
+create or replace function public.admin_vendor_signup_clicks(p_password text, p_days int default 90)
+returns table (placement text, clicks bigint)
+language plpgsql
+stable
+security definer
+set search_path = public, extensions
+as $$
+begin
+  perform public.assert_admin(p_password);
+  return query
+    select c.placement, sum(c.clicks)::bigint
+    from public.vendor_signup_clicks c
+    where c.day >= (now() at time zone 'Asia/Jerusalem')::date - greatest(1, least(p_days, 366))
+    group by c.placement
+    order by 2 desc;
+end;
+$$;
+
+grant execute on function public.log_vendor_signup_click(text)            to anon;
+grant execute on function public.admin_vendor_signup_clicks(text, int)    to anon;

@@ -7,6 +7,7 @@ import { ShareWhatsAppButton } from "@/components/ShareWhatsAppButton";
 import { DonationCTA } from "@/components/DonationCTA";
 import { AdSlot } from "@/components/AdSlot";
 import { VendorsLink } from "@/components/VendorsLink";
+import type { VendorsAudience } from "@/lib/vendors";
 import { InvitationView } from "@/components/InvitationView";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { AddToCalendar } from "@/components/AddToCalendar";
@@ -31,6 +32,7 @@ interface Props {
   blessings: Blessing[];
   slug: string;
   eventType: string;
+  vendorsAudience?: VendorsAudience;
   hebrewDate: string;
   gregorianDate: string;
   baseUrl: string;
@@ -48,6 +50,7 @@ export function PageV2({
   blessings,
   slug,
   eventType,
+  vendorsAudience,
   hebrewDate,
   gregorianDate,
   baseUrl,
@@ -158,7 +161,7 @@ export function PageV2({
 
         <AdSlot slot="header" className="ad-countdown-header" lazy />
 
-        <VendorsLink eventType={eventType} />
+        <VendorsLink eventType={eventType} audience={vendorsAudience} />
 
         {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} design={2} />}
 

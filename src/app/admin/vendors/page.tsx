@@ -2,8 +2,8 @@ import Link from "next/link";
 import { isAdmin } from "@/lib/admin-auth";
 import { isAdminError } from "@/lib/admin-data";
 import { monthDays, monthLabel, num, recentMonths, todayInIsrael } from "@/lib/admin-range";
-import { categoryLabel } from "@/lib/vendors";
-import { EMPTY_STATS, listInquiries, listVendors, vendorStats } from "@/lib/vendors-admin";
+import { FREE_SPOTS, categoryLabel, spotsLeft } from "@/lib/vendors";
+import { EMPTY_STATS, listInquiries, listVendors, signupClicks, vendorStats } from "@/lib/vendors-admin";
 import { endsSoon, inquiryForwardText, isExpired, vendorReportText } from "@/lib/vendor-report";
 import { gmailComposeUrl } from "@/lib/contact";
 import { ErrorBox, PageHeader, Section, StatCard } from "../_ui";
@@ -29,6 +29,12 @@ const dateTime = (iso: string) =>
     timeZone: "Asia/Jerusalem",
   }).format(new Date(iso));
 
+const PLACEMENT_LABEL: Record<string, string> = {
+  "vendors-page": "דף הספקים",
+  "vendors-band": "פס בתחתית הדף",
+  footer: "הפוטר",
+};
+
 const shortDate = (d: string) => d.split("-").reverse().map(Number).join(".");
 
 type SP = Promise<{ month?: string; edit?: string; report?: string; saved?: string }>;
@@ -44,7 +50,12 @@ export default async function VendorsAdminPage({ searchParams }: { searchParams:
   const from = days[days.length - 1] ?? today;
   const to = days[0] ?? today;
 
-  const [vendors, stats, inquiries] = await Promise.all([listVendors(), vendorStats(from, to), listInquiries(90)]);
+  const [vendors, stats, inquiries, signups] = await Promise.all([
+    listVendors(),
+    vendorStats(from, to),
+    listInquiries(90),
+    signupClicks(90),
+  ]);
 
   if (isAdminError(vendors)) {
     return (
@@ -88,6 +99,23 @@ export default async function VendorsAdminPage({ searchParams }: { searchParams:
           הספק נשמר. השינוי יופיע באתר תוך כמה דקות.
         </p>
       )}
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatCard label="ספקים פעילים" value={num(live.length)} sub={`נותרו ${spotsLeft(live.length)} מתוך ${FREE_SPOTS} מקומות חינם`} />
+        <StatCard
+          label='לחיצות על "אני רוצה להצטרף"'
+          value={isAdminError(signups) ? "—" : num(signups.reduce((a, r) => a + r.clicks, 0))}
+          sub={
+            isAdminError(signups)
+              ? "לא נטען"
+              : signups.length
+                ? signups.map((r) => `${PLACEMENT_LABEL[r.placement] ?? r.placement} ${num(r.clicks)}`).join(" · ")
+                : "ב-90 הימים האחרונים"
+          }
+          highlight
+        />
+        <StatCard label="פניות שממתינות להעברה" value={num(openInquiries)} />
+      </div>
 
       {soon.length > 0 && (
         <div role="status" className="admin-card flex items-center gap-3 p-4 text-[15px]" style={{ background: "var(--adm-warn-bg)", color: "var(--adm-warn)" }}>
