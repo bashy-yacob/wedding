@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { getBaseUrl } from "@/lib/url";
 import { LANDINGS, getLanding } from "@/lib/landings";
 import { HeroDemo } from "@/components/HeroDemo";
+import { SiteHeader } from "@/components/SiteHeader";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import {
-  BoutiqueNav,
   BoutiqueSteps,
   BoutiqueFeatures,
   BoutiqueOccasions,
@@ -157,19 +157,11 @@ export default async function LandingPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <WallpaperChip />
+      <SiteHeader eventType={landing.eventType} createHref={createHref} />
 
       {/* ------------------------------- Hero ------------------------------- */}
       <header className="b-hero" id="top">
-        <BoutiqueNav
-          eventType={landing.eventType}
-          createHref={createHref}
-          links={[
-            { href: "#example", label: "הספירה לדוגמה" },
-            { href: "#how", label: "איך זה עובד" },
-            { href: "#events", label: "ספירות נוספות" },
-            { href: "/vendors", label: "ספקים" },
-          ]}
-        />
+
 
         <div className="b-hero-content b-container">
           <EventOrnament
