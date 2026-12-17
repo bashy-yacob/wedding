@@ -4,13 +4,12 @@
 // שתי גרסאות באותה שפה (כחול כהה וזהב, site-footer.css):
 //   מלאה     — בדפים הכלליים (יצירה, דפי האירועים, מדריך הרקע וכו').
 //   מצומצמת — בדפי הספירה (/c/...), כדי לא להשתלט על הספירה של הזוג.
-// הקריאה לפעולה מציגה קודם חלון שמפנה ליצירת ספירה בחינם (BuildContactLink),
-// ומשם, למי שמחפש אתר אחר, חלון כתיבת מייל ב-Gmail.
+// הקריאה לפעולה פותחת חלון כתיבת מייל ב-Gmail (אמין יותר מ-mailto, שדורש
+// אפליקציית מייל מוגדרת במכשיר).
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "@/components/Ornaments";
-import { CONTACT_EMAIL } from "@/lib/contact";
-import { BuildContactLink } from "@/components/BuildContactLink";
+import { ArrowLeft, Plus } from "@/components/Ornaments";
+import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import "./site-footer.css";
 
 // קישור קטן לספקי חתונות שרוצים לפרסם באתר — מופיע בשתי גרסאות הפוטר.
@@ -24,12 +23,37 @@ function VendorLink({ className }: { className?: string }) {
 
 function ContactButton({ label }: { label: string }) {
   return (
-    <BuildContactLink className="sf-contact">
+    <a
+      href={BUILD_CONTACT_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="sf-contact"
+    >
       <span>{label}</span>
       <span className="sf-arrow">
         <ArrowLeft className="h-4 w-4" />
       </span>
-    </BuildContactLink>
+    </a>
+  );
+}
+
+// כפתור ליצירת ספירה בחינם, ליד כפתור יצירת הקשר. הרבה מי שפונים בכפתור
+// "דברו איתי" מחפשים בעצם ספירה לחתונה שלהם, שאפשר ליצור לבד ב-/create.
+function CreateButton() {
+  return (
+    <Link href="/create" className="sf-create">
+      <Plus className="h-4 w-4" />
+      <span>צרו ספירה בחינם</span>
+    </Link>
+  );
+}
+
+function Actions({ contactLabel, showCreate }: { contactLabel: string; showCreate: boolean }) {
+  return (
+    <div className="sf-actions">
+      {showCreate && <CreateButton />}
+      <ContactButton label={contactLabel} />
+    </div>
   );
 }
 
@@ -56,11 +80,14 @@ export function SiteFooter() {
             </span>
             <VendorLink className="sf-vendor" />
           </div>
-          <ContactButton label="דברו איתי" />
+          <Actions contactLabel="דברו איתי" showCreate />
         </div>
       </footer>
     );
   }
+
+  // בדף היצירה עצמו אין צורך בכפתור שמוביל אליו
+  const onCreatePage = pathname?.startsWith("/create") ?? false;
 
   return (
     <footer className="sf sf-full">
@@ -74,7 +101,10 @@ export function SiteFooter() {
               ועד מערכת בהתאמה אישית. בואו נהפוך גם את הרעיון שלכם למוצר שעובד.
             </p>
           </div>
-          <ContactButton label="בואו נדבר על הפרויקט שלכם" />
+          <Actions
+            contactLabel="בואו נדבר על הפרויקט שלכם"
+            showCreate={!onCreatePage}
+          />
         </div>
         <div className="sf-bottom">
           <div className="sf-identity">
@@ -89,7 +119,9 @@ export function SiteFooter() {
             <VendorLink />
             <span className="sf-slash"> / </span>
             מעדיפים לכתוב ישירות?{" "}
-            <BuildContactLink>{CONTACT_EMAIL}</BuildContactLink>
+            <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">
+              {CONTACT_EMAIL}
+            </a>
           </div>
         </div>
       </div>

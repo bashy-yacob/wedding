@@ -9,8 +9,7 @@ import { WallpaperChip } from "@/components/WallpaperChip";
 import { HeroCard } from "@/components/home/HeroCard";
 import { ThemesShowcase } from "@/components/home/ThemesShowcase";
 import { LANDINGS } from "@/lib/landings";
-import { CONTACT_EMAIL } from "@/lib/contact";
-import { BuildContactLink } from "@/components/BuildContactLink";
+import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import "./home-v2.css";
 
@@ -285,12 +284,12 @@ export default async function HomePage() {
             <p>
               אני באשי קליין, מפתחת אתרים ומערכות דיגיטליות. מאתר תדמית לעסק ועד מערכת מורכבת בהתאמה אישית, אני הופכת רעיונות למוצרים שנראים מצוין ועובדים באמת. האתר הזה הוא אחד הפרויקטים שפיתחתי, וכבר השתמשו בו אלפי אנשים.
             </p>
-            <BuildContactLink className="hm-btn hm-btn-lg">
+            <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-lg">
               בואו נדבר על הפרויקט שלכם
-            </BuildContactLink>
+            </a>
             <p className="hm-creator-small">
               מעדיפים לכתוב ישירות?{" "}
-              <BuildContactLink>{CONTACT_EMAIL}</BuildContactLink>
+              <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">{CONTACT_EMAIL}</a>
             </p>
             <p className="hm-creator-small">
               ספקי חתונות?{" "}

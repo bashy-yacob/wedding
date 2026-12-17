@@ -74,6 +74,36 @@
   transform: translateX(-3px);
 }
 
+/* כפתור יצירת ספירה — לצד כפתור יצירת הקשר, משני לו בעיצוב (מסגרת זהב) */
+.sf .sf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.sf .sf-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  min-height: 52px;
+  border: 1.5px solid var(--sf-button);
+  color: var(--sf-link);
+  border-radius: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.2s, background 0.2s;
+}
+.sf .sf-create:hover {
+  transform: translateY(-2px);
+  background: rgba(216, 184, 120, 0.12);
+}
+.sf .sf-create:focus-visible {
+  outline: 3px solid #f4d7a0;
+  outline-offset: 4px;
+}
+
 /* ---------- גרסה מלאה — דפים כלליים ---------- */
 .sf-full::before {
   opacity: 0.3;
@@ -192,6 +222,15 @@
   width: 28px;
   height: 28px;
 }
+.sf-mini .sf-actions {
+  gap: 10px;
+}
+.sf-mini .sf-create {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 11px;
+  font-size: 14px;
+}
 
 @media (max-width: 760px) {
   .sf-full .sf-inner {
@@ -225,10 +264,14 @@
   .sf-mini .sf-hook {
     font-size: 20px;
   }
+  .sf-mini .sf-actions {
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sf .sf-contact,
+  .sf .sf-create,
   .sf .sf-arrow {
     transition: none;
   }
