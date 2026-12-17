@@ -4,12 +4,13 @@
 // שתי גרסאות באותה שפה (כחול כהה וזהב, site-footer.css):
 //   מלאה     — בדפים הכלליים (יצירה, דפי האירועים, מדריך הרקע וכו').
 //   מצומצמת — בדפי הספירה (/c/...), כדי לא להשתלט על הספירה של הזוג.
-// הקריאה לפעולה פותחת חלון כתיבת מייל ב-Gmail (אמין יותר מ-mailto, שדורש
-// אפליקציית מייל מוגדרת במכשיר).
+// הקריאה לפעולה מציגה קודם חלון שמפנה ליצירת ספירה בחינם (BuildContactLink),
+// ומשם, למי שמחפש אתר אחר, חלון כתיבת מייל ב-Gmail.
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "@/components/Ornaments";
-import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { BuildContactLink } from "@/components/BuildContactLink";
 import "./site-footer.css";
 
 // קישור קטן לספקי חתונות שרוצים לפרסם באתר — מופיע בשתי גרסאות הפוטר.
@@ -23,17 +24,12 @@ function VendorLink({ className }: { className?: string }) {
 
 function ContactButton({ label }: { label: string }) {
   return (
-    <a
-      href={BUILD_CONTACT_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="sf-contact"
-    >
+    <BuildContactLink className="sf-contact">
       <span>{label}</span>
       <span className="sf-arrow">
         <ArrowLeft className="h-4 w-4" />
       </span>
-    </a>
+    </BuildContactLink>
   );
 }
 
@@ -93,9 +89,7 @@ export function SiteFooter() {
             <VendorLink />
             <span className="sf-slash"> / </span>
             מעדיפים לכתוב ישירות?{" "}
-            <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">
-              {CONTACT_EMAIL}
-            </a>
+            <BuildContactLink>{CONTACT_EMAIL}</BuildContactLink>
           </div>
         </div>
       </div>
