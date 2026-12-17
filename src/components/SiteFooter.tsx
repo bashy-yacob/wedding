@@ -8,7 +8,7 @@
 // אפליקציית מייל מוגדרת במכשיר).
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft } from "@/components/Ornaments";
+import { ArrowLeft, Plus } from "@/components/Ornaments";
 import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import "./site-footer.css";
 
@@ -37,6 +37,27 @@ function ContactButton({ label }: { label: string }) {
   );
 }
 
+// כפתור ליצירת ספירה בחינם, ליד כפתור יצירת הקשר. הרבה מי שפונים בכפתור
+// "דברו איתי" מחפשים בעצם ספירה לחתונה שלהם, שאפשר ליצור לבד ב-/create.
+function CreateButton() {
+  return (
+    <Link href="/create" className="sf-create">
+      <Plus className="h-4 w-4" />
+      <span>צרו ספירה בחינם</span>
+    </Link>
+  );
+}
+
+// כפתורי הפעולה בפוטר המצומצם שבדפי הספירה: יצירת ספירה ויצירת קשר.
+function MiniActions() {
+  return (
+    <div className="sf-actions">
+      <CreateButton />
+      <ContactButton label="דברו איתי" />
+    </div>
+  );
+}
+
 export function SiteFooter() {
   // מצב רקע לשולחן העבודה (/c/.../wallpaper) — בלי פוטר, כדי לא ליצור גלילה.
   // דף הבית — בלי פוטר, כי אזור הסטודיו שבתחתיתו מחליף אותו.
@@ -60,7 +81,7 @@ export function SiteFooter() {
             </span>
             <VendorLink className="sf-vendor" />
           </div>
-          <ContactButton label="דברו איתי" />
+          <MiniActions />
         </div>
       </footer>
     );
