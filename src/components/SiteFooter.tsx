@@ -48,11 +48,12 @@ function CreateButton() {
   );
 }
 
-function Actions({ contactLabel, showCreate }: { contactLabel: string; showCreate: boolean }) {
+// כפתורי הפעולה בפוטר המצומצם שבדפי הספירה: יצירת ספירה ויצירת קשר.
+function MiniActions() {
   return (
     <div className="sf-actions">
-      {showCreate && <CreateButton />}
-      <ContactButton label={contactLabel} />
+      <CreateButton />
+      <ContactButton label="דברו איתי" />
     </div>
   );
 }
@@ -80,14 +81,11 @@ export function SiteFooter() {
             </span>
             <VendorLink className="sf-vendor" />
           </div>
-          <Actions contactLabel="דברו איתי" showCreate />
+          <MiniActions />
         </div>
       </footer>
     );
   }
-
-  // בדף היצירה עצמו אין צורך בכפתור שמוביל אליו
-  const onCreatePage = pathname?.startsWith("/create") ?? false;
 
   return (
     <footer className="sf sf-full">
@@ -101,10 +99,7 @@ export function SiteFooter() {
               ועד מערכת בהתאמה אישית. בואו נהפוך גם את הרעיון שלכם למוצר שעובד.
             </p>
           </div>
-          <Actions
-            contactLabel="בואו נדבר על הפרויקט שלכם"
-            showCreate={!onCreatePage}
-          />
+          <ContactButton label="בואו נדבר על הפרויקט שלכם" />
         </div>
         <div className="sf-bottom">
           <div className="sf-identity">
