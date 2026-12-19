@@ -18,6 +18,8 @@ import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
 import { invitationPublicUrl } from "@/lib/storage";
 import { customThemeVars } from "@/lib/themes";
+import { preload } from "react-dom";
+import { EnvelopeIntro, ENVELOPE_IMAGES, envelopeGateScript } from "./EnvelopeIntro";
 import "../../design-v2.css";
 
 function ChevronDown() {
@@ -43,6 +45,10 @@ interface Props {
   updated?: string;
   previewing: boolean;
   deletionNotice: React.ReactNode;
+  // פתיחת מעטפה בכניסה — page.tsx מחליט מתי (ערכה קלאסית, לא ליוצרים, לא אחרי האירוע)
+  showEnvelope?: boolean;
+  // ?envelope=1 — מציג את המעטפה בכל מקרה, לבדיקה ולהדגמה, בלי לסמן "נצפה"
+  forceEnvelope?: boolean;
 }
 
 // עיצוב גרסה 2 — "הזמנת נייר": כרטיס נייר עם מסגרת כפולה וחותם, ספירה בקווי שיער.
@@ -61,14 +67,33 @@ export function PageV2({
   updated,
   previewing,
   deletionNotice,
+  showEnvelope = false,
+  forceEnvelope = false,
 }: Props) {
   const customStyle = customThemeVars({
     accentColor: countdown.accent_color,
     fontKey: countdown.font_key,
   }) as React.CSSProperties;
 
+  if (showEnvelope) {
+    ENVELOPE_IMAGES.forEach((href) => preload(href, { as: "image", fetchPriority: "high" }));
+  }
+
   return (
     <main data-theme={countdown.theme} data-design="2" style={customStyle} className="v2 min-h-screen">
+      {showEnvelope && (
+        <>
+          <EnvelopeIntro
+            slug={slug}
+            names={countdown.display_names}
+            eventType={eventType}
+            weddingDate={countdown.wedding_date}
+            weddingTime={countdown.wedding_time}
+            force={forceEnvelope}
+          />
+          <script dangerouslySetInnerHTML={{ __html: envelopeGateScript(slug, forceEnvelope) }} />
+        </>
+      )}
       <WallpaperChip slug={slug} />
       <SiteHeader themed />
 

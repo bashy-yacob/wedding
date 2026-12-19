@@ -1,0 +1,188 @@
+/* פתיחת המעטפה בכניסה לדף ספירה — ראו EnvelopeIntro.tsx */
+
+/* כל עוד המעטפה מתנגנת: הדף לא נגלל, ואנימציית הנחיתה של הכרטיס מחכה */
+html:has(.env-ov[data-state="play"]) { overflow: hidden; }
+main:has(.env-ov[data-state="play"]) .v2-card { animation-play-state: paused; }
+.env-ov[data-state="skip"] { display: none; }
+
+.env-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+}
+/* הרקע בשכבה נפרדת, כדי שיוכל להיעלם בהדרגה כשההזמנה עולה */
+.env-ov::before,
+.env-ov::after { transition: opacity 0.45s ease; }
+.env-ov::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #8f8170 url(/envelope/linen.webp) center / 450px repeat;
+}
+.env-ov::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 38%, rgba(40, 28, 12, 0.32) 100%);
+}
+
+.env-wrap {
+  --w: min(86vw, 560px);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.env-ov[data-ready] .env-wrap { opacity: 1; }
+
+.env-lead {
+  text-align: center;
+  color: #3a2e20;
+  margin: 0;
+  transition: opacity 0.5s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.env-lead small {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: #55483a;
+  margin-bottom: 6px;
+}
+.env-lead b {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 700;
+}
+.opened .env-lead { opacity: 0; transform: translateY(-10px); }
+
+.env {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 900 / 494;
+  perspective: 1600px;
+  margin-bottom: 40px;
+}
+.env img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.env-lyr {
+  position: absolute;
+  inset-inline: 0;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s;
+}
+.env-back { inset: 0; z-index: 0; filter: drop-shadow(0 18px 26px rgba(40, 26, 8, 0.34)); }
+.env-pocket { bottom: 0; height: 91.3%; z-index: 3; filter: drop-shadow(0 -2px 3px rgba(60, 40, 12, 0.12)); }
+
+/* הדש: מסתובב סביב הקצה העליון. באמצע הסיבוב הוא עובר אל מאחורי ההזמנה
+   (z-index קופץ אחרי השהיה — כך הוא מכסה את הכיס בהתחלה ולא בסוף) */
+.env-flap {
+  top: 0;
+  height: 95.5%;
+  z-index: 4;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.85s cubic-bezier(0.45, 0.05, 0.3, 1),
+    opacity 0.8s,
+    z-index 0s linear 0.43s;
+}
+.env-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.env-outer { filter: drop-shadow(0 4px 5px rgba(60, 40, 12, 0.22)); }
+.env-inner { transform: rotateX(180deg); }
+.opened .env-flap { transform: rotateX(180deg); z-index: 1; }
+
+/* ההזמנה שבתוך המעטפה — באותה שפה של כרטיס הספירה */
+.env-mini {
+  position: absolute;
+  z-index: 2;
+  left: 6.5%;
+  width: 87%;
+  top: 7%;
+  height: 86%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: var(--surface);
+  box-shadow: 0 10px 30px -12px rgba(50, 32, 8, 0.45);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s;
+}
+.env-mini::before,
+.env-mini::after { content: ""; position: absolute; pointer-events: none; }
+.env-mini::before { inset: 9px; border: 1px solid var(--accent); }
+.env-mini::after { inset: 13px; border: 1px solid color-mix(in srgb, var(--accent) 33%, transparent); }
+.env-mini-rings { width: 44px; color: var(--accent); margin: 22px 0 6px; }
+.env-mini span { font-family: var(--font-ui); font-size: 12px; color: var(--muted); }
+.env-mini strong { font-family: var(--font-display); font-size: clamp(24px, 5vw, 36px); color: var(--text); margin-top: 2px; }
+.peek .env-mini { transform: translateY(-55%); }
+.rise .env-mini { transform: translateY(-120%); opacity: 0; }
+.rise .env-back,
+.rise .env-pocket { transform: translateY(60vh); opacity: 0; }
+.rise .env-flap { transform: rotateX(180deg) translateY(-60vh); opacity: 0; }
+
+/* החותם: תמונה + הלוגו בהטבעה, נשבר לשני חצאים בקו זיגזג */
+.env-seal {
+  position: absolute;
+  z-index: 6;
+  width: 23%;
+  left: 38.5%;
+  top: 70%;
+  aspect-ratio: 360 / 368;
+  filter: drop-shadow(0 6px 8px rgba(50, 30, 5, 0.38));
+}
+.env-half {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s;
+}
+.env-half img { position: absolute; inset: 0; }
+.env-seal-rings {
+  position: absolute;
+  left: 27%;
+  top: 30%;
+  width: 46%;
+  overflow: visible;
+  color: rgba(78, 52, 14, 0.75);
+  filter: drop-shadow(0 1.2px 0 rgba(255, 236, 190, 0.55)) drop-shadow(0 -1px 0 rgba(60, 38, 8, 0.35));
+}
+.env-half.r { clip-path: polygon(0 0, 52% 0, 47% 14%, 54% 28%, 46% 42%, 53% 56%, 47% 70%, 54% 84%, 49% 100%, 0 100%); }
+.env-half.l { clip-path: polygon(52% 0, 100% 0, 100% 100%, 49% 100%, 54% 84%, 47% 70%, 53% 56%, 46% 42%, 54% 28%, 47% 14%); }
+.cracked .env-half.r { transform: translate(-26%, 18%) rotate(-24deg); opacity: 0; }
+.cracked .env-half.l { transform: translate(26%, 22%) rotate(20deg); opacity: 0; }
+
+
+/* כשהמעטפה עולה — הרקע נעלם יחד איתה, והדף נגלה מתחת */
+.env-ov:has(.rise)::before,
+.env-ov:has(.rise)::after { opacity: 0; }
+.env-ov:has(.rise) { pointer-events: none; }
+
+.env-skip {
+  position: fixed;
+  bottom: 16px;
+  inset-inline-start: 16px;
+  z-index: 2;
+  font: 500 13px var(--font-ui), sans-serif;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(60, 40, 15, 0.25);
+  background: rgba(251, 246, 236, 0.9);
+  color: #3b2f20;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-ov { display: none; }
+}
