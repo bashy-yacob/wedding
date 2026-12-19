@@ -19,7 +19,8 @@ import { UpgradeButton } from "@/components/UpgradeButton";
 import { invitationPublicUrl } from "@/lib/storage";
 import { customThemeVars } from "@/lib/themes";
 import { preload } from "react-dom";
-import { EnvelopeIntro, ENVELOPE_IMAGES, envelopeGateScript } from "./EnvelopeIntro";
+import { EnvelopeIntro } from "./EnvelopeIntro";
+import { ENVELOPE_IMAGES, envelopeGateScript } from "./envelope-shared";
 import "../../design-v2.css";
 
 function ChevronDown() {
