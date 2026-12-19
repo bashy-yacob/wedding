@@ -202,8 +202,10 @@ export function EnvelopeIntro({
           <b>{names}</b>
         </p>
         <div className="env">
+          {/* הגב: נייר חלק כל עוד המעטפה סגורה, הבטנה מופיעה רק כשהלשונית נפתחת */}
           <div className="env-lyr env-back">
-            <img src="/envelope/back.webp" alt="" />
+            <img className="env-back-plain" src="/envelope/back-plain.webp" alt="" />
+            <img className="env-back-liner" src="/envelope/back.webp" alt="" />
           </div>
           <div className="env-mini">
             <Rings className="env-mini-rings" />
