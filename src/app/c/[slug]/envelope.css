@@ -4,10 +4,13 @@
 /* כל עוד המעטפה מתנגנת: הדף לא נגלל, ואנימציית הנחיתה של הכרטיס מחכה */
 html:has(.env-ov[data-state="play"]) { overflow: hidden; }
 main:has(.env-ov[data-state="play"]) .v2-card { animation-play-state: paused; }
-/* בזמן שההזמנה עפה אליו הכרטיס האמיתי מוסתר; כשהיא נוחתת הוא מופיע במקום
-   (בלי אנימציית הנפילה הרגילה), והחותם שלו ננעץ — כמו חותם השעווה */
-main:has(.env-ov:is([data-state="play"], [data-state="rise"])) .v2-card { visibility: hidden; }
+/* כשההזמנה הופכת לכרטיס: הכרטיס האמיתי מוסתר עד אז, עולה מעל שכבת המעטפה
+   כשהוא "יוצא" ממנה, ובלי אנימציית הנפילה הרגילה. החותם שלו ננעץ בסוף —
+   כמו חותם השעווה */
+main:has(.env-ov[data-state="play"]) .v2-card { visibility: hidden; }
 html[data-env] .v2-card { animation: none; }
+html[data-env="morph"] .v2-card { z-index: 301; }
+html[data-env="morph"] .v2-seal { opacity: 0; }
 html[data-env="land"] .v2-seal { animation: env-seal-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes env-seal-in {
   from { opacity: 0; transform: scale(1.6); }
@@ -133,7 +136,7 @@ html[data-env="land"] .v2-seal { animation: env-seal-in 0.5s cubic-bezier(0.34, 
   text-align: center;
   background: var(--surface);
   box-shadow: 0 10px 30px -12px rgba(50, 32, 8, 0.45);
-  transition: transform calc(1s * var(--env-k, 1)) cubic-bezier(0.33, 0, 0.2, 1);
+  transition: transform calc(1s * var(--env-k, 1)) cubic-bezier(0.33, 0, 0.2, 1), opacity calc(0.15s * var(--env-k, 1));
 }
 .env-mini::before,
 .env-mini::after { content: ""; position: absolute; pointer-events: none; }
@@ -144,17 +147,6 @@ html[data-env="land"] .v2-seal { animation: env-seal-in 0.5s cubic-bezier(0.34, 
 .env-mini strong { font-family: var(--font-display); font-size: clamp(24px, 5vw, 36px); color: var(--text); margin-top: 2px; }
 .peek .env-mini { transform: translateY(-62%); }
 
-/* העתק ההזמנה שעף למקום הכרטיס — באותו עיצוב של .v2-card */
-.env-ghost {
-  position: fixed;
-  z-index: 2;
-  display: none;
-  transition: none;
-  transform: none;
-  box-shadow: 0 40px 70px -34px rgba(20, 14, 6, 0.55), 0 3px 8px rgba(20, 14, 6, 0.14);
-}
-.env-ghost::before { inset: 14px; }
-.env-ghost::after { inset: 20px; }
 /* בסוף כל המעטפה יורדת כיחידה אחת — הלשונית נשארת מחוברת */
 .env { transition: transform calc(0.6s * var(--env-k, 1)) cubic-bezier(0.5, 0, 0.75, 0), opacity calc(0.5s * var(--env-k, 1)) ease-in; }
 .rise .env { transform: translateY(45vh); opacity: 0; }

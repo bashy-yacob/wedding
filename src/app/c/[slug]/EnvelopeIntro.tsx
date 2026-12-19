@@ -25,7 +25,7 @@ const SLOW_FACTOR = 5;
 type Phase = "wait" | "cracked" | "opened" | "peek" | "rise";
 
 // זמני הרצף (מ"ש, לפני הכפלה במצב האיטי)
-const T = { crack: 600, open: 850, peek: 1150, morph: 2150, fly: 650, land: 2800, end: 3050 };
+const T = { crack: 600, open: 850, peek: 1150, morph: 2150, fly: 700, land: 2850, end: 2950 };
 
 function Rings({ className }: { className?: string }) {
   return (
@@ -90,34 +90,32 @@ export function EnvelopeIntro({
   const [phase, setPhase] = useState<Phase>("wait");
   const timers = useRef<number[]>([]);
   const miniRef = useRef<HTMLDivElement>(null);
-  const ghostRef = useRef<HTMLDivElement>(null);
 
-  // ההזמנה עפה מהמעטפה למקום של כרטיס הספירה. בונים העתק שלה מחוץ למעטפה
-  // (כי המעטפה עצמה יורדת), ומזיזים אותו ממקום ההזמנה למקום הכרטיס.
+  // ההזמנה הופכת לכרטיס הספירה: הכרטיס האמיתי (עם המספרים הרצים) מופיע
+  // בדיוק במקום ובגודל של ההזמנה שבמעטפה, ומשם "גדל" למקומו בדף
+  // (FLIP — מודדים את שני המקומות ומנגנים את ההפרש בחזרה).
   const morph = useCallback((k: number) => {
     const ov = ref.current;
     const mini = miniRef.current;
-    const ghost = ghostRef.current;
     const card = ov?.closest("main")?.querySelector<HTMLElement>(".v2-card");
-    // הכרטיס לא "נוחת" מלמעלה כמו בכניסה רגילה — הוא פשוט יופיע במקום
+    // בלי אנימציית ה"נפילה" הרגילה של הכרטיס — הוא מגיע מהמעטפה
     document.documentElement.setAttribute("data-env", "morph");
     ov?.setAttribute("data-state", "rise");
-    if (!mini || !ghost || !card) return;
+    if (!mini || !card) return;
     const from = mini.getBoundingClientRect();
     const to = card.getBoundingClientRect();
-    const box = (r: DOMRect) => ({
-      left: `${r.left}px`,
-      top: `${r.top}px`,
-      width: `${r.width}px`,
-      height: `${r.height}px`,
-    });
-    Object.assign(ghost.style, box(from), { display: "flex" });
-    mini.style.visibility = "hidden";
-    ghost.animate([box(from), box(to)], {
-      duration: T.fly * k,
-      easing: "cubic-bezier(0.45, 0, 0.2, 1)",
-      fill: "forwards",
-    });
+    const s = from.width / to.width;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top - to.top;
+    mini.style.opacity = "0";
+    card.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0, offset: 0 },
+        { opacity: 1, offset: 0.2 },
+        { transform: "none", opacity: 1, offset: 1 },
+      ],
+      { duration: T.fly * k, easing: "cubic-bezier(0.45, 0, 0.2, 1)" },
+    );
   }, []);
 
   const finish = useCallback(() => {
@@ -183,14 +181,9 @@ export function EnvelopeIntro({
       morph(k);
     });
     at(T.land, () => {
-      // ההזמנה הגיעה: הכרטיס האמיתי מופיע במקומה, ההעתק נעלם
+      // הכרטיס הגיע למקומו — החותם שלו ננעץ
       document.documentElement.setAttribute("data-env", "land");
       ref.current?.setAttribute("data-state", "land");
-      ghostRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 250 * k,
-        easing: "ease-out",
-        fill: "forwards",
-      });
     });
     at(T.end, finish);
 
@@ -277,12 +270,6 @@ export function EnvelopeIntro({
             </span>
           </div>
         </div>
-      </div>
-      {/* העתק ההזמנה שעף למקום הכרטיס (מוסתר עד שלב המעבר) */}
-      <div className="env-mini env-ghost" ref={ghostRef}>
-        <Rings className="env-mini-rings" />
-        <span>הספירה ל{eventType} של</span>
-        <strong>{names}</strong>
       </div>
       <button type="button" className="env-skip" onClick={finish} tabIndex={-1}>
         דלגו
