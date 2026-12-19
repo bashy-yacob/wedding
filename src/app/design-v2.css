@@ -37,7 +37,9 @@
 .v2 > *:not(.fixed):not(.ad-side-pinned) { position: relative; }
 
 .v2-hero {
-  min-height: 100vh;
+  /* גובה המסך פחות הכותרת שמעליו (--hero-top נמדד ב-card-fit.ts) —
+     כך הכרטיס ממורכז בחלק הנראה, ולא נדחף מתחת לקו הגלילה */
+  min-height: calc(100svh - var(--hero-top, 0px));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -50,7 +52,8 @@
   margin: 44px auto 0;
   width: 100%;
   background: var(--surface);
-  padding: clamp(60px, 8.5vh, 78px) clamp(18px, 5vw, 40px) clamp(26px, 4vh, 44px);
+  /* --fit: מקדם הקטנה כשהכרטיס לא נכנס במסך (card-fit.ts); 1 = גודל מלא */
+  padding: calc(clamp(60px, 8.5vh, 78px) * var(--fit, 1)) clamp(18px, 5vw, 40px) calc(clamp(26px, 4vh, 44px) * var(--fit, 1));
   box-shadow:
     0 1px 0 color-mix(in srgb, #fff 70%, transparent) inset,
     0 40px 70px -34px rgba(20, 14, 6, 0.55),
@@ -95,7 +98,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: calc(12px * var(--fit, 1));
 }
 .v2-eyebrow { font-size: 17px; color: var(--muted); }
 .v2-names {
@@ -103,7 +106,7 @@
   font-family: var(--font-display);
   font-weight: 500;
   line-height: 1.05;
-  font-size: clamp(38px, min(7vw, 9vh), 88px);
+  font-size: calc(clamp(38px, min(7vw, 9vh), 88px) * var(--fit-n, 1));
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -112,7 +115,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
-  margin-top: clamp(12px, 2.8vh, 26px);
+  margin-top: calc(clamp(12px, 2.8vh, 26px) * var(--fit, 1));
   border-top: 1px solid var(--v2-line);
   border-bottom: 1px solid var(--v2-line);
 }
@@ -120,15 +123,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: clamp(12px, 2.6vh, 24px) 0 clamp(10px, 2vh, 18px);
+  gap: calc(8px * var(--fit, 1));
+  padding: calc(clamp(12px, 2.6vh, 24px) * var(--fit, 1)) 0 calc(clamp(10px, 2vh, 18px) * var(--fit, 1));
 }
 .v2-unit + .v2-unit { border-left: 1px solid var(--v2-hair); }
 .v2-num {
   font-family: var(--font-display);
   font-weight: 500;
   line-height: 1;
-  font-size: clamp(30px, min(7vw, 10vh), 80px);
+  font-size: calc(clamp(30px, min(7vw, 10vh), 80px) * var(--fit, 1));
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
@@ -139,7 +142,7 @@
   align-items: center;
   gap: 14px;
   width: 200px;
-  margin: clamp(10px, 2.4vh, 20px) 0 2px;
+  margin: calc(clamp(10px, 2.4vh, 20px) * var(--fit, 1)) 0 2px;
 }
 .v2-rule span { flex: 1; height: 1px; background: var(--accent); }
 .v2-rule svg { width: 11px; height: 11px; fill: var(--accent); }
@@ -149,7 +152,7 @@
 .v2-date {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(26px, min(4vw, 4.6vh), 40px);
+  font-size: calc(clamp(26px, min(4vw, 4.6vh), 40px) * var(--fit, 1));
   font-weight: 500;
   color: var(--accent);
 }
@@ -161,7 +164,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: clamp(12px, 3vh, 24px);
+  margin-top: calc(clamp(12px, 3vh, 24px) * var(--fit, 1));
 }
 /* הכפתורים המשותפים (שיתוף/יומן) מקבלים מראה של כפתורי ההזמנה */
 .v2-actions > * { margin: 0 !important; }
@@ -441,9 +444,9 @@
 .v2:not([data-theme="classic"]) .v2-card::before,
 .v2:not([data-theme="classic"]) .v2-card::after { display: none; }
 .v2[data-theme="gold"] .v2-card::before { display: block; inset: 12px; border: 1px solid color-mix(in srgb, var(--accent) 33%, transparent); }
-.v2:not([data-theme="classic"]) .v2-units { border: 0; gap: 12px; padding: 20px 0 8px; }
+.v2:not([data-theme="classic"]) .v2-units { border: 0; gap: 12px; padding: calc(20px * var(--fit, 1)) 0 calc(8px * var(--fit, 1)); }
 .v2:not([data-theme="classic"]) .v2-unit + .v2-unit { border-left: 0; }
-.v2:not([data-theme="classic"]) .v2-unit { padding: 14px 8px 10px; gap: 8px; }
+.v2:not([data-theme="classic"]) .v2-unit { padding: calc(14px * var(--fit, 1)) 8px calc(10px * var(--fit, 1)); gap: calc(8px * var(--fit, 1)); }
 
 /* בוטני: צורות אורגניות */
 .v2[data-theme="olive"] .v2-card { border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--surface)); border-radius: 32px 42px 32px 42px; box-shadow: 0 18px 40px -26px color-mix(in srgb, var(--accent) 40%, transparent); }
@@ -499,7 +502,7 @@
 .v2[data-theme="olive"] .v2-rule svg { clip-path: path("M5.5 0.6C9.4 2.9 9.4 8.1 5.5 10.4C1.6 8.1 1.6 2.9 5.5 0.6Z"); }
 .v2[data-theme="blush"] .v2-rule svg { clip-path: path("M5.5 9.8S0.9 7 0.9 3.7A2.5 2.5 0 0 1 5.5 2.4A2.5 2.5 0 0 1 10.1 3.7C10.1 7 5.5 9.8 5.5 9.8Z"); }
 .v2[data-theme="midnight"] .v2-rule svg { clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.v2:not([data-theme="classic"]) .v2-card { padding-top: clamp(60px, 8.5vh, 78px); }
+.v2:not([data-theme="classic"]) .v2-card { padding-top: calc(clamp(60px, 8.5vh, 78px) * var(--fit, 1)); }
 .v2:not([data-theme="classic"]) .v2-mini .v2-card,
 .v2-mini:not([data-theme="classic"]) .v2-card { padding-top: 26px; }
 .v2 .v2-seal svg.v2-ornament { color: inherit; }
