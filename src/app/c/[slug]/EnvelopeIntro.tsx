@@ -3,8 +3,10 @@
 
 // פתיחת מעטפה אוטומטית בכניסה לדף ספירה (עיצוב 2, ערכה קלאסית).
 //
-// הרצף: המעטפה מופיעה סגורה → החותם נשבר → הדש נפתח → ההזמנה עולה →
-// המעטפה יורדת, וכרטיס הספירה האמיתי (.v2-card) נוחת במקומה. בערך 3.5 שניות.
+// הרצף (כ-3 שניות): המעטפה סגורה רגע → החותם נסדק → הלשונית נפתחת לאט →
+// ההזמנה עולה בתנועה אחת רציפה (כבר באמצע פתיחת הלשונית) → המעטפה יורדת,
+// וההזמנה עצמה עפה למקום של כרטיס הספירה (.v2-card) והופכת אליו — המספרים
+// כבר רצים, ואין רגע של "מחכים לאנימציה". החותם של הכרטיס ננעץ בסוף.
 //
 // כללים:
 // - פעם אחת לכל מבקר בכל ספירה (localStorage). מי שחוזר מגיע ישר לדף.
@@ -21,6 +23,9 @@ import "./envelope.css";
 const SLOW_FACTOR = 5;
 
 type Phase = "wait" | "cracked" | "opened" | "peek" | "rise";
+
+// זמני הרצף (מ"ש, לפני הכפלה במצב האיטי)
+const T = { crack: 600, open: 850, peek: 1150, morph: 2150, fly: 650, land: 2800, end: 3050 };
 
 function Rings({ className }: { className?: string }) {
   return (
@@ -84,6 +89,36 @@ export function EnvelopeIntro({
   const [ready, setReady] = useState(false);
   const [phase, setPhase] = useState<Phase>("wait");
   const timers = useRef<number[]>([]);
+  const miniRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
+
+  // ההזמנה עפה מהמעטפה למקום של כרטיס הספירה. בונים העתק שלה מחוץ למעטפה
+  // (כי המעטפה עצמה יורדת), ומזיזים אותו ממקום ההזמנה למקום הכרטיס.
+  const morph = useCallback((k: number) => {
+    const ov = ref.current;
+    const mini = miniRef.current;
+    const ghost = ghostRef.current;
+    const card = ov?.closest("main")?.querySelector<HTMLElement>(".v2-card");
+    // הכרטיס לא "נוחת" מלמעלה כמו בכניסה רגילה — הוא פשוט יופיע במקום
+    document.documentElement.setAttribute("data-env", "morph");
+    ov?.setAttribute("data-state", "rise");
+    if (!mini || !ghost || !card) return;
+    const from = mini.getBoundingClientRect();
+    const to = card.getBoundingClientRect();
+    const box = (r: DOMRect) => ({
+      left: `${r.left}px`,
+      top: `${r.top}px`,
+      width: `${r.width}px`,
+      height: `${r.height}px`,
+    });
+    Object.assign(ghost.style, box(from), { display: "flex" });
+    mini.style.visibility = "hidden";
+    ghost.animate([box(from), box(to)], {
+      duration: T.fly * k,
+      easing: "cubic-bezier(0.45, 0, 0.2, 1)",
+      fill: "forwards",
+    });
+  }, []);
 
   const finish = useCallback(() => {
     timers.current.forEach(window.clearTimeout);
@@ -95,6 +130,9 @@ export function EnvelopeIntro({
     }
     setGone(true);
   }, [slug, force]);
+
+  // יציאה מהדף (ניווט בתוך האתר) — מנקים את הסימון מ-<html>
+  useEffect(() => () => document.documentElement.removeAttribute("data-env"), []);
 
   // החלטה: להציג או לא, ואז לחכות לתמונות
   useEffect(() => {
@@ -137,15 +175,24 @@ export function EnvelopeIntro({
     if (!ready || gone) return;
     const k = slow ? SLOW_FACTOR : 1;
     const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms * k));
-    at(550, () => setPhase("cracked"));
-    at(930, () => setPhase("opened"));
-    at(1900, () => setPhase("peek"));
-    at(2850, () => {
+    at(T.crack, () => setPhase("cracked"));
+    at(T.open, () => setPhase("opened"));
+    at(T.peek, () => setPhase("peek"));
+    at(T.morph, () => {
       setPhase("rise");
-      // הכרטיס האמיתי מתחיל לנחות בזמן שהמעטפה נעלמת, והגלילה משתחררת
-      ref.current?.setAttribute("data-state", "rise");
+      morph(k);
     });
-    at(3300, finish);
+    at(T.land, () => {
+      // ההזמנה הגיעה: הכרטיס האמיתי מופיע במקומה, ההעתק נעלם
+      document.documentElement.setAttribute("data-env", "land");
+      ref.current?.setAttribute("data-state", "land");
+      ghostRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 250 * k,
+        easing: "ease-out",
+        fill: "forwards",
+      });
+    });
+    at(T.end, finish);
 
     // כל פעולה של המבקר — דילוג לסוף (לא במצב האיטי: מקש צילום מסך לא צריך לדלג)
     if (slow) {
@@ -207,7 +254,7 @@ export function EnvelopeIntro({
             <img className="env-back-plain" src="/envelope/back-plain.webp" alt="" />
             <img className="env-back-liner" src="/envelope/back.webp" alt="" />
           </div>
-          <div className="env-mini">
+          <div className="env-mini" ref={miniRef}>
             <Rings className="env-mini-rings" />
             <span>הספירה ל{eventType} של</span>
             <strong>{names}</strong>
@@ -230,6 +277,12 @@ export function EnvelopeIntro({
             </span>
           </div>
         </div>
+      </div>
+      {/* העתק ההזמנה שעף למקום הכרטיס (מוסתר עד שלב המעבר) */}
+      <div className="env-mini env-ghost" ref={ghostRef}>
+        <Rings className="env-mini-rings" />
+        <span>הספירה ל{eventType} של</span>
+        <strong>{names}</strong>
       </div>
       <button type="button" className="env-skip" onClick={finish} tabIndex={-1}>
         דלגו
