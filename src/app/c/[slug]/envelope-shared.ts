@@ -3,6 +3,7 @@
 
 export const ENVELOPE_IMAGES = [
   "/envelope/linen.webp",
+  "/envelope/back-plain.webp",
   "/envelope/back.webp",
   "/envelope/pocket.webp",
   "/envelope/flap.webp",
