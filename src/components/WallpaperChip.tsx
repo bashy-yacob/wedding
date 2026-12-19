@@ -8,11 +8,22 @@ import { Monitor } from "@/components/Ornaments";
 // בעמוד ספירה מעבירים slug כדי שהמדריך יציג את הקישור האישי המוכן להעתקה.
 // כשהפוטר (או אזור הסטודיו בדף הבית) נכנס למסך — הכפתור נעלם, כדי שלא
 // יישב מעל כפתור יצירת הקשר.
-export function WallpaperChip({ slug }: { slug?: string }) {
+// heroOnly (דף הבית): מוצג רק במסך הפתיחה, ונעלם כשגוללים — כדי שלא יתחרה
+// בכפתור "יוצרים ספירה" לאורך כל הדף.
+export function WallpaperChip({ slug, heroOnly = false }: { slug?: string; heroOnly?: boolean }) {
   const href = slug ? `/wallpaper?c=${slug}` : "/wallpaper";
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
+    if (!heroOnly) return;
+    const onScroll = () => setHidden(window.scrollY > window.innerHeight * 0.5);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [heroOnly]);
+
+  useEffect(() => {
+    if (heroOnly) return;
     const targets = document.querySelectorAll("body > footer, #studio");
     if (targets.length === 0 || !("IntersectionObserver" in window)) return;
 
@@ -26,7 +37,7 @@ export function WallpaperChip({ slug }: { slug?: string }) {
     });
     targets.forEach((t) => observer.observe(t));
     return () => observer.disconnect();
-  }, []);
+  }, [heroOnly]);
 
   return (
     <Link

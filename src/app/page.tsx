@@ -122,7 +122,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <WallpaperChip />
+      <WallpaperChip heroOnly />
 
       <SiteHeader onHome />
 

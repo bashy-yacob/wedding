@@ -139,16 +139,19 @@ export function CountdownForm({
 
   return (
     <main data-theme={theme} data-design="2" style={customStyle} className="v2 min-h-screen">
-      <header className="v2-topbar">
-        <Link href="/" className="v2-brand">
-          <Rings className="h-[22px] w-9" />
-          עד החתונה
-        </Link>
-        <Link href="/" className="v2-back">
-          <ArrowLeft className="h-4 w-4" />
-          חזרה לעמוד הבית
-        </Link>
-      </header>
+      {/* בדף היצירה יש כבר את הנאבבר של האתר (SiteHeader) — השורה הזו רק בעריכה */}
+      {isEdit && (
+        <header className="v2-topbar">
+          <Link href="/" className="v2-brand">
+            <Rings className="h-[22px] w-9" />
+            עד החתונה
+          </Link>
+          <Link href="/" className="v2-back">
+            <ArrowLeft className="h-4 w-4" />
+            חזרה לעמוד הבית
+          </Link>
+        </header>
+      )}
 
       <div className="mx-auto max-w-5xl px-5 pb-16 pt-8">
         <div className="v2-pagehead">

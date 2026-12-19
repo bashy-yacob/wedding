@@ -322,17 +322,14 @@ function DeletionNotice({ weddingDate }: { weddingDate: string }) {
   const plus3 = Date.UTC(y, m - 1 + 3, Math.min(d, lastDayOfTarget));
   const due = new Date(plus3 + 86_400_000).toISOString().slice(0, 10);
   const deleteOn = due > PURGE_START ? due : PURGE_START;
-  const [dy, dm, dd] = deleteOn.split("-").map(Number);
-  const label = new Intl.DateTimeFormat("he-IL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(dy, dm - 1, dd)));
+  // תאריך עברי ראשון, הלועזי אחריו, קטן ו-muted (כלל מערכת העיצוב).
+  const hebrewLabel = toHebrewDateString(deleteOn);
+  const gregorianLabel = toGregorianString(deleteOn);
 
   return (
     <p className="surface-card mx-auto mb-8 max-w-xl rounded-2xl px-5 py-4 text-center text-sm leading-relaxed">
-      הספירה הזו תימחק ב-<strong>{label}</strong>, יחד עם כל הברכות ותמונת ההזמנה.
+      הספירה הזו תימחק ב-<strong>{hebrewLabel}</strong>{" "}
+      <span className="text-xs text-[var(--muted)]">({gregorianLabel})</span>, יחד עם כל הברכות ותמונת ההזמנה.
       רוצים לשמור את הברכות למזכרת? כדאי לצלם או להעתיק אותן עד אז.{" "}
       <Link href="/policy" className="accent-text underline-offset-4 hover:underline">
         למדיניות האתר
