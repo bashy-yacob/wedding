@@ -89,10 +89,10 @@ export default async function CountdownPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ created?: string; token?: string; updated?: string; preview?: string }>;
+  searchParams: Promise<{ created?: string; token?: string; updated?: string; preview?: string; envelope?: string }>;
 }) {
   const { slug } = await params;
-  const { created, token, updated, preview } = await searchParams;
+  const { created, token, updated, preview, envelope } = await searchParams;
 
   const countdown = await getCountdown(slug);
   if (!countdown) notFound();
@@ -141,6 +141,15 @@ export default async function CountdownPage({
         updated={updated}
         previewing={previewing}
         deletionNotice={<DeletionNotice weddingDate={countdown.wedding_date} />}
+        forceEnvelope={envelope === "1"}
+        showEnvelope={
+          envelope === "1" ||
+          (countdown.theme === "classic" &&
+          !created &&
+          !updated &&
+          !previewing &&
+          state.status !== "after")
+        }
       />
     );
   }
