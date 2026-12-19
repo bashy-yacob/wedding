@@ -46,14 +46,16 @@ export function CountdownClient({
   if (celebrating) {
     // חתונה שומרת על הניסוח האישי; אירועים אחרים מקבלים ניסוח נייטרלי וחגיגי.
     const isWedding = eventType === "חתונה";
+    // אם הברכה של היוצרים כבר אומרת "בשעה טובה", לא חוזרים על זה בשורת המשנה.
+    const goodHour = blessing?.includes("בשעה טובה") ? "" : " בשעה טובה";
     const subtitle =
       state.status === "mazaltov"
         ? isWedding
           ? `${displayNames} מתחתנים היום`
           : `היום ה${eventType} של ${displayNames}!`
         : isWedding
-          ? `${displayNames} נישאו בשעה טובה`
-          : `ה${eventType} של ${displayNames} בשעה טובה`;
+          ? `${displayNames} נישאו${goodHour}`
+          : `ה${eventType} של ${displayNames}${goodHour}`;
 
     if (design === 2) {
       return (
