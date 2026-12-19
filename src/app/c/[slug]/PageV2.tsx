@@ -21,6 +21,8 @@ import { customThemeVars } from "@/lib/themes";
 import { preload } from "react-dom";
 import { EnvelopeIntro } from "./EnvelopeIntro";
 import { ENVELOPE_IMAGES, envelopeGateScript } from "./envelope-shared";
+import { CardFit } from "./CardFit";
+import { cardFitScript } from "./card-fit";
 import "../../design-v2.css";
 
 function ChevronDown() {
@@ -177,6 +179,9 @@ export function PageV2({
             </div>
           </div>
         </article>
+        {/* מקטין את הכרטיס אם הוא לא נכנס כולו במסך — לפני הציור הראשון */}
+        <script dangerouslySetInnerHTML={{ __html: cardFitScript }} />
+        <CardFit />
 
         {showCreatorBlessing && countdown.blessing && (
           <p className="v2-creator-blessing">{countdown.blessing}</p>
