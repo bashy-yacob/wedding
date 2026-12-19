@@ -81,6 +81,7 @@ export function PageV2({
     fontKey: countdown.font_key,
   }) as React.CSSProperties;
 
+  if (countdown.theme === "classic") preload("/envelope/seal.webp", { as: "image" });
   if (showEnvelope) {
     ENVELOPE_IMAGES.forEach((href) => preload(href, { as: "image", fetchPriority: "high" }));
   }
@@ -129,7 +130,12 @@ export function PageV2({
         </div>
 
         <article className="v2-card">
-          <div className="v2-seal" aria-hidden="true">
+          <div className={countdown.theme === "classic" ? "v2-seal v2-seal-wax" : "v2-seal"} aria-hidden="true">
+            {/* בעיצוב הקלאסי: חותם שעווה — אותו חותם של המעטפה, עם סמל האירוע מוטבע בו */}
+            {countdown.theme === "classic" && (
+              // eslint-disable-next-line @next/next/no-img-element -- תמונה קטנה וקבועה, בלי אופטימיזציה
+              <img className="v2-wax" src="/envelope/seal.webp" alt="" width={360} height={368} />
+            )}
             <AnimatedEventOrnament
               eventType={eventType}
               className="v2-ornament"
