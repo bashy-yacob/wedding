@@ -167,7 +167,8 @@ export function EnvelopeIntro({
     <div
       id="env-ov"
       ref={ref}
-      className="env-ov"
+      // "fixed" — design-v2.css הופך כל ילד של .v2 ל-relative, חוץ מ-.fixed
+      className="env-ov fixed"
       data-ready={ready ? "1" : undefined}
       aria-hidden="true"
       suppressHydrationWarning
