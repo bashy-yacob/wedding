@@ -3,8 +3,10 @@
 
 // פתיחת מעטפה אוטומטית בכניסה לדף ספירה (עיצוב 2, ערכה קלאסית).
 //
-// הרצף: המעטפה מופיעה סגורה → החותם נשבר → הדש נפתח → ההזמנה עולה →
-// המעטפה יורדת, וכרטיס הספירה האמיתי (.v2-card) נוחת במקומה. בערך 3.5 שניות.
+// הרצף (כ-3 שניות): המעטפה סגורה רגע → החותם נסדק → הלשונית נפתחת לאט →
+// ההזמנה עולה בתנועה אחת רציפה (כבר באמצע פתיחת הלשונית) → המעטפה יורדת,
+// וההזמנה עצמה עפה למקום של כרטיס הספירה (.v2-card) והופכת אליו — המספרים
+// כבר רצים, ואין רגע של "מחכים לאנימציה". החותם של הכרטיס ננעץ בסוף.
 //
 // כללים:
 // - פעם אחת לכל מבקר בכל ספירה (localStorage). מי שחוזר מגיע ישר לדף.
@@ -21,6 +23,9 @@ import "./envelope.css";
 const SLOW_FACTOR = 5;
 
 type Phase = "wait" | "cracked" | "opened" | "peek" | "rise";
+
+// זמני הרצף (מ"ש, לפני הכפלה במצב האיטי)
+const T = { crack: 600, open: 850, peek: 1150, morph: 2150, fly: 700, land: 2850, end: 2950 };
 
 function Rings({ className }: { className?: string }) {
   return (
@@ -84,6 +89,34 @@ export function EnvelopeIntro({
   const [ready, setReady] = useState(false);
   const [phase, setPhase] = useState<Phase>("wait");
   const timers = useRef<number[]>([]);
+  const miniRef = useRef<HTMLDivElement>(null);
+
+  // ההזמנה הופכת לכרטיס הספירה: הכרטיס האמיתי (עם המספרים הרצים) מופיע
+  // בדיוק במקום ובגודל של ההזמנה שבמעטפה, ומשם "גדל" למקומו בדף
+  // (FLIP — מודדים את שני המקומות ומנגנים את ההפרש בחזרה).
+  const morph = useCallback((k: number) => {
+    const ov = ref.current;
+    const mini = miniRef.current;
+    const card = ov?.closest("main")?.querySelector<HTMLElement>(".v2-card");
+    // בלי אנימציית ה"נפילה" הרגילה של הכרטיס — הוא מגיע מהמעטפה
+    document.documentElement.setAttribute("data-env", "morph");
+    ov?.setAttribute("data-state", "rise");
+    if (!mini || !card) return;
+    const from = mini.getBoundingClientRect();
+    const to = card.getBoundingClientRect();
+    const s = from.width / to.width;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top - to.top;
+    mini.style.opacity = "0";
+    card.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0, offset: 0 },
+        { opacity: 1, offset: 0.2 },
+        { transform: "none", opacity: 1, offset: 1 },
+      ],
+      { duration: T.fly * k, easing: "cubic-bezier(0.45, 0, 0.2, 1)" },
+    );
+  }, []);
 
   const finish = useCallback(() => {
     timers.current.forEach(window.clearTimeout);
@@ -95,6 +128,9 @@ export function EnvelopeIntro({
     }
     setGone(true);
   }, [slug, force]);
+
+  // יציאה מהדף (ניווט בתוך האתר) — מנקים את הסימון מ-<html>
+  useEffect(() => () => document.documentElement.removeAttribute("data-env"), []);
 
   // החלטה: להציג או לא, ואז לחכות לתמונות
   useEffect(() => {
@@ -137,15 +173,19 @@ export function EnvelopeIntro({
     if (!ready || gone) return;
     const k = slow ? SLOW_FACTOR : 1;
     const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms * k));
-    at(550, () => setPhase("cracked"));
-    at(930, () => setPhase("opened"));
-    at(1900, () => setPhase("peek"));
-    at(2850, () => {
+    at(T.crack, () => setPhase("cracked"));
+    at(T.open, () => setPhase("opened"));
+    at(T.peek, () => setPhase("peek"));
+    at(T.morph, () => {
       setPhase("rise");
-      // הכרטיס האמיתי מתחיל לנחות בזמן שהמעטפה נעלמת, והגלילה משתחררת
-      ref.current?.setAttribute("data-state", "rise");
+      morph(k);
     });
-    at(3300, finish);
+    at(T.land, () => {
+      // הכרטיס הגיע למקומו — החותם שלו ננעץ
+      document.documentElement.setAttribute("data-env", "land");
+      ref.current?.setAttribute("data-state", "land");
+    });
+    at(T.end, finish);
 
     // כל פעולה של המבקר — דילוג לסוף (לא במצב האיטי: מקש צילום מסך לא צריך לדלג)
     if (slow) {
@@ -207,7 +247,7 @@ export function EnvelopeIntro({
             <img className="env-back-plain" src="/envelope/back-plain.webp" alt="" />
             <img className="env-back-liner" src="/envelope/back.webp" alt="" />
           </div>
-          <div className="env-mini">
+          <div className="env-mini" ref={miniRef}>
             <Rings className="env-mini-rings" />
             <span>הספירה ל{eventType} של</span>
             <strong>{names}</strong>
