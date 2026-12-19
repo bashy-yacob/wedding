@@ -16,7 +16,7 @@ export const CARD_FIT_FN = `function(){
     card.style.setProperty("--fit", f.toFixed(3));
     card.style.setProperty("--fit-n", (f * f).toFixed(3));
   };
-  var room = window.innerHeight - 12;
+  var room = window.innerHeight - 20;
   var fits = function () { return docTop(card) + card.offsetHeight <= room; };
   var min = window.innerWidth < 520 ? 0.72 : 0.55;
   set(1);
