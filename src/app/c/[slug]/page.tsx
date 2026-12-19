@@ -141,9 +141,11 @@ export default async function CountdownPage({
         updated={updated}
         previewing={previewing}
         deletionNotice={<DeletionNotice weddingDate={countdown.wedding_date} />}
-        forceEnvelope={envelope === "1"}
+        forceEnvelope={envelope === "1" || envelope === "slow"}
+        slowEnvelope={envelope === "slow"}
         showEnvelope={
           envelope === "1" ||
+          envelope === "slow" ||
           (countdown.theme === "classic" &&
           !created &&
           !updated &&

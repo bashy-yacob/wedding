@@ -50,6 +50,8 @@ interface Props {
   showEnvelope?: boolean;
   // ?envelope=1 — מציג את המעטפה בכל מקרה, לבדיקה ולהדגמה, בלי לסמן "נצפה"
   forceEnvelope?: boolean;
+  // ?envelope=slow — כמו ?envelope=1, אבל לאט פי 5
+  slowEnvelope?: boolean;
 }
 
 // עיצוב גרסה 2 — "הזמנת נייר": כרטיס נייר עם מסגרת כפולה וחותם, ספירה בקווי שיער.
@@ -70,6 +72,7 @@ export function PageV2({
   deletionNotice,
   showEnvelope = false,
   forceEnvelope = false,
+  slowEnvelope = false,
 }: Props) {
   const customStyle = customThemeVars({
     accentColor: countdown.accent_color,
@@ -91,6 +94,7 @@ export function PageV2({
             weddingDate={countdown.wedding_date}
             weddingTime={countdown.wedding_time}
             force={forceEnvelope}
+            slow={slowEnvelope}
           />
           <script dangerouslySetInnerHTML={{ __html: envelopeGateScript(slug, forceEnvelope) }} />
         </>

@@ -18,6 +18,8 @@ import { getCountdownState } from "@/lib/time";
 import { ENVELOPE_IMAGES, seenKey } from "./envelope-shared";
 import "./envelope.css";
 
+const SLOW_FACTOR = 5;
+
 type Phase = "wait" | "cracked" | "opened" | "peek" | "rise";
 
 function Rings({ className }: { className?: string }) {
@@ -66,6 +68,7 @@ export function EnvelopeIntro({
   weddingDate,
   weddingTime,
   force = false,
+  slow = false,
 }: {
   slug: string;
   names: string;
@@ -73,6 +76,8 @@ export function EnvelopeIntro({
   weddingDate: string;
   weddingTime: string | null;
   force?: boolean;
+  // ?envelope=slow — הכול פי 5 לאט, ובלי דילוג בלחיצה/מקש (כדי לצלם מסך בנחת)
+  slow?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
@@ -130,7 +135,8 @@ export function EnvelopeIntro({
   // הרצף עצמו
   useEffect(() => {
     if (!ready || gone) return;
-    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    const k = slow ? SLOW_FACTOR : 1;
+    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms * k));
     at(550, () => setPhase("cracked"));
     at(930, () => setPhase("opened"));
     at(1900, () => setPhase("peek"));
@@ -141,7 +147,13 @@ export function EnvelopeIntro({
     });
     at(3300, finish);
 
-    // כל פעולה של המבקר — דילוג לסוף
+    // כל פעולה של המבקר — דילוג לסוף (לא במצב האיטי: מקש צילום מסך לא צריך לדלג)
+    if (slow) {
+      return () => {
+        timers.current.forEach(window.clearTimeout);
+        timers.current = [];
+      };
+    }
     const skip = () => finish();
     const opts = { passive: true } as const;
     window.addEventListener("pointerdown", skip, opts);
@@ -156,7 +168,7 @@ export function EnvelopeIntro({
       timers.current.forEach(window.clearTimeout);
       timers.current = [];
     };
-  }, [ready, gone, finish]);
+  }, [ready, gone, finish, slow]);
 
   if (gone) return null;
 
@@ -171,6 +183,7 @@ export function EnvelopeIntro({
       className="env-ov fixed"
       data-ready={ready ? "1" : undefined}
       aria-hidden="true"
+      style={slow ? ({ "--env-k": SLOW_FACTOR } as React.CSSProperties) : undefined}
       suppressHydrationWarning
     >
       <div
