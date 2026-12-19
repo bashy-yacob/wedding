@@ -92,9 +92,10 @@ main:has(.env-ov[data-state="play"]) .v2-card { animation-play-state: paused; }
 /* הדש: מסתובב סביב הקצה העליון. באמצע הסיבוב הוא עובר אל מאחורי ההזמנה
    (z-index קופץ אחרי השהיה — כך הוא מכסה את הכיס בהתחלה ולא בסוף) */
 .env-flap {
-  /* חופף מעט את קצה הגב — כך לא נראה תפר בציר של הלשונית */
-  top: -0.6%;
-  height: 96.1%;
+  /* הציר יושב מעט בתוך הגב (ולא מעליו) — כך כשהלשונית פתוחה היא נשענת על
+     הבטנה, ולא נשאר רווח שהבד מבצבץ דרכו */
+  top: 1.4%;
+  height: 95.5%;
   z-index: 4;
   transform-origin: 50% 0;
   transform-style: preserve-3d;
@@ -105,8 +106,7 @@ main:has(.env-ov[data-state="play"]) .v2-card { animation-play-state: paused; }
 }
 .env-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .env-outer { filter: drop-shadow(0 4px 5px rgba(60, 40, 12, 0.22)); }
-/* החיתוך מוריד את פס האור הלבן שבקצה הנייר, בציר — שם הוא נראה כתפר */
-.env-inner { transform: rotateX(180deg); clip-path: inset(0 0 1.2% 0); }
+.env-inner { transform: rotateX(180deg); }
 .opened .env-flap { transform: rotateX(180deg); z-index: 1; }
 
 /* ההזמנה שבתוך המעטפה — באותה שפה של כרטיס הספירה */
