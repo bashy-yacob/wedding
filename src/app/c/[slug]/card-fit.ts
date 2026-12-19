@@ -19,7 +19,7 @@ export const CARD_FIT_FN = `function(){
   var room = window.innerHeight - 20;
   var fits = function () { return docTop(card) + card.offsetHeight <= room; };
   var min = window.innerWidth < 520 ? 0.72 : 0.55;
-  // חיפוש בינארי על מקדם אחד; setter מקבל את המקדם ומחזיר אם נכנס
+  // חיפוש בינארי: המקדם הגדול ביותר שבו הכרטיס עוד נכנס
   var search = function (lo, hi, apply) {
     for (var i = 0; i < 7; i++) {
       var mid = (lo + hi) / 2;
