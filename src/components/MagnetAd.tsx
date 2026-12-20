@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { Close } from "./Ornaments";
 
 // ============================================================================
 // מודעות של מגנט אדס (app.magnetads.co.il) בתוך קיר הברכות.
@@ -102,8 +103,22 @@ function useMedia(query: string): boolean {
  */
 export function MagnetSkyscraper() {
   const enabled = useMagnetEnabled();
-  const wide = useMedia("(min-width: 1400px) and (hover: hover) and (pointer: fine)");
+  // גובה מינימלי כדי שהבאנר לא יעלה על הכפתורים שבתחתית המסך
+  const wide = useMedia("(min-width: 1400px) and (min-height: 800px) and (hover: hover) and (pointer: fine)");
   const [footerInView, setFooterInView] = useState(false);
+  // מי שסגר את הבאנר לא יראה אותו שוב עד סוף הביקור
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("magnet-sky-closed") === "1") setClosed(true);
+    } catch {}
+  }, []);
+  function close() {
+    setClosed(true);
+    try {
+      sessionStorage.setItem("magnet-sky-closed", "1");
+    } catch {}
+  }
 
   useEffect(() => {
     const footer = document.querySelector("body > footer, footer[role='contentinfo'], body footer");
@@ -113,7 +128,7 @@ export function MagnetSkyscraper() {
     return () => io.disconnect();
   }, []);
 
-  if (!enabled || !wide) return null;
+  if (!enabled || !wide || closed) return null;
   return (
     <aside
       className="magnet-sky"
@@ -130,6 +145,30 @@ export function MagnetSkyscraper() {
         pointerEvents: footerInView ? "none" : undefined,
       }}
     >
+      <button
+        type="button"
+        onClick={close}
+        aria-label="סגירת הפרסומת"
+        title="סגירה"
+        style={{
+          position: "absolute",
+          top: -12,
+          left: -12,
+          zIndex: 1,
+          width: 28,
+          height: 28,
+          display: "grid",
+          placeItems: "center",
+          borderRadius: "50%",
+          border: "1px solid var(--accent)",
+          background: "var(--surface)",
+          color: "var(--text)",
+          cursor: "pointer",
+          boxShadow: "0 2px 6px rgba(0,0,0,.18)",
+        }}
+      >
+        <Close className="h-4 w-4" />
+      </button>
       <div data-ad-slot={MAGNET_EMBED_KEY} data-ad-format="skyscraper" />
       <MagnetScript />
     </aside>
