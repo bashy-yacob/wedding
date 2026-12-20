@@ -706,3 +706,9 @@ main.site-page {
   --font-display: var(--font-bona), serif;
   --serif: var(--font-bona), serif;
 }
+
+/* מגנט: גורד שחקים — המיקום עצמו ב-style של הרכיב (MagnetAd.tsx) */
+@media (prefers-reduced-motion: reduce) { .magnet-sky { transition: none !important; } }
+/* מגנט בקיר הברכות של העיצוב הישן (שורות לרוחב): המודעה ביחס 2:1 קבוע, ולכן
+   מגבילים את הרוחב כדי שהגובה יישאר קרוב לגובה של ברכה, ולא תמלא את כל השורה */
+.magnet-note-v1 .magnet-slot { max-width: 320px; }

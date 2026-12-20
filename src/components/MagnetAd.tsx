@@ -9,15 +9,15 @@ import { useEffect, useRef, useState } from "react";
 // הסקריפט נטען פעם אחת (next/script מזהה לפי id), ומזהה לבד כל div עם
 // data-ad-slot. מודעה בתוכן ביחס 2:1 ממלאת את רוחב המקום.
 //
-// עד שמגנט מאשרים את האתר הם מחזירים "מודעות לדוגמה" שאסור להציג לגולשים,
-// ולכן המקום מוצג רק כש-MAGNET_LIVE דלוק, או בכתובת עם ?ads=magnet
-// (לבדיקה ולשליחת הדף לאישור שלהם).
+// MAGNET_LIVE מדליק את המודעות לכל הגולשים. כשהוא כבוי הן מופיעות רק בכתובת
+// עם ?ads=magnet (לבדיקה). עד שמגנט מאשרים את האתר הם מחזירים מודעות לדוגמה,
+// שלא נספרות ולא משולמות.
 // ============================================================================
 
 export const MAGNET_EMBED_KEY = "b0f166e5-9d79-485b-82f0-4264a1fedfa8";
 
-/** להדליק אחרי שמגנט מאשרים את האתר */
-export const MAGNET_LIVE = false;
+/** מודעות מגנט פעילות לכל הגולשים */
+export const MAGNET_LIVE = true;
 
 /** כל כמה ברכות נכנסת מודעה */
 export const MAGNET_EVERY = 6;
@@ -30,6 +30,10 @@ export function useMagnetEnabled(): boolean {
     if (new URLSearchParams(window.location.search).get("ads") === "magnet") setOn(true);
   }, []);
   return on;
+}
+
+function MagnetScript() {
+  return <Script id="magnet-widget" src="https://app.magnetads.co.il/widget.js" strategy="afterInteractive" />;
 }
 
 /** מודעה בגודל של פתק ברכה, כפריט ברשימת הברכות */
@@ -53,12 +57,20 @@ export function MagnetAdNote({ v2 }: { v2: boolean }) {
 
   return (
     <li
-      className={v2 ? "v2-note v2-note-ad" : "surface-card rounded-2xl p-3"}
+      className={v2 ? "v2-note v2-note-ad" : "surface-card magnet-note-v1 rounded-2xl p-3"}
       aria-label="פרסומת"
       data-empty={empty || undefined}
     >
-      <div ref={ref} data-ad-slot={MAGNET_EMBED_KEY} className="magnet-slot" />
-      <Script id="magnet-widget" src="https://app.magnetads.co.il/widget.js" strategy="afterInteractive" />
+      <div
+        ref={ref}
+        data-ad-slot={MAGNET_EMBED_KEY}
+        className="magnet-slot"
+        // בעיצוב הישן הברכות הן שורות לרוחב: מגבילים רוחב כדי שהמודעה (2:1) לא תהיה ענקית,
+        // ובלי הטקסט שמתחת לתמונה, כדי שהגובה יהיה קרוב לגובה של ברכה; ממורכזת בשורה
+        style={v2 ? { width: "100%" } : { width: "100%", maxWidth: 320, marginInline: "auto" }}
+        {...(v2 ? {} : { "data-ad-text": "off" })}
+      />
+      <MagnetScript />
     </li>
   );
 }
@@ -68,4 +80,71 @@ export function adAfter(i: number, total: number): boolean {
   if ((i + 1) % MAGNET_EVERY === 0) return true;
   // קיר קצר מ-MAGNET_EVERY: מודעה אחת בסוף
   return total < MAGNET_EVERY && i === total - 1;
+}
+
+/** רינדור רק כשהמסך עונה על media query (נבדק בצד הלקוח) */
+function useMedia(query: string): boolean {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const update = () => setOk(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [query]);
+  return ok;
+}
+
+/**
+ * גורד שחקים 160×600 בשוליים של דף הספירה — רק במסך רחב עם עכבר (1400px+),
+ * שבו יש מקום ריק משני צידי התוכן. בטלפון ובמחשב נייד קטן לא נטען בכלל.
+ * כשהתחתית של האתר נכנסת למסך הוא מתפוגג, כדי לא לשבת מעליה.
+ */
+export function MagnetSkyscraper() {
+  const enabled = useMagnetEnabled();
+  const wide = useMedia("(min-width: 1400px) and (hover: hover) and (pointer: fine)");
+  const [footerInView, setFooterInView] = useState(false);
+
+  useEffect(() => {
+    const footer = document.querySelector("body > footer, footer[role='contentinfo'], body footer");
+    if (!footer || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setFooterInView(e.isIntersecting));
+    io.observe(footer);
+    return () => io.disconnect();
+  }, []);
+
+  if (!enabled || !wide) return null;
+  return (
+    <aside
+      className="magnet-sky"
+      aria-label="פרסומת"
+      style={{
+        position: "fixed",
+        top: "50%",
+        left: 24,
+        zIndex: 20,
+        width: 160,
+        transform: "translateY(-50%)",
+        transition: "opacity .3s ease",
+        opacity: footerInView ? 0 : 1,
+        pointerEvents: footerInView ? "none" : undefined,
+      }}
+    >
+      <div data-ad-slot={MAGNET_EMBED_KEY} data-ad-format="skyscraper" />
+      <MagnetScript />
+    </aside>
+  );
+}
+
+/** מרובע בטור הצד — רק במחשב (התצוגה נשלטת גם ב-CSS של הדף) */
+export function MagnetSquare({ className = "" }: { className?: string }) {
+  const enabled = useMagnetEnabled();
+  const desktop = useMedia("(min-width: 861px)");
+  if (!enabled || !desktop) return null;
+  return (
+    <div className={`magnet-square ${className}`} aria-label="פרסומת">
+      <div data-ad-slot={MAGNET_EMBED_KEY} data-ad-format="square" />
+      <MagnetScript />
+    </div>
+  );
 }
