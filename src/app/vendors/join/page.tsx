@@ -3,8 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { getSiteStats } from "@/lib/vendors-data";
 import { LAUNCH_OFFER } from "@/lib/vendors";
 import { VendorsLaunch } from "../VendorsLaunch";
-import "../../home-v2.css";
-import "../vendors.css";
+import "../../pages-v3.css";
 
 // ============================================================================
 // /vendors/join — עמוד קבוע לספקי חתונות: למה לפרסם כאן, איך מצטרפים והמחיר.
@@ -21,9 +20,11 @@ export const metadata: Metadata = {
 
 export default async function VendorsJoinPage() {
   return (
-    <main className="hm min-h-screen">
+    <>
       <SiteHeader current="vendors" />
-      <VendorsLaunch stats={await getSiteStats()} />
-    </main>
+      <main className="pg site-page">
+        <VendorsLaunch stats={await getSiteStats()} />
+      </main>
+    </>
   );
 }

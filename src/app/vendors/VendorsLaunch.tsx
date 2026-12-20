@@ -3,8 +3,8 @@ import { FREE_MONTHS, FREE_SPOTS, LAUNCH_PRICE } from "@/lib/vendors";
 import type { SiteStats } from "@/lib/vendors-data";
 
 // ============================================================================
-// VendorsLaunch — דף הספקים כל עוד אין ספק פעיל: עמוד גיוס לספקי חתונות,
-// בשפה של דף הבית (home-v2.css, בתוך .hm). פס המספרים מציג נתונים אמיתיים
+// VendorsLaunch — עמוד הגיוס לספקי חתונות (/vendors/join), בשפת הדפים החדשים
+// (pages-v3.css, בתוך .pg). פס המספרים מציג נתונים אמיתיים
 // מ-30 הימים האחרונים (get_site_stats_30d), ומתעדכן לבד פעם בשעה.
 // ============================================================================
 
@@ -56,30 +56,29 @@ const FAQ = [
 ];
 
 export function VendorsLaunch({ stats }: { stats: SiteStats | null }) {
+  const showStats = stats && stats.pageViews > 0;
   return (
     <>
-      <section className="hm-hero">
-        <div className="hm-wrap vdl-hero">
-          <span className="hm-eyebrow">לספקי חתונות</span>
-          <h1 className="vdl-h1">הזוגות שמתכננים חתונה כבר נמצאים כאן</h1>
-          <p className="vdl-lead">
-            בכל חודש מאות חתנים וכלות פותחים ב&quot;עד החתונה&quot; ספירה לאחור לחתונה שלהם, ומשתפים אותה עם כל
-            המשפחה. עכשיו הם יוכלו למצוא כאן גם אתכם.
-          </p>
-          <div className="vdl-cta">
-            <VendorSignupButton placement="vendors-page" className="hm-btn hm-btn-lg">
-              שמרו לי מקום
-            </VendorSignupButton>
-            <span className="vdl-cta-note">
-              {FREE_SPOTS} העסקים הראשונים: {FREE_MONTHS} חודשים בחינם
-            </span>
-          </div>
+      <header className="pg-top vdl-top">
+        <span className="pg-eyebrow"><i />לספקי חתונות<i /></span>
+        <h1>הזוגות שמתכננים חתונה כבר נמצאים כאן.</h1>
+        <p>
+          בכל חודש מאות חתנים וכלות פותחים ב&quot;עד החתונה&quot; ספירה לאחור לחתונה שלהם, ומשתפים אותה עם כל
+          המשפחה. עכשיו הם יוכלו למצוא כאן גם אתכם.
+        </p>
+        <div className="vdl-cta">
+          <VendorSignupButton placement="vendors-page" className="pg-btn">
+            שמרו לי מקום
+          </VendorSignupButton>
+          <span className="vdl-cta-note">
+            {FREE_SPOTS} העסקים הראשונים: {FREE_MONTHS} חודשים בחינם
+          </span>
         </div>
-      </section>
+      </header>
 
-      {stats && stats.pageViews > 0 && (
-        <section className="vdl-stats" aria-label="האתר בחודש האחרון">
-          <div className="hm-wrap">
+      <div className="pg-sheet vdl-sheet">
+        {showStats && (
+          <section className="vdl-stats" aria-label="האתר בחודש האחרון">
             <p className="vdl-stats-title">ב-30 הימים האחרונים</p>
             <div className="vdl-stats-row">
               {statsRows(stats).map((r) => (
@@ -89,74 +88,68 @@ export function VendorsLaunch({ stats }: { stats: SiteStats | null }) {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      <section className="hm-occ">
-        <div className="hm-wrap">
-          <div className="hm-head-col">
-            <h2 className="hm-title">למה לפרסם דווקא כאן</h2>
-          </div>
-          <div className="hm-occ-grid">
-            {WHY.map((w) => (
-              <div key={w.t} className="hm-occ-card">
-                <h3>{w.t}</h3>
-                <p>{w.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        <article className="vdl-doc">
+          <section>
+            <h2>למה לפרסם דווקא כאן</h2>
+            <div className="vdl-why">
+              {WHY.map((w) => (
+                <div key={w.t} className="vdl-why-item">
+                  <span className="vdl-diamond" aria-hidden="true" />
+                  <h3>{w.t}</h3>
+                  <p>{w.d}</p>
+                </div>
+              ))}
+            </div>
+          </section>
 
-      <section className="hm-how">
-        <div className="hm-wrap">
-          <div className="hm-head-row">
-            <h2 className="hm-title">איך מצטרפים</h2>
-            <p className="hm-sub" style={{ maxWidth: 340 }}>
-              שלושה צעדים, ואתם באתר.
-            </p>
-          </div>
-          <div className="hm-steps">
-            {STEPS.map((s) => (
-              <div key={s.n} className="hm-step">
-                <span className="hm-step-n">{s.n}</span>
-                <h3>{s.t}</h3>
-                <p>{s.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+          <section>
+            <h2>איך מצטרפים</h2>
+            <p className="vdl-sub">שלושה צעדים, ואתם באתר.</p>
+            <ol className="vdl-steps">
+              {STEPS.map((s) => (
+                <li key={s.n}>
+                  <span className="vdl-step-n">{s.n}</span>
+                  <div>
+                    <h3>{s.t}</h3>
+                    <p>{s.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </article>
+      </div>
 
-      <section className="hm-bless vdl-offer">
-        <div className="hm-wrap vdl-offer-in">
-          <span className="vdl-offer-kicker">מחיר השקה</span>
-          <h2 className="hm-title hm-title-light">
+      <section className="vdl-offer">
+        <div className="vdl-offer-in">
+          <span className="pg-eyebrow"><i />מחיר השקה<i /></span>
+          <h2>
             {FREE_SPOTS} העסקים הראשונים מתפרסמים {FREE_MONTHS} חודשים בחינם
           </h2>
-          <p className="hm-sub hm-sub-light vdl-offer-sub">
-            אחר כך {LAUNCH_PRICE} ש&quot;ח לחודש בלבד, ורק אם תרצו להמשיך.
-          </p>
-          <VendorSignupButton placement="vendors-band" className="hm-btn hm-btn-gold">
+          <p>אחר כך {LAUNCH_PRICE} ש&quot;ח לחודש בלבד, ורק אם תרצו להמשיך.</p>
+          <VendorSignupButton placement="vendors-band" className="pg-btn vdl-btn-gold">
             אני רוצה להצטרף
           </VendorSignupButton>
         </div>
       </section>
 
-      <section className="hm-faq">
-        <div className="hm-wrap">
-          <div className="hm-head-col">
-            <h2 className="hm-title">שאלות קצרות</h2>
-          </div>
-          <div className="hm-faq-list">
-            {FAQ.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
+      <section className="vdl-faq">
+        <h2>שאלות קצרות</h2>
+        <div className="faq-list">
+          {FAQ.map((f) => (
+            <details key={f.q} className="faq-q" name="vdl-faq">
+              <summary>
+                <span>{f.q}</span>
+                <i className="faq-pm" aria-hidden="true" />
+              </summary>
+              <div className="faq-a">
                 <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
+              </div>
+            </details>
+          ))}
         </div>
       </section>
     </>
