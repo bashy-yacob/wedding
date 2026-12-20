@@ -5,6 +5,8 @@
    ואנימציית הנחיתה של הכרטיס מחכה. המקום של פס הגלילה שמור כל הזמן,
    כדי שהדף לא יזוז הצידה ברגע שהגלילה חוזרת */
 html:has(.env-ov) { scrollbar-gutter: stable; }
+/* השכבה הקבועה לא מכסה את השוליים השמורים לפס הגלילה — צובעים אותם בצבע הבד */
+html:has(.env-ov[data-state="play"]) { background: #8f8170; }
 html:has(.env-ov:is([data-state="play"], [data-state="rise"])) { overflow: hidden; }
 main:has(.env-ov[data-state="play"]) .v2-card { animation-play-state: paused; }
 /* כשההזמנה הופכת לכרטיס: הכרטיס האמיתי מוסתר עד אז, עולה מעל שכבת המעטפה
