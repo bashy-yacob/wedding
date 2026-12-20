@@ -22,7 +22,7 @@ export const MAGNET_EMBED_KEY = "b0f166e5-9d79-485b-82f0-4264a1fedfa8";
 export const MAGNET_LIVE = true;
 
 /** כל כמה ברכות נכנסת מודעה */
-export const MAGNET_EVERY = 6;
+export const MAGNET_EVERY = 8;
 
 /** האם להציג מודעות בדף הזה (רק בצד הלקוח) */
 export function useMagnetEnabled(): boolean {
