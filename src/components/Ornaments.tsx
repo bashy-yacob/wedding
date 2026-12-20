@@ -228,6 +228,25 @@ export function Check({ className = "" }: { className?: string }) {
   );
 }
 
+/** עין — "הצצה להזמנה" (בדף היצירה בטלפון). */
+export function Eye({ className = "" }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </LineIcon>
+  );
+}
+
+/** חץ למטה — פתיחת אזור מקופל. */
+export function ChevronDown({ className = "" }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </LineIcon>
+  );
+}
+
 /** שלושה קווים — "תפריט" (בכותרת העליונה בטלפון). */
 export function Menu({ className = "" }: { className?: string }) {
   return (

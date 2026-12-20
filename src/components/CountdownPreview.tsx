@@ -66,7 +66,12 @@ export function CountdownPreview({
     return (
       <div data-theme={theme} data-design="2" style={customStyle} className="v2 v2-mini rounded-2xl px-3 pb-4 pt-10">
         <article className="v2-card" style={{ marginTop: 0, animation: "none" }}>
-          <div className="v2-seal" aria-hidden="true">
+          {/* בעיצוב הקלאסי: חותם שעווה, כמו בדף הספירה עצמו */}
+          <div className={theme === "classic" ? "v2-seal v2-seal-wax" : "v2-seal"} aria-hidden="true">
+            {theme === "classic" && (
+              // eslint-disable-next-line @next/next/no-img-element -- תמונה קטנה וקבועה
+              <img className="v2-wax" src="/envelope/seal.webp" alt="" width={360} height={368} />
+            )}
             <EventOrnament eventType={eventType} className="v2-ornament" />
           </div>
           <div className="v2-inner">
