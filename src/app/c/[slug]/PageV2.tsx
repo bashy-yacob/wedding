@@ -18,6 +18,7 @@ import { Check } from "@/components/Ornaments";
 import { AnimatedEventOrnament, AnimatedPlus } from "@/components/AnimatedIcons";
 import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
+import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
 import { invitationPublicUrl } from "@/lib/storage";
 import { customThemeVars } from "@/lib/themes";
 import { preload } from "react-dom";
@@ -211,6 +212,7 @@ export function PageV2({
         <VendorsLink eventType={eventType} audience={vendorsAudience} />
 
         {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} design={2} />}
+        {!created && !previewing && <GiftUpgradeButton slug={slug} eventType={eventType} />}
 
         {countdown.invitation_path && (
           <InvitationView

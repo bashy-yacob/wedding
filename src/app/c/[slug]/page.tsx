@@ -27,6 +27,7 @@ import { AddToCalendar } from "@/components/AddToCalendar";
 import { customThemeVars } from "@/lib/themes";
 import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
+import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
 import { PageV2 } from "./PageV2";
 
 async function getCountdown(slug: string): Promise<Countdown | null> {
@@ -287,6 +288,7 @@ export default async function CountdownPage({
         {countdown.allow_blessings && (
           <BlessingsWall slug={slug} blessings={blessings} />
         )}
+        {!created && <GiftUpgradeButton slug={slug} eventType={eventType} />}
 
         {/* הזמנת החתונה */}
         {countdown.invitation_path && (

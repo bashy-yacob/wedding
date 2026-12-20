@@ -80,18 +80,31 @@ export function UpgradeButton({ slug, placement, token: tokenProp }: Props) {
         </div>
       )}
 
-      {open && <UpgradeDialog token={token} placement={placement} onClose={closeDialog} />}
+      {open && (
+        <UpgradeDialog
+          title="שדרוג לספירה שלכם"
+          features={UPGRADE_FEATURES}
+          note="השדרוג הוא לספירה הזו בלבד. בלי הרשמה ובלי סיסמה: הכול דרך קישור העריכה שכבר יש לכם."
+          send={(email) => logUpgradeInterest(token, "email", placement, email)}
+          onClose={closeDialog}
+        />
+      )}
     </>
   );
 }
 
-function UpgradeDialog({
-  token,
-  placement,
+/** חלון השדרוג — משותף ליוצר הספירה ולאורח שנותן אותו במתנה */
+export function UpgradeDialog({
+  title,
+  features,
+  note,
+  send,
   onClose,
 }: {
-  token: string;
-  placement: UpgradePlacement;
+  title: string;
+  features: readonly { title: string; text: string }[];
+  note: string;
+  send: (email: string) => Promise<{ ok: boolean }>;
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -119,7 +132,7 @@ function UpgradeDialog({
       return;
     }
     start(async () => {
-      const res = await logUpgradeInterest(token, "email", placement, email).catch(() => ({ ok: false }));
+      const res = await send(email).catch(() => ({ ok: false }));
       setState(res.ok ? "done" : "error");
     });
   };
@@ -151,12 +164,12 @@ function UpgradeDialog({
           בקרוב
         </p>
         <h2 id="upgrade-title" className="font-display mt-1 text-2xl font-bold">
-          שדרוג לספירה שלכם
+          {title}
         </h2>
         <p className="mt-1 text-[var(--muted)]">מה כלול:</p>
 
         <ul className="mt-4 flex flex-col gap-2.5">
-          {UPGRADE_FEATURES.map((f) => (
+          {features.map((f) => (
             <li key={f.title} className="flex items-start gap-2.5">
               <Check className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" />
               <span>
@@ -171,9 +184,7 @@ function UpgradeDialog({
           <span className="mt-0.5 block text-sm text-[var(--muted)]">תשלום חד פעמי לספירה</span>
         </p>
 
-        <p className="mt-3 text-center text-sm">
-          השדרוג הוא לספירה הזו בלבד. בלי הרשמה ובלי סיסמה: הכול דרך קישור העריכה שכבר יש לכם.
-        </p>
+        <p className="mt-3 text-center text-sm">{note}</p>
 
         {state === "done" ? (
           <p className="mt-5 flex items-center justify-center gap-1.5 text-center font-semibold" role="status">
