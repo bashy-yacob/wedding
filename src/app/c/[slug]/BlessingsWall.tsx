@@ -289,7 +289,7 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
                   </div>
                 ) : (
                   <>
-                    <p className={v2 ? "v2-note-text" : "mb-1 whitespace-pre-wrap text-[var(--text)]"}>
+                    <p className={v2 ? "v2-note-text" : "mb-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-[var(--text)]"}>
                       {b.message}
                     </p>
                     <p className={v2 ? "v2-note-by" : "text-sm font-semibold text-[var(--text)]"}>

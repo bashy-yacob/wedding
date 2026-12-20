@@ -464,7 +464,7 @@
 .v2-note:hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 26px 40px -26px rgba(20,14,6,.5); }
 .v2-note-line { width: 28px; height: 1px; background: var(--accent); }
 .v2-note > div { display: flex; flex-direction: column; gap: 18px; flex: 1; }
-.v2-note-text { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.55; color: var(--text); white-space: pre-wrap; }
+.v2-note-text { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .v2-note-by { margin: auto 0 0; font-size: 15px; font-weight: 700; color: var(--accent); }
 .v2-wallform { display: flex; flex-direction: column; gap: 16px; padding: 28px; margin-bottom: 32px; background: var(--surface); border: 1px solid var(--v2-hair); }
 .v2-wallform input, .v2-wallform textarea { border-radius: 6px !important; background: var(--surface) !important; border: 1px solid var(--v2-hair) !important; font-size: 17px; backdrop-filter: none !important; }
