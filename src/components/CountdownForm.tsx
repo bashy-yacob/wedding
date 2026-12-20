@@ -243,9 +243,9 @@ export function CountdownForm({
               <EventOrnament eventType={eventType} />
             </span>
           </div>
-          {/* פרסומת ריבועית וקישור הספקים — בדף היצירה בלבד (showAd) */}
-          {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
-          {showAd && <VendorsLink eventType={eventType} audience={vendorsAudience} className="mt-6" />}
+          {/* פרסומת ריבועית וקישור הספקים — בדף היצירה בלבד (showAd). בטלפון הם יורדים אל מתחת לטופס */}
+          {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar cf-extra" lazy />}
+          {showAd && <VendorsLink eventType={eventType} audience={vendorsAudience} className="mt-6 cf-extra" />}
         </aside>
 
         {/* ----------------------------- הטופס ----------------------------- */}
