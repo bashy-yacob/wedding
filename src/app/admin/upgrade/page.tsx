@@ -1,5 +1,5 @@
 import { isAdmin } from "@/lib/admin-auth";
-import { getUpgradeEmails, getUpgradeSummary, isAdminError } from "@/lib/admin-data";
+import { getGiftSummary, getUpgradeEmails, getUpgradeSummary, isAdminError } from "@/lib/admin-data";
 import { num, shekel } from "@/lib/admin-range";
 import { conversionRate } from "@/lib/campaign";
 import { UPGRADE_PRICE } from "@/lib/upgrade";
@@ -13,7 +13,9 @@ import { ErrorBox, PageHeader, Section, StatCard } from "../_ui";
 
 export const dynamic = "force-dynamic";
 
-const HINT = "ודאי שמיגרציה 0020 רצה ב-Supabase, ושהסיסמה (set_admin_password) זהה ל-ADMIN_PASSWORD ב-Vercel.";
+const PLACE_LABEL = { edit: "יוצר · עמוד העריכה", page: "יוצר · עמוד הספירה", gift: "אורח · מתנה" } as const;
+
+const HINT = "ודאי שמיגרציות 0020 ו-0025 רצו ב-Supabase, ושהסיסמה (set_admin_password) זהה ל-ADMIN_PASSWORD ב-Vercel.";
 
 const dateTime = (iso: string) =>
   new Intl.DateTimeFormat("he-IL", {
@@ -28,14 +30,16 @@ const dateTime = (iso: string) =>
 export default async function UpgradePage() {
   if (!(await isAdmin())) return null;
 
-  const [summary, emails] = await Promise.all([getUpgradeSummary(), getUpgradeEmails()]);
+  const [summary, gift, emails] = await Promise.all([getUpgradeSummary(), getGiftSummary(), getUpgradeEmails()]);
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         title="שדרוג"
-        sub={`בדיקת ביקוש: יוצרי ספירות רואים כפתור "שדרוג" במחיר ${UPGRADE_PRICE} ש״ח. עדיין לא גובים כסף, רק סופרים לחיצות ומיילים.`}
+        sub={`בדיקת ביקוש במחיר ${UPGRADE_PRICE} ש״ח: יוצרי ספירות רואים כפתור "שדרוג", ואורחים רואים "מתנה לחתן ולכלה". עדיין לא גובים כסף, רק סופרים לחיצות ומיילים.`}
       />
+
+      <h2 className="font-display -mb-2 text-[22px] font-bold">יוצרי הספירות</h2>
 
       {isAdminError(summary) ? (
         <ErrorBox error={summary.error} hint={HINT} />
@@ -64,9 +68,30 @@ export default async function UpgradePage() {
         </div>
       )}
 
+      <h2 className="font-display -mb-2 text-[22px] font-bold">אורחים · מתנה לבני הזוג</h2>
+      {isAdminError(gift) ? (
+        <ErrorBox error={gift.error} hint={HINT} />
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="לחיצות על מתנה" value={num(gift.clicks)} sub="פעם אחת לכל ביקור" />
+          <StatCard label="ספירות שאורחים לחצו בהן" value={num(gift.clicked_countdowns)} />
+          <StatCard
+            label="השאירו מייל"
+            value={num(gift.emails)}
+            sub={`ב-${num(gift.email_countdowns)} ספירות שונות`}
+            highlight
+          />
+          <StatCard
+            label="אם כל ספירה תשודרג פעם אחת"
+            value={shekel(gift.email_countdowns * UPGRADE_PRICE)}
+            sub={gift.first_at ? `מאז ${dateTime(gift.first_at)}` : "עוד אין לחיצות"}
+          />
+        </div>
+      )}
+
       <Section
         title="המיילים שהושארו"
-        sub="מי שביקש לקבל עדכון כשהשדרוג יהיה מוכן. ספירה שכבר נמחקה מסומנת, המייל נשמר."
+        sub="מי שביקש לקבל עדכון כשהשדרוג יהיה מוכן, יוצרים ואורחים יחד. ספירה שכבר נמחקה מסומנת, המייל נשמר."
       >
         {isAdminError(emails) ? (
           <ErrorBox error={emails.error} hint={HINT} />
@@ -80,7 +105,7 @@ export default async function UpgradePage() {
                   <tr>
                     <th className="px-5 py-2.5 font-medium">מייל</th>
                     <th className="px-2 py-2.5 font-medium">ספירה</th>
-                    <th className="px-2 py-2.5 font-medium">איפה לחצו</th>
+                    <th className="px-2 py-2.5 font-medium">מי ואיפה</th>
                     <th className="px-5 py-2.5 font-medium">מתי</th>
                   </tr>
                 </thead>
@@ -97,7 +122,7 @@ export default async function UpgradePage() {
                           <span className="text-[var(--adm-muted)]">נמחקה</span>
                         )}
                       </td>
-                      <td className="px-2 py-2.5">{e.placement === "page" ? "עמוד הספירה" : "עמוד העריכה"}</td>
+                      <td className="px-2 py-2.5">{PLACE_LABEL[e.placement] ?? e.placement}</td>
                       <td className="whitespace-nowrap px-5 py-2.5">{dateTime(e.created_at)}</td>
                     </tr>
                   ))}

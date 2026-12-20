@@ -302,10 +302,32 @@ export async function getUpgradeSummary(): Promise<UpgradeSummary | AdminError> 
   };
 }
 
+export type GiftSummary = {
+  clicks: number;
+  clicked_countdowns: number;
+  emails: number;
+  email_countdowns: number;
+  first_at: string | null;
+};
+
+/** שדרוג כמתנה מהאורחים (migration 0025) */
+export async function getGiftSummary(): Promise<GiftSummary | AdminError> {
+  const rows = await rpcRows<Record<string, unknown>>("get_gift_interest_summary");
+  if (isAdminError(rows)) return rows;
+  const r = rows[0] ?? {};
+  return {
+    clicks: Number(r.clicks ?? 0),
+    clicked_countdowns: Number(r.clicked_countdowns ?? 0),
+    emails: Number(r.emails ?? 0),
+    email_countdowns: Number(r.email_countdowns ?? 0),
+    first_at: (r.first_at as string | null) ?? null,
+  };
+}
+
 export type UpgradeEmailRow = {
   email: string;
   slug: string | null;
-  placement: "edit" | "page";
+  placement: "edit" | "page" | "gift";
   created_at: string;
   still_live: boolean;
 };

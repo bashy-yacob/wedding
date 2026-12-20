@@ -21,3 +21,12 @@ describe("UPGRADE_PRICE", () => {
     expect(UPGRADE_PRICE).toBe(29);
   });
 });
+
+describe("giftRecipients", () => {
+  it("בחתונה — לחתן ולכלה, באירוע אחר — לבעלי השמחה", async () => {
+    const { giftRecipients } = await import("./upgrade");
+    expect(giftRecipients("חתונה")).toBe("לחתן ולכלה");
+    expect(giftRecipients(undefined)).toBe("לבעלי השמחה");
+    expect(giftRecipients("בר מצווה")).toBe("לבעלי השמחה");
+  });
+});
