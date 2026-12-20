@@ -18,7 +18,8 @@ const EVENTS = [
 ] as const;
 const DUR = 3000;
 const greg = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" });
-const toDate = (d: readonly number[]) => new Date(d[0], d[1], d[2], d[3], d[4]);
+// השעה לפי שעון ישראל (‎+02:00), כמו בשאר הכרטיסים בדף — לא לפי אזור הזמן של הדפדפן
+const toDate = (d: readonly number[]) => new Date(Date.UTC(d[0], d[1], d[2], d[3] - 2, d[4]));
 const p2 = (n: number) => String(n).padStart(2, "0");
 
 /** "לא רק לחתונה": הזמנה אחת שמתחלפת בין סוגי אירועים, עם העיטור המתאים על החותם. */
