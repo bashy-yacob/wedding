@@ -475,3 +475,5 @@ html:has(.hp) { scroll-behavior: smooth; }
 .hp .occ .occ-links a { color: var(--muted); text-underline-offset: 5px; text-decoration-color: #b08d5788; }
 .hp .occ .occ-links a:hover { color: var(--accent); }
 .hp .foot .ft-brand svg { width: 30px; height: 19px; }
+/* בטלפון כרטיס הקישור זז פנימה, כדי שלא ייחתך בקצה המסך */
+@media (max-width: 900px) { .hp .how .tag { left: 236px; } }
