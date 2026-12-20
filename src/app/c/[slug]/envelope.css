@@ -1,8 +1,11 @@
 /* פתיחת המעטפה בכניסה לדף ספירה — ראו EnvelopeIntro.tsx
    כל משך זמן מוכפל ב-var(--env-k) (1 רגיל; 5 במצב ?envelope=slow לבדיקות) */
 
-/* כל עוד המעטפה מתנגנת: הדף לא נגלל, ואנימציית הנחיתה של הכרטיס מחכה */
-html:has(.env-ov[data-state="play"]) { overflow: hidden; }
+/* כל עוד המעטפה מתנגנת (וגם בזמן שהכרטיס יוצא ממנה): הדף לא נגלל,
+   ואנימציית הנחיתה של הכרטיס מחכה. המקום של פס הגלילה שמור כל הזמן,
+   כדי שהדף לא יזוז הצידה ברגע שהגלילה חוזרת */
+html:has(.env-ov) { scrollbar-gutter: stable; }
+html:has(.env-ov:is([data-state="play"], [data-state="rise"])) { overflow: hidden; }
 main:has(.env-ov[data-state="play"]) .v2-card { animation-play-state: paused; }
 /* כשההזמנה הופכת לכרטיס: הכרטיס האמיתי מוסתר עד אז, עולה מעל שכבת המעטפה
    כשהוא "יוצא" ממנה, ובלי אנימציית הנפילה הרגילה. החותם שלו ננעץ בסוף —
@@ -11,6 +14,12 @@ main:has(.env-ov[data-state="play"]) .v2-card { visibility: hidden; }
 html[data-env] .v2-card { animation: none; }
 html[data-env="morph"] .v2-card { z-index: 301; }
 html[data-env="morph"] .v2-seal { visibility: hidden; }
+/* שאר הדף (כותרת, כפתורים צדדיים, הברכה והחץ) לא קופץ יחד עם הרקע — הוא
+   נכנס בעדינות רק אחרי שהכרטיס התיישב, כך שהעין נשארת על הכרטיס */
+html[data-env-fade] .v2 > :not(.env-ov),
+html[data-env-fade] .v2-hero > :not(.v2-card) { transition: opacity 0.6s ease 0.15s; }
+html[data-env-fade="hide"] .v2 > :not(.v2-hero):not(.env-ov),
+html[data-env-fade="hide"] .v2-hero > :not(.v2-card) { opacity: 0; }
 html[data-env="land"] .v2-seal { animation: env-seal-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 html[data-env="land"] .v2-seal.v2-seal-wax { animation: v2-wax-press 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 @keyframes env-seal-in {
