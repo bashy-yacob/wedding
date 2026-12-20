@@ -1,3 +1,4 @@
+import ScrollToTop from "@/components/ScrollToTop";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -163,6 +164,7 @@ export default async function CountdownPage({
       className="bg-animated relative min-h-screen"
     >
       <FloatingBackground />
+      {(created || updated) && <ScrollToTop />}
 
       {/* כפתור צד פינתי קבוע — מדריך לרקע חי על שולחן העבודה */}
       <WallpaperChip slug={slug} />
