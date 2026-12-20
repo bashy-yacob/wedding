@@ -151,7 +151,7 @@ export default async function LandingPage({
     : undefined;
 
   return (
-    <main data-theme="classic" className="boutique" style={paletteStyle}>
+    <main data-theme="classic" className="boutique site-page" style={paletteStyle}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

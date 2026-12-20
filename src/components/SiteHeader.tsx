@@ -29,6 +29,7 @@ export function SiteHeader({
   const home = onHome ? "" : "/";
   const links = [
     { href: `${home}#how`, label: "איך זה עובד" },
+    { href: `${home}#occasions`, label: "לכל שמחה" },
     { href: `${home}#themes`, label: "ערכות עיצוב" },
     { href: `${home}#blessings`, label: "קיר ברכות" },
   ];

@@ -34,7 +34,7 @@ export default function PolicyPage() {
       <main
         data-theme="classic"
         data-design="2"
-        className="v2 min-h-screen px-6 py-14"
+        className="v2 min-h-screen px-6 py-14 site-page"
       >
         <article className="mx-auto max-w-2xl">
           <Link
