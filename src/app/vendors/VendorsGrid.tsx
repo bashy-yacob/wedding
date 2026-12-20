@@ -58,7 +58,7 @@ export function VendorsGrid({ vendors }: { vendors: PublicVendor[] }) {
               )}
             </div>
             <div className="vd-body">
-              <h2 className="b-display">
+              <h2>
                 <Link href={`/vendors/${v.slug}`}>{v.name}</Link>
               </h2>
               {v.region && (

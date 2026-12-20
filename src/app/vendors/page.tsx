@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Rings } from "@/components/Ornaments";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getPublicVendors } from "@/lib/vendors-data";
 import { LAUNCH_OFFER, LAUNCH_PRICE_LINE, spotsLeft } from "@/lib/vendors";
 import { VendorsGrid } from "./VendorsGrid";
-import "../home.css";
 import "./vendors.css";
+import "../pages-v3.css";
 
 // ============================================================================
 // /vendors — ספקים מומלצים לחתונה: הספקים הפעילים (מוסיפים אותם בלשונית
@@ -25,40 +26,46 @@ export default async function VendorsPage() {
   const left = spotsLeft(vendors.length);
 
   return (
-    <main data-theme="classic" className="boutique min-h-screen site-page">
+    <>
       <SiteHeader current="vendors" />
+      <main className="pg vd-scope site-page">
+        <header className="pg-top">
+          <span className="pg-eyebrow"><i />ספקים מומלצים<i /></span>
+          <h1>ספקים לחתונה.</h1>
+          <p>צלמים, אולמות, תזמורות ועוד. פונים ישירות לספק, בטלפון או באתר שלו.</p>
+        </header>
 
-      <section className="vd-hero b-container">
-        <div className="b-eyebrow">ספקים מומלצים</div>
-        <h1>ספקים מומלצים לחתונה</h1>
-        <p>צלמים, אולמות, תזמורות ועוד. פונים ישירות לספק, בטלפון או באתר שלו.</p>
-        {vendors.length > 0 && <p className="vd-note">בשיתוף פעולה עם ספקים</p>}
-      </section>
-
-      <div className="b-container">
-        {vendors.length > 0 ? (
-          <VendorsGrid vendors={vendors} />
-        ) : (
-          <p className="vd-empty">הספקים הראשונים מצטרפים בימים אלה, והם יופיעו כאן בקרוב.</p>
-        )}
-      </div>
-
-      <section className="vd-band">
-        <div className="b-container">
-          <div>
-            <div className="b-eyebrow">לספקי חתונות</div>
-            <h2 className="b-display">רוצים להופיע כאן?</h2>
-            <p>
-              {left > 0
-                ? `${LAUNCH_OFFER}. ${LAUNCH_PRICE_LINE}`
-                : "מאות זוגות ומשפחות יוצרים כאן ספירה לאחור לחתונה בכל חודש."}
-            </p>
-          </div>
-          <Link href="/vendors/join" className="vd-band-btn">
-            לכל הפרטים
-          </Link>
+        <div className="pg-sheet">
+          {vendors.length > 0 ? (
+            <>
+              <p className="vd-note">בשיתוף פעולה עם ספקים</p>
+              <VendorsGrid vendors={vendors} />
+            </>
+          ) : (
+            <div className="vd-empty">
+              <Rings className="vd-empty-icon" />
+              <p>הספקים הראשונים מצטרפים בימים אלה, והם יופיעו כאן בקרוב.</p>
+            </div>
+          )}
         </div>
-      </section>
-    </main>
+
+        <section className="vd-band">
+          <div className="vd-band-in">
+            <div>
+              <span className="pg-eyebrow"><i />לספקי חתונות</span>
+              <h2>רוצים להופיע כאן?</h2>
+              <p>
+                {left > 0
+                  ? `${LAUNCH_OFFER}. ${LAUNCH_PRICE_LINE}`
+                  : "מאות זוגות ומשפחות יוצרים כאן ספירה לאחור לחתונה בכל חודש."}
+              </p>
+            </div>
+            <Link href="/vendors/join" className="vd-band-btn">
+              לכל הפרטים
+            </Link>
+          </div>
+        </section>
+      </main>
+    </>
   );
 }
