@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
-import "../design-v2.css";
+import "../pages-v3.css";
 import { Rings } from "@/components/Ornaments";
 import { CONTACT_EMAIL, gmailComposeUrl } from "@/lib/contact";
 
@@ -31,30 +30,25 @@ export default function PolicyPage() {
   return (
     <>
       <SiteHeader />
-      <main
-        data-theme="classic"
-        data-design="2"
-        className="v2 min-h-screen px-6 py-14 site-page"
-      >
-        <article className="mx-auto max-w-2xl">
-          <Link
-            href="/"
-            className="text-sm text-[var(--muted)] hover:text-[var(--accent)]"
-          >
-            → חזרה לדף הבית
-          </Link>
+      <main className="pg site-page">
+        <header className="pg-top">
+          <span className="pg-eyebrow"><i />מדיניות<i /></span>
+          <h1>מדיניות האתר.</h1>
+          <p>מה נשמר, למשך כמה זמן, ומתי הכל נמחק.</p>
+        </header>
 
-          <header className="mt-6 mb-10 text-center">
-            <Rings className="mx-auto mb-4 h-10 w-16" />
-            <h1 className="font-display accent-gradient-text text-4xl font-extrabold sm:text-5xl">
-              מדיניות האתר
-            </h1>
-            <p className="mt-3 text-sm text-[var(--muted)]">
-              עודכן לאחרונה: {UPDATED}
-            </p>
-          </header>
+        <div className="pg-sheet">
+          <article className="pol-doc">
+            <p className="pol-updated">עודכן לאחרונה: {UPDATED}</p>
 
-          <div className="space-y-6">
+            {/* הכלל החשוב ביותר, בולט בראש המסמך */}
+            <div className="pol-key">
+              <Rings className="pol-key-icon" />
+              <p>
+                כל ספירה נמחקת <strong>3 חודשים אחרי תאריך האירוע</strong>, יחד עם הברכות ותמונת ההזמנה.
+              </p>
+            </div>
+
             <Section title="מחיקת ספירות שהסתיימו">
               <p>
                 כל ספירה{" "}
@@ -74,7 +68,7 @@ export default function PolicyPage() {
             </Section>
 
             <Section title="מה נשמר באתר">
-              <ul className="list-disc space-y-1 pr-5">
+              <ul>
                 <li>
                   פרטי הספירה שהזנתם: סוג האירוע, השמות, התאריך, השעה, הודעת
                   הברכה והעיצוב.
@@ -114,15 +108,14 @@ export default function PolicyPage() {
                   href={POLICY_CONTACT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="accent-text font-medium underline-offset-4 hover:underline"
                 >
                   {CONTACT_EMAIL}
                 </a>
                 .
               </p>
             </Section>
-          </div>
-        </article>
+          </article>
+        </div>
       </main>
     </>
   );
@@ -130,8 +123,8 @@ export default function PolicyPage() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="surface-card space-y-3 rounded-2xl p-6 leading-relaxed">
-      <h2 className="font-display text-xl font-bold">{title}</h2>
+    <section className="pol-sec">
+      <h2>{title}</h2>
       {children}
     </section>
   );

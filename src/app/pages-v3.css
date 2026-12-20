@@ -94,3 +94,27 @@ html:has(.pg) { scroll-behavior: smooth; }
   html:has(.pg) { scroll-behavior: auto; }
   .faq-q[open] .faq-a, .faq-pm, .faq-pm::before, .faq-pm::after { animation: none; transition: none; }
 }
+
+/* ============================ מדיניות האתר ============================ */
+.pol-doc { max-width: 780px; margin: 0 auto; background: var(--paper); border: 1px solid #e6dcc8;
+  box-shadow: 0 1px 0 #fff inset, 0 26px 50px -30px rgba(70,50,15,.55); padding: clamp(26px, 5vw, 56px) clamp(22px, 5vw, 64px); }
+.pol-updated { margin: 0 0 22px; text-align: center; color: var(--muted); font-size: 14px; }
+.pol-key { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; padding: 18px 22px;
+  background: #f3ecdf; border: 1px solid #e2d5bd; border-radius: 16px; }
+.pol-key-icon { flex: none; width: 48px; height: 32px; color: var(--gold); }
+.pol-key p { margin: 0; font: 400 clamp(18px, 2.2vw, 21px)/1.5 var(--serif); }
+.pol-key strong { color: var(--accent); font-weight: 700; }
+.pol-sec { padding: 28px 0; border-bottom: 1px solid #e6dcc8; color: #3d4350; font-size: 16.5px; line-height: 1.8; }
+.pol-sec:last-child { border-bottom: 0; padding-bottom: 0; }
+.pol-sec h2 { margin: 0 0 10px; font: 400 clamp(26px, 3vw, 32px)/1.2 var(--serif); color: var(--accent); }
+.pol-sec p { margin: 0 0 10px; }
+.pol-sec p:last-child { margin-bottom: 0; }
+.pol-sec ul { margin: 0 0 12px; padding: 0 20px 0 0; }
+.pol-sec li { margin-bottom: 4px; }
+.pol-sec li::marker { color: var(--gold); }
+.pol-sec strong { color: var(--ink); }
+.pol-sec a { color: var(--accent); font-weight: 600; text-underline-offset: 5px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .pol-key { flex-direction: column; text-align: center; gap: 10px; }
+  .pol-sec { font-size: 15.5px; padding: 22px 0; }
+}
