@@ -228,6 +228,15 @@ export function Check({ className = "" }: { className?: string }) {
   );
 }
 
+/** שלושה קווים — "תפריט" (בכותרת העליונה בטלפון). */
+export function Menu({ className = "" }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </LineIcon>
+  );
+}
+
 /** איקס — "סגירה". */
 export function Close({ className = "" }: { className?: string }) {
   return (
