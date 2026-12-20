@@ -263,10 +263,11 @@ html:has(.pg) { scroll-behavior: smooth; }
 .lp-micro { font-size: 14px; color: #4f4b45; }
 .lp-sheet { display: flex; flex-direction: column; gap: 28px; }
 
-.lp-demo { max-width: 620px; width: 100%; margin: 0 auto; padding: 18px 22px 26px; text-align: center;
+.lp-demo { max-width: 560px; width: 100%; margin: 0 auto; padding: 18px 22px 26px; text-align: center;
   background: var(--paper); border: 1px solid #e6dcc8; box-shadow: 0 26px 50px -30px rgba(70,50,15,.55); }
 .lp-demo-label { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--accent); }
-.lp-demo .v2-embed .v2-card { margin-top: 36px; }
+.lp-demo .v2-embed { zoom: .78; }
+.lp-demo .v2-embed .v2-card { margin-top: 40px; }
 
 .lp-doc h2 { color: var(--display); }
 .lp-step-icon { width: 20px; height: 20px; color: var(--gold); display: inline-block; vertical-align: -3px; margin-inline-end: 8px; }
