@@ -1,4 +1,5 @@
 import ScrollToTop from "@/components/ScrollToTop";
+import { MagnetSkyscraper } from "@/components/MagnetAd";
 import Link from "next/link";
 import type { Countdown, Blessing } from "@/types/db";
 import { CountdownClient } from "./CountdownClient";
@@ -105,6 +106,7 @@ export function PageV2({
         </>
       )}
       <WallpaperChip slug={slug} />
+      <MagnetSkyscraper />
       <SiteHeader themed />
 
       <section className="v2-hero">

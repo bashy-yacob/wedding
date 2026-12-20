@@ -706,3 +706,8 @@ main.site-page {
   --font-display: var(--font-bona), serif;
   --serif: var(--font-bona), serif;
 }
+
+/* מגנט: גורד שחקים 160×600 בשוליים של דף הספירה (רק במסך רחב, ראו MagnetAd.tsx) */
+.magnet-sky { position: fixed; top: 50%; left: 1.5rem; z-index: 20; width: 160px; transform: translateY(-50%); transition: opacity .3s ease; }
+.magnet-sky.is-hidden { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .magnet-sky { transition: none; } }

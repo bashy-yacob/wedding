@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import "../pages-v3.css";
 import { Rings } from "@/components/Ornaments";
+import { MagnetSquare } from "@/components/MagnetAd";
 import { gmailComposeUrl } from "@/lib/contact";
 
 // ============================================================================
@@ -181,6 +182,7 @@ export default function FaqPage() {
 
         <div className="pg-sheet faq-sheet">
           {/* ניווט בין הנושאים: בטור צדדי במחשב, ושורת כפתורים נגללת-מטה בטלפון */}
+          <div className="faq-side">
           <nav className="faq-nav" aria-label="נושאים">
             {SECTIONS.map((section, i) => (
               <a key={section.title} href={`#faq-${i + 1}`}>
@@ -189,6 +191,8 @@ export default function FaqPage() {
               </a>
             ))}
           </nav>
+          <MagnetSquare />
+          </div>
 
           <div className="faq-body">
             {SECTIONS.map((section, i) => (
