@@ -54,6 +54,9 @@ export function SiteHeader({
           <Link className="sh-link" href="/vendors" aria-current={current === "vendors" ? "page" : undefined}>
             ספקים
           </Link>
+          <Link className="sh-link" href="/faq" aria-current={current === "faq" ? "page" : undefined}>
+            שאלות נפוצות
+          </Link>
         </nav>
         {/* בטלפון: הקישורים בתפריט שנפתח בלחיצה (בלי גלילה לצד) */}
         <details className="sh-menu">
@@ -69,6 +72,9 @@ export function SiteHeader({
           ))}
           <Link className="sh-link" href="/vendors" aria-current={current === "vendors" ? "page" : undefined}>
             ספקים
+          </Link>
+          <Link className="sh-link" href="/faq" aria-current={current === "faq" ? "page" : undefined}>
+            שאלות נפוצות
           </Link>
         </nav>
         </details>
