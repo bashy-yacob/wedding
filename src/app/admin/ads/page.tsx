@@ -21,17 +21,22 @@ import {
 } from "@/lib/admin-range";
 import {
   AD_LOCATIONS,
-  PRICE_PER_CLICK,
+  NETWORK_ORDER,
+  NETWORKS,
+  estimateRevenue,
+  priceFor,
   safeBannerUrl,
   slotLabel,
+  slotNetwork,
   summarizeCampaigns,
 } from "@/lib/ad-slots";
 import { Download } from "@/components/Ornaments";
 import { BarChart, ErrorBox, PageHeader, PeriodPicker, Section, StatCard } from "../_ui";
 
 // ============================================================================
-// /admin/ads — לחיצות על באנרים: לפי מיקום, לפי קמפיין, לפי יום ולפי שעה.
-// הנתונים נאספים אצלנו (AdSlot → log_ad_click) ולכן הם אינדיקציה בלבד.
+// /admin/ads — לחיצות על באנרים של איזיקליק ושל מגנט: לפי רשת, לפי מיקום,
+// לפי קמפיין, לפי יום ולפי שעה. הנתונים נאספים אצלנו (AdSlot / MagnetAd →
+// log_ad_click) ולכן הם אינדיקציה בלבד; הסכום הקובע בדוח של כל רשת.
 // ============================================================================
 
 export const dynamic = "force-dynamic";
@@ -74,7 +79,7 @@ export default async function AdsPage({
     <div className="flex flex-col gap-5">
       <PageHeader
         title="פרסומות"
-        sub="ספירה פנימית לאינדיקציה. הסכום הקובע לתשלום הוא בדוח של איזיקליק."
+        sub="ספירה פנימית לאינדיקציה. הסכום הקובע לתשלום הוא בדוחות של איזיקליק ושל מגנט."
       >
         <PeriodPicker path="/admin/ads" period={period} daysParam={days} params={{ slot }} />
         <a href={exportHref} className="admin-btn" download>
@@ -115,6 +120,7 @@ export default async function AdsPage({
               <thead className="sticky top-0 bg-[var(--surface)] text-right text-[13px] text-[var(--adm-muted)]">
                 <tr>
                   <th className="px-3 py-2 font-medium">מתי</th>
+                  <th className="px-3 py-2 font-medium">רשת</th>
                   <th className="px-3 py-2 font-medium">איפה</th>
                 </tr>
               </thead>
@@ -122,6 +128,7 @@ export default async function AdsPage({
                 {recent.map((c, i) => (
                   <tr key={`${c.clicked_at}-${i}`} className="border-t border-[var(--adm-line-soft)]">
                     <td className="whitespace-nowrap px-3 py-2">{formatClickTime(c.clicked_at)}</td>
+                    <td className="px-3 py-2">{NETWORKS[slotNetwork(c.slot)].label}</td>
                     <td className="px-3 py-2">{slotLabel(c.slot)}</td>
                   </tr>
                 ))}
@@ -166,9 +173,45 @@ function AdsBody({
   const daysAsc = [...current].reverse();
   const perDay = daysAsc.map((d) => rows.reduce((s, r) => (r.day === d ? s + r.clicks : s), 0));
 
+  const allCurrent = stats.filter((r) => currentSet.has(r.day));
+  const prevSet = new Set(previous);
+
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {NETWORK_ORDER.map((n) => {
+          const mine = allCurrent.filter((r) => slotNetwork(r.slot) === n);
+          const cur = mine.reduce((s, r) => s + r.clicks, 0);
+          const prev = stats
+            .filter((r) => prevSet.has(r.day) && slotNetwork(r.slot) === n)
+            .reduce((s, r) => s + r.clicks, 0);
+          return (
+            <div key={n} className="admin-card px-5 py-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-display text-[20px] font-bold">{NETWORKS[n].label}</p>
+                <a
+                  href={NETWORKS[n].reportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[13px] text-[var(--adm-ink)] underline"
+                >
+                  לדוח הרשמי
+                </a>
+              </div>
+              <p className="mt-2 text-2xl font-bold tabular-nums">
+                {num(cur)} <span className="text-sm font-normal text-[var(--adm-muted)]">לחיצות</span>
+              </p>
+              <p className="mt-0.5 text-[13px]">
+                {shekel(estimateRevenue(mine))}
+                <span className="text-[var(--adm-muted)]"> · לפי {NETWORKS[n].price} ש״ח ללחיצה · </span>
+                <ChangeShort pct={pctChange(cur, prev)} />
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {locations.map((loc) => {
           const mine = stats.filter((r) => r.slot === loc);
           const cur = sumByDays(mine, current, (r) => r.clicks);
@@ -183,10 +226,12 @@ function AdsBody({
                 active ? "border-2 border-[var(--adm-ink)]" : ""
               }`}
             >
-              <p className="text-sm text-[var(--adm-muted)]">{slotLabel(loc)}</p>
+              <p className="text-sm text-[var(--adm-muted)]">
+                {slotLabel(loc)} · {NETWORKS[slotNetwork(loc)].label}
+              </p>
               <p className="mt-1 text-2xl font-bold tabular-nums">{num(cur)}</p>
               <p className="mt-0.5 text-[13px]">
-                {shekel(cur * PRICE_PER_CLICK)}
+                {shekel(cur * priceFor(loc))}
                 <span className="text-[var(--adm-muted)]"> · </span>
                 <ChangeShort pct={pctChange(cur, prev)} />
               </p>
@@ -217,8 +262,8 @@ function AdsBody({
         )}
         <StatCard
           label={`הכנסה משוערת · ${period.label}`}
-          value={shekel(clicks * PRICE_PER_CLICK)}
-          sub={`לפי ${PRICE_PER_CLICK} ש״ח ללחיצה`}
+          value={shekel(estimateRevenue(currentRows))}
+          sub={NETWORK_ORDER.map((n) => `${NETWORKS[n].label} ${NETWORKS[n].price}`).join(" · ") + " ש״ח ללחיצה"}
           highlight={!!period.month}
         />
       </div>
@@ -232,6 +277,7 @@ function AdsBody({
             <thead className="text-right text-[13px] text-[var(--adm-muted)]">
               <tr>
                 <th className="px-5 py-2.5 font-medium">פרסומת</th>
+                <th className="px-2 py-2.5 font-medium">רשת</th>
                 <th className="px-2 py-2.5 font-medium">מיקומים</th>
                 <th className="px-2 py-2.5 font-medium">לחיצות</th>
                 <th className="px-2 py-2.5 font-medium">הכנסה משוערת</th>
@@ -243,7 +289,7 @@ function AdsBody({
                 const img = safeBannerUrl(c.image_url);
                 const stale = daysBetween(c.last_day, today) >= STALE_DAYS;
                 return (
-                  <tr key={c.campaign_id} className="border-t border-[var(--adm-line-soft)]">
+                  <tr key={`${c.network}:${c.campaign_id}`} className="border-t border-[var(--adm-line-soft)]">
                     <td className="px-5 py-2.5">
                       <div className="flex items-center gap-3">
                         {img ? (
@@ -265,9 +311,10 @@ function AdsBody({
                         </span>
                       </div>
                     </td>
+                    <td className="px-2 py-2.5">{NETWORKS[c.network].label}</td>
                     <td className="px-2 py-2.5">{c.slots.map(slotLabel).join(", ")}</td>
                     <td className="px-2 py-2.5 font-bold tabular-nums">{num(c.clicks)}</td>
-                    <td className="px-2 py-2.5 tabular-nums">{shekel(c.clicks * PRICE_PER_CLICK)}</td>
+                    <td className="px-2 py-2.5 tabular-nums">{shekel(c.clicks * NETWORKS[c.network].price)}</td>
                     <td className="whitespace-nowrap px-5 py-2.5">
                       {c.last_day === today ? "היום" : formatShortDay(c.last_day)}
                       {stale && (

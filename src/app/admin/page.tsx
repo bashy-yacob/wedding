@@ -10,7 +10,7 @@ import {
   isAdminError,
 } from "@/lib/admin-data";
 import { lastDays, num, parseDays, pctChange, shekel, sumByDays, todayInIsrael } from "@/lib/admin-range";
-import { PRICE_PER_CLICK } from "@/lib/ad-slots";
+import { estimateRevenue } from "@/lib/ad-slots";
 import { PAGE_GROUPS, pageGroupLabel } from "@/lib/traffic-groups";
 import { isAutoRunStale } from "@/lib/purge-log";
 import { trafficConfigured } from "@/lib/traffic";
@@ -141,7 +141,7 @@ export default async function OverviewPage({
         />
         <StatCard
           label="הכנסה משוערת"
-          value={shekel(clicks * PRICE_PER_CLICK)}
+          value={shekel(estimateRevenue(adRows.filter((r) => current.includes(r.day))))}
           pct={pctChange(clicks, prevClicks)}
           sub={`${num(clicks)} לחיצות`}
         />

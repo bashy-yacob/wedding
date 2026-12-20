@@ -1,8 +1,9 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Close } from "./Ornaments";
+import { callRpc } from "@/lib/supabase/rpc";
 
 // ============================================================================
 // מודעות של מגנט אדס (app.magnetads.co.il) בתוך קיר הברכות.
@@ -37,10 +38,51 @@ function MagnetScript() {
   return <Script id="magnet-widget" src="https://app.magnetads.co.il/widget.js" strategy="afterInteractive" />;
 }
 
+/**
+ * רישום לחיצה על מודעת מגנט אצלנו (log_ad_click), כמו בבאנרים של איזיקליק,
+ * לסטטיסטיקה בדף האדמין. נספרת רק לחיצה על קישור המודעה עצמה
+ * (go.magnetads.co.il/c?ad=...), לא על התווית "מגנט". הקמפיין = הפרמטר ad.
+ * לעולם לא חוסם את הלחיצה (callRpc לא זורק).
+ */
+function useMagnetClicks(ref: RefObject<HTMLElement | null>, placement: string, active = true) {
+  useEffect(() => {
+    const host = ref.current;
+    if (!host || !active) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.type === "auxclick" && e.button !== 1) return;
+      const link = (e.target as Element | null)?.closest?.("a");
+      if (!link || !host.contains(link)) return;
+      let campaignId: string | null = null;
+      try {
+        const url = new URL(link.href);
+        if (!/(^|\.)magnetads\.co\.il$/.test(url.hostname) || !url.searchParams.get("ad")) return;
+        campaignId = url.searchParams.get("ad");
+      } catch {
+        return;
+      }
+      if (!campaignId) return;
+      const img = link.querySelector("img");
+      void callRpc("log_ad_click", {
+        p_slot: placement,
+        p_campaign_id: campaignId,
+        p_image_url: img?.src ?? null,
+        p_page_path: window.location.pathname,
+      });
+    };
+    host.addEventListener("click", onClick);
+    host.addEventListener("auxclick", onClick);
+    return () => {
+      host.removeEventListener("click", onClick);
+      host.removeEventListener("auxclick", onClick);
+    };
+  }, [ref, placement, active]);
+}
+
 /** מודעה בגודל של פתק ברכה, כפריט ברשימת הברכות */
 export function MagnetAdNote({ v2 }: { v2: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [empty, setEmpty] = useState(false);
+  useMagnetClicks(ref, "magnet-wall");
 
   // כשאין מודעה המקום מתכווץ; מסתירים גם את מסגרת הפתק כדי שלא יישאר פתק ריק
   useEffect(() => {
@@ -108,6 +150,8 @@ export function MagnetSkyscraper() {
   const [footerInView, setFooterInView] = useState(false);
   // מי שסגר את הבאנר לא יראה אותו שוב עד סוף הביקור
   const [closed, setClosed] = useState(false);
+  const skyRef = useRef<HTMLElement>(null);
+  useMagnetClicks(skyRef, "magnet-sky", enabled && wide && !closed);
   useEffect(() => {
     try {
       if (sessionStorage.getItem("magnet-sky-closed") === "1") setClosed(true);
@@ -131,6 +175,7 @@ export function MagnetSkyscraper() {
   if (!enabled || !wide || closed) return null;
   return (
     <aside
+      ref={skyRef}
       className="magnet-sky"
       aria-label="פרסומת"
       style={{
@@ -179,9 +224,11 @@ export function MagnetSkyscraper() {
 export function MagnetSquare({ className = "" }: { className?: string }) {
   const enabled = useMagnetEnabled();
   const desktop = useMedia("(min-width: 861px)");
+  const squareRef = useRef<HTMLDivElement>(null);
+  useMagnetClicks(squareRef, "magnet-square", enabled && desktop);
   if (!enabled || !desktop) return null;
   return (
-    <div className={`magnet-square ${className}`} aria-label="פרסומת">
+    <div ref={squareRef} className={`magnet-square ${className}`} aria-label="פרסומת">
       <div data-ad-slot={MAGNET_EMBED_KEY} data-ad-format="square" />
       <MagnetScript />
     </div>
