@@ -1,7 +1,7 @@
 import { isAdmin } from "@/lib/admin-auth";
 import { getAdStats, isAdminError } from "@/lib/admin-data";
 import { lastDays, parsePeriod } from "@/lib/admin-range";
-import { PRICE_PER_CLICK, slotLabel } from "@/lib/ad-slots";
+import { NETWORKS, estimateRevenue, priceFor, slotLabel, slotNetwork } from "@/lib/ad-slots";
 
 // ============================================================================
 // /admin/ads/export — קובץ CSV של הלחיצות (יום × מיקום × קמפיין), להשוואה
@@ -36,14 +36,22 @@ export async function GET(request: Request) {
     .sort((a, b) => b.day.localeCompare(a.day) || b.clicks - a.clicks);
 
   const lines = [
-    ["יום", "מיקום", "קמפיין", "לחיצות", "הכנסה משוערת (ש״ח)"],
-    ...rows.map((r) => [r.day, slotLabel(r.slot), r.campaign_id, r.clicks, (r.clicks * PRICE_PER_CLICK).toFixed(2)]),
+    ["יום", "רשת", "מיקום", "קמפיין", "לחיצות", "הכנסה משוערת (ש״ח)"],
+    ...rows.map((r) => [
+      r.day,
+      NETWORKS[slotNetwork(r.slot)].label,
+      slotLabel(r.slot),
+      r.campaign_id,
+      r.clicks,
+      (r.clicks * priceFor(r.slot)).toFixed(2),
+    ]),
     [
       `סה"כ ${period.label}`,
       "",
       "",
+      "",
       rows.reduce((s, r) => s + r.clicks, 0),
-      (rows.reduce((s, r) => s + r.clicks, 0) * PRICE_PER_CLICK).toFixed(2),
+      estimateRevenue(rows).toFixed(2),
     ],
   ].map((l) => l.map(csvCell).join(","));
 
