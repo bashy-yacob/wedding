@@ -53,10 +53,10 @@ export function SiteHeader({
           <Link className="sh-link" href="/vendors" aria-current={current === "vendors" ? "page" : undefined}>
             ספקים
           </Link>
-          <Link className="sh-btn" href={createHref}>
-            יוצרים ספירה
-          </Link>
         </nav>
+        <Link className="sh-btn" href={createHref}>
+          יוצרים ספירה
+        </Link>
       </div>
     </header>
   );

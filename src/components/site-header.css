@@ -4,7 +4,8 @@
    ========================================================================== */
 .sh { background:#faf8f3; border-bottom:1px solid #cbbb9e; font-family:var(--font-heebo),Heebo,sans-serif; }
 .sh * { box-sizing:border-box; }
-.sh-in { max-width:1240px; margin:0 auto; padding:20px 32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.sh-in { max-width:1240px; margin:0 auto; padding:20px 32px; display:flex; flex-wrap:wrap; align-items:center; gap:16px 32px; }
+.sh .sh-brand { margin-inline-end:auto; }
 .sh .sh-brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#26303f; }
 .sh-brand svg { color:#86663a; flex:none; }
 .sh-brand span { font-family:var(--font-bona),'Bona Nova',serif; font-size:26px; font-weight:700; }
@@ -17,9 +18,12 @@
   background:#86663a; color:#fff; font-size:16px; font-weight:700; text-decoration:none; transition:transform .2s ease, background .2s ease;
 }
 .sh .sh-btn:hover { background:#6f5330; color:#fff; transform:translateY(-2px); }
+/* בטלפון: שורה אחת למותג ולכפתור, ומתחתיה הקישורים בשורה אחת שנגללת לצד */
 @media (max-width:640px) {
-  .sh-in { padding:16px 20px; }
-  .sh-nav { gap:16px; }
+  .sh-in { padding:14px 18px 0; gap:10px 12px; }
+  .sh .sh-btn { min-height:40px; padding:0 20px; font-size:15px; }
+  .sh-nav { order:3; width:calc(100% + 36px); margin:0 -18px; padding:2px 18px 12px; flex-wrap:nowrap; overflow-x:auto; gap:20px; scrollbar-width:none; white-space:nowrap; }
+  .sh-nav::-webkit-scrollbar { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { .sh .sh-btn { transition:none; } }
 
