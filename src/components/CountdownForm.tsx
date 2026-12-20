@@ -20,8 +20,8 @@ import {
   type ThemeKey,
   type FontKey,
 } from "@/lib/themes";
-import { gregorianFromHebrew, currentHebrewYear } from "@/lib/hebcal";
-import { months } from "@hebcal/core";
+import { gregorianFromHebrew } from "@/lib/hebcal";
+import { HDate } from "@hebcal/core";
 
 // מצב הטופס משותף ליצירה ולעריכה — שתי ה-Server Actions מחזירות אותו מבנה.
 export interface CountdownFormState {
@@ -137,10 +137,10 @@ export function CountdownForm({
     initial ? "greg" : "hebrew",
   );
   const [gregDate, setGregDate] = useState(initial?.weddingDate ?? "");
-  const [hebDate, setHebDate] = useState<HebrewDateValue>({
-    day: 1,
-    month: months.TISHREI,
-    year: currentHebrewYear(),
+  // ברירת המחדל לתאריך העברי: בעוד כשלושה חודשים, כדי שהתצוגה תראה ספירה ולא "מזל טוב"
+  const [hebDate, setHebDate] = useState<HebrewDateValue>(() => {
+    const h = new HDate(new Date(Date.now() + 90 * 864e5));
+    return { day: h.getDate(), month: h.getMonth(), year: h.getFullYear() };
   });
 
   // שדות נשלטים שמזינים את התצוגה המקדימה החיה
@@ -173,13 +173,19 @@ export function CountdownForm({
   // התצוגה החיה: בטלפון היא למעלה, וכשגוללים ממנה מופיע כפתור "הצצה להזמנה"
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageOut, setStageOut] = useState(false);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const [submitIn, setSubmitIn] = useState(false);
   const [peek, setPeek] = useState(false);
   useEffect(() => {
     const el = stageRef.current;
     if (!el || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(([e]) => setStageOut(!e.isIntersecting), { threshold: 0.15 });
     io.observe(el);
-    return () => io.disconnect();
+    // הכפתור לא יושב מעל "חותמים": כשהכפתור הזה במסך, ההצצה מוסתרת
+    const sub = submitRef.current;
+    const io2 = sub ? new IntersectionObserver(([e]) => setSubmitIn(e.isIntersecting)) : null;
+    if (sub && io2) io2.observe(sub);
+    return () => { io.disconnect(); io2?.disconnect(); };
   }, []);
 
   const preview = (
@@ -384,7 +390,7 @@ export function CountdownForm({
 
             {state.error && <p className="cf-error" role="alert">{state.error}</p>}
 
-            <button type="submit" disabled={pending} className="cf-submit">
+            <button ref={submitRef} type="submit" disabled={pending} className="cf-submit">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="cf-submit-wax" src="/envelope/seal.webp" alt="" width={360} height={368} />
               {pending ? pendingLabel : isEdit ? submitLabel : "חותמים ומקבלים קישור"}
@@ -404,7 +410,7 @@ export function CountdownForm({
 
       {/* בטלפון: הצצה להזמנה כשהתצוגה כבר לא במסך */}
       <button
-        type="button" className={`cf-peek-btn${stageOut ? " on" : ""}`}
+        type="button" className={`cf-peek-btn${stageOut && !submitIn ? " on" : ""}`}
         onClick={() => setPeek(true)} aria-label="הצצה להזמנה"
       >
         <Eye className="h-5 w-5" />הצצה להזמנה

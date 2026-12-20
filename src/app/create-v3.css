@@ -167,7 +167,7 @@ textarea.cf-in { padding: 12px 16px; min-height: 50px; resize: vertical; }
   .cf-wrap { display: flex; flex-direction: column; margin-top: -96px; }
   .cf-side { display: contents; }
   .cf-notice { order: 0; }
-  .cf-live { order: 1; }
+  .cf-live { order: 1; align-self: center; }
   .cf-stage { order: 2; width: 100%; max-width: 400px; margin: 0 auto 22px; }
   .cf-sheet { order: 3; }
   .cf-extra { order: 4; width: 100%; max-width: 400px; margin-inline: auto; }
