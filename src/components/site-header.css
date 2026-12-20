@@ -21,11 +21,14 @@
 /* תפריט הטלפון: מוסתר במחשב */
 .sh-menu { display:none; }
 @media (max-width:760px) {
-  .sh-in { padding:14px 18px; gap:10px; position:relative; }
+  .sh-in { padding:12px 16px; gap:8px; position:relative; flex-wrap:nowrap; }
+  .sh .sh-brand { min-width:0; gap:6px; }
+  .sh-brand svg { width:30px; height:30px; }
+  .sh-brand span { font-size:22px; white-space:nowrap; }
   .sh-nav { display:none; }
-  .sh .sh-btn { min-height:40px; padding:0 20px; font-size:15px; }
+  .sh .sh-btn { min-height:40px; padding:0 16px; font-size:14px; white-space:nowrap; flex:none; }
   .sh-menu { display:block; order:2; }
-  .sh-menu summary { list-style:none; cursor:pointer; width:42px; height:42px; display:grid; place-items:center; border-radius:50%; border:1px solid #cbbb9e; color:#86663a; }
+  .sh-menu summary { list-style:none; cursor:pointer; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; border:1px solid #cbbb9e; color:#86663a; }
   .sh-menu summary::-webkit-details-marker { display:none; }
   .sh-menu .sh-ic-close, .sh-menu[open] .sh-ic-open { display:none; }
   .sh-menu[open] .sh-ic-close { display:block; }
