@@ -143,15 +143,13 @@ html:has(.pg) { scroll-behavior: smooth; }
 .vd-empty-icon { width: 60px; height: 40px; color: var(--gold); margin: 0 auto 12px; display: block; }
 .vd-scope .vd-empty p { margin: 0; font: 400 21px/1.5 var(--serif); color: var(--ink); }
 
-/* פס ההצטרפות לספקים: כהה, כמו קיר הברכות בדף הבית */
-.vd-scope .vd-band { background: radial-gradient(ellipse 80% 90% at 50% 40%, #2f3a4c, #1c2431 75%); color: #f4efe5; }
+/* פס ההצטרפות לספקים: בצבע החול של דף הבית (התחתית הכהה של האתר באה מיד אחריו) */
+.vd-scope .vd-band { background: #efe7d6; color: var(--ink); border-top: 1px solid var(--line); }
 .vd-band-in { max-width: 1100px; margin: 0 auto; padding: clamp(48px, 8vh, 80px) 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; }
-.vd-scope .vd-band .pg-eyebrow { color: #d9bd8c; }
-.vd-scope .vd-band .pg-eyebrow i { background: #b08d57; }
 .vd-scope .vd-band h2 { margin: 8px 0 6px; font: 400 clamp(32px, 4vw, 46px)/1.1 var(--serif); }
-.vd-scope .vd-band p { margin: 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: #c9c1b2; }
+.vd-scope .vd-band p { margin: 0; max-width: 560px; font-size: 17px; line-height: 1.6; color: var(--muted); }
 .vd-scope .vd-band a.vd-band-btn { display: inline-flex; align-items: center; min-height: 50px; padding: 0 32px; border-radius: 50px;
-  background: #d9bd8c; color: #1c2431; font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .2s; }
+  background: var(--accent); color: #fff; box-shadow: 0 10px 22px #7960382a; font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .2s; }
 .vd-scope .vd-band a.vd-band-btn:hover { transform: translateY(-2px); }
 .pg-sheet + .vd-band { margin-top: 0; }
 @media (max-width: 640px) {
