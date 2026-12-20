@@ -7,8 +7,8 @@ import { getPublicVendor } from "@/lib/vendors-data";
 import { categoryLabel, safeWebsite, telHref, vendorImageUrl } from "@/lib/vendors";
 import { VendorTracking } from "../VendorTracking";
 import { InquiryForm } from "./InquiryForm";
-import "../../home.css";
 import "../vendors.css";
+import "../../pages-v3.css";
 
 // ============================================================================
 // /vendors/[slug] — עמוד ספק: גלריה, פרטים, טלפון, אתר וטופס פנייה.
@@ -37,81 +37,79 @@ export default async function VendorPage({ params }: Props) {
   const images = v.image_paths.slice(0, 5);
 
   return (
-    <main data-theme="classic" className="boutique min-h-screen site-page">
+    <>
       <SiteHeader current="vendors" />
+      <main className="pg vd-scope site-page">
+        <header className="pg-top vdp-top">
+          <Link href="/vendors" className="vdp-back">
+            <ArrowLeft className="h-4 w-4 rotate-180" />
+            לכל הספקים
+          </Link>
+          {v.logo_path && (
+            <div className="vdp-logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={vendorImageUrl(v.logo_path)} alt={`הלוגו של ${v.name}`} />
+            </div>
+          )}
+          <span className="pg-eyebrow"><i />{categoryLabel(v.category)}<i /></span>
+          <h1>{v.name}</h1>
+          {v.region && (
+            <p className="vdp-region">
+              <MapPin className="h-4 w-4" />
+              {v.region}
+            </p>
+          )}
+        </header>
 
-      <div className="vd-page b-container">
-        <Link href="/vendors" className="vd-back">
-          <ArrowLeft className="h-4 w-4 rotate-180" />
-          לכל הספקים
-        </Link>
+        <div className="pg-sheet vdp-sheet">
+          {images.length > 0 && (
+            <section aria-label="תמונות" className="vd-gallery vdp-gallery" data-count={images.length}>
+              {images.map((p, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={p} src={vendorImageUrl(p)} alt={i === 0 ? `תמונה של ${v.name}` : ""} loading={i === 0 ? "eager" : "lazy"} />
+              ))}
+            </section>
+          )}
 
-        {images.length > 0 && (
-          <section aria-label="תמונות" className="vd-gallery" data-count={images.length}>
-            {images.map((p, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={p} src={vendorImageUrl(p)} alt={i === 0 ? `תמונה של ${v.name}` : ""} loading={i === 0 ? "eager" : "lazy"} />
-            ))}
-          </section>
-        )}
-
-        <div className="vd-main">
-          <div className="vd-info">
-            <div className="vd-id">
-              {v.logo_path && (
-                <div className="vd-logo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={vendorImageUrl(v.logo_path)} alt={`הלוגו של ${v.name}`} />
+          <div className="vdp-main">
+            <article className="vdp-info">
+              {(v.description || v.short_desc) && (
+                <div className="vdp-about">
+                  <h2>על העסק</h2>
+                  <p>{v.description ?? v.short_desc}</p>
                 </div>
               )}
-              <div>
-                <div className="b-eyebrow">{categoryLabel(v.category)}</div>
-                <h1 className="b-display">{v.name}</h1>
-                {v.region && (
-                  <div className="vd-region" style={{ marginTop: 6, fontSize: 15 }}>
-                    <MapPin className="h-4 w-4" />
-                    {v.region}
-                  </div>
+
+              <div className="vd-buttons">
+                {v.phone && (
+                  <a href={telHref(v.phone)} className="vd-call" data-vendor-track="phone" data-vendor-id={v.id}>
+                    <Phone className="h-[18px] w-[18px]" />
+                    התקשרו: <span dir="ltr">{v.phone}</span>
+                  </a>
+                )}
+                {website && (
+                  <a
+                    href={website}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="vd-site"
+                    data-vendor-track="site"
+                    data-vendor-id={v.id}
+                  >
+                    <Globe className="h-[18px] w-[18px]" />
+                    לאתר העסק
+                  </a>
                 )}
               </div>
-            </div>
+              <p className="vd-mention">כשאתם פונים, ספרו שהגעתם דרך &quot;עד החתונה&quot;.</p>
+            </article>
 
-            {(v.description || v.short_desc) && (
-              <div className="vd-about">
-                <h2>על העסק</h2>
-                <p>{v.description ?? v.short_desc}</p>
-              </div>
-            )}
-
-            <div className="vd-buttons">
-              {v.phone && (
-                <a href={telHref(v.phone)} className="vd-call" data-vendor-track="phone" data-vendor-id={v.id}>
-                  <Phone className="h-[18px] w-[18px]" />
-                  התקשרו: <span dir="ltr">{v.phone}</span>
-                </a>
-              )}
-              {website && (
-                <a
-                  href={website}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="vd-site"
-                  data-vendor-track="site"
-                  data-vendor-id={v.id}
-                >
-                  <Globe className="h-[18px] w-[18px]" />
-                  לאתר העסק
-                </a>
-              )}
-            </div>
-            <p className="vd-mention">כשאתם פונים, ספרו שהגעתם דרך &quot;עד החתונה&quot;.</p>
+            {v.accepts_inquiries && <InquiryForm vendorId={v.id} />}
           </div>
-
-          {v.accepts_inquiries && <InquiryForm vendorId={v.id} />}
         </div>
-      </div>
 
-      <VendorTracking pageViewId={v.id} />
-    </main>
+        <VendorTracking pageViewId={v.id} />
+      </main>
+    </>
   );
 }

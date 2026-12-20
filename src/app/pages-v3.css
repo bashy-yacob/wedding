@@ -159,3 +159,46 @@ html:has(.pg) { scroll-behavior: smooth; }
   .vd-scope .vd-band a.vd-band-btn { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .vd-scope .vd-card, .vd-scope .vd-band a.vd-band-btn { transition: none; } }
+
+/* ---------- עמוד ספק ---------- */
+.vdp-top { padding-top: 30px; }
+.vdp-back { position: absolute; top: 22px; inset-inline-start: 24px; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.vdp-back:hover { text-decoration: underline; text-underline-offset: 5px; }
+.vdp-logo { width: 84px; height: 84px; margin: 14px auto 10px; border-radius: 50%; overflow: hidden; background: var(--paper);
+  border: 3px solid var(--paper); box-shadow: 0 8px 20px -8px rgba(70,50,15,.5); }
+.vdp-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.vdp-top h1 { margin-top: 10px; }
+.vdp-region { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 500 16px var(--font-heebo), sans-serif !important; color: #4f4b45; }
+.vdp-region svg { color: var(--accent); }
+
+.vdp-sheet { display: flex; flex-direction: column; gap: 28px; }
+.vdp-gallery { padding: 10px; background: var(--paper); border: 1px solid #e6dcc8; box-shadow: 0 26px 50px -30px rgba(70,50,15,.55); }
+.vdp-gallery img { border-radius: 2px !important; }
+.vdp-main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.vdp-main:has(> :only-child) { grid-template-columns: minmax(0, 1fr); max-width: 780px; width: 100%; margin: 0 auto; }
+.vdp-info { background: var(--paper); border: 1px solid #e6dcc8; box-shadow: 0 1px 0 #fff inset, 0 26px 50px -30px rgba(70,50,15,.55);
+  padding: clamp(24px, 4vw, 44px); display: flex; flex-direction: column; gap: 22px; }
+.vdp-about h2 { margin: 0 0 10px; font: 400 clamp(26px, 3vw, 32px)/1.2 var(--serif); color: var(--accent); }
+.vdp-about p { margin: 0; font-size: 17px; line-height: 1.8; color: #3d4350; white-space: pre-line; }
+.vd-scope .vd-buttons { padding-top: 18px; border-top: 1px solid #ece3d2; }
+.vd-scope .vd-call, .vd-scope .vd-site { text-decoration: none; }
+.vd-scope .vd-site { border-color: var(--line); }
+.vd-scope .vd-mention { margin: -8px 0 0; font-size: 14.5px; }
+
+.vd-scope .vd-form { position: sticky; top: 24px; border-radius: 4px; border-color: #e6dcc8; padding: 26px;
+  box-shadow: 0 1px 0 #fff inset, 0 26px 50px -30px rgba(70,50,15,.55); }
+.vd-scope .vd-form h2 { margin: 0; font: 400 28px/1.2 var(--serif); }
+.vd-scope .vd-form label { color: var(--ink); }
+.vd-scope .vd-form input, .vd-scope .vd-form textarea { font-family: var(--font-heebo), sans-serif; border-color: #ddd0b8; background: #fff; }
+.vd-scope .vd-form button { font-family: var(--font-heebo), sans-serif; background: var(--accent); box-shadow: 0 10px 22px #7960382a; }
+
+@media (max-width: 860px) {
+  .vdp-main { grid-template-columns: minmax(0, 1fr); }
+  .vd-scope .vd-form { position: static; }
+}
+@media (max-width: 640px) {
+  .vdp-back { position: relative; top: auto; inset-inline-start: auto; margin-bottom: 4px; }
+  .vdp-top { padding-top: 22px; }
+  .vd-scope .vd-buttons > a { flex: 1 1 100%; justify-content: center; }
+}
