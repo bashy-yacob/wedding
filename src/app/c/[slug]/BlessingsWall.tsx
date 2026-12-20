@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { LazyMotionProvider } from "@/components/LazyMotionProvider";
 import {
@@ -12,6 +12,7 @@ import {
 import { Divider, Heart, Trash, Pencil, Check } from "@/components/Ornaments";
 import { AnimatedBlessingIcon } from "@/components/AnimatedIcons";
 import type { Blessing } from "@/types/db";
+import { MagnetAdNote, adAfter, useMagnetEnabled } from "@/components/MagnetAd";
 
 interface BlessingsWallProps {
   slug: string;
@@ -42,6 +43,7 @@ function loadTokens(slug: string): TokenMap {
 }
 
 export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProps) {
+  const adsOn = useMagnetEnabled();
   const v2 = design === 2;
   const [state, formAction, pending] = useActionState<BlessingState, FormData>(
     postBlessing,
@@ -235,8 +237,8 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
         <LazyMotionProvider>
         <ul className={v2 ? "v2-notes" : "space-y-3"}>
           {blessings.map((b, i) => (
+            <Fragment key={b.id}>
             <m.li
-              key={b.id}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: Math.min(i * 0.05, 0.4) }}
@@ -326,6 +328,8 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
                 </div>
               )}
             </m.li>
+            {adsOn && adAfter(i, blessings.length) && <MagnetAdNote v2={v2} />}
+            </Fragment>
           ))}
         </ul>
         </LazyMotionProvider>
