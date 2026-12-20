@@ -1,3 +1,4 @@
+import ScrollToTop from "@/components/ScrollToTop";
 import Link from "next/link";
 import type { Countdown, Blessing } from "@/types/db";
 import { CountdownClient } from "./CountdownClient";
@@ -88,6 +89,7 @@ export function PageV2({
 
   return (
     <main data-theme={countdown.theme} data-design="2" style={customStyle} className="v2 min-h-screen">
+      {(created || updated) && <ScrollToTop />}
       {showEnvelope && (
         <>
           <EnvelopeIntro
