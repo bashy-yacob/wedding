@@ -166,7 +166,7 @@ export default function FaqPage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader current="faq" />
       <main className="pg site-page">
         <script
           type="application/ld+json"

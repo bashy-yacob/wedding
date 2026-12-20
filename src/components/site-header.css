@@ -20,22 +20,28 @@
 .sh .sh-btn:hover { background:#6f5330; color:#fff; transform:translateY(-2px); }
 /* תפריט הטלפון: מוסתר במחשב */
 .sh-menu { display:none; }
-@media (max-width:760px) {
-  .sh-in { padding:12px 14px; gap:10px; position:relative; flex-wrap:nowrap; }
-  /* הגדלים נקבעים לפי רוחב המסך, כדי שהשורה תיכנס גם בטלפון צר בלי שדבר יעלה על השני */
-  .sh .sh-brand { flex:none; gap:5px; }
-  .sh-brand svg { width:clamp(24px, 7vw, 30px); height:clamp(24px, 7vw, 30px); }
-  .sh-brand span { font-size:clamp(17px, 5.2vw, 22px); white-space:nowrap; }
+/* עד רוחב בינוני: הקישורים עוברים לתפריט, כדי שהשורה לא תישבר לשתיים */
+@media (max-width:1060px) {
+  .sh-in { position:relative; flex-wrap:nowrap; }
   .sh-nav { display:none; }
-  .sh .sh-btn { min-height:38px; padding:0 clamp(10px, 3.2vw, 16px); font-size:clamp(12.5px, 3.6vw, 14px); white-space:nowrap; flex:none; }
+  .sh .sh-btn { white-space:nowrap; flex:none; }
   .sh-menu { display:block; order:2; }
-  .sh-menu summary { list-style:none; cursor:pointer; width:38px; height:38px; flex:none; display:grid; place-items:center; border-radius:50%; border:1px solid #cbbb9e; color:#86663a; }
+  .sh-menu summary { list-style:none; cursor:pointer; width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:50%; border:1px solid #cbbb9e; color:#86663a; }
   .sh-menu summary::-webkit-details-marker { display:none; }
   .sh-menu .sh-ic-close, .sh-menu[open] .sh-ic-open { display:none; }
   .sh-menu[open] .sh-ic-close { display:block; }
   .sh-menu-list { position:absolute; z-index:30; top:100%; inset-inline:0; display:flex; flex-direction:column; background:#faf8f3; border-bottom:1px solid #cbbb9e; box-shadow:0 18px 30px -20px rgba(70,50,15,.45); padding:6px 18px 14px; }
   .sh .sh-menu-list .sh-link { padding:13px 4px; border-bottom:1px solid #e2d6c1; font-size:17px; color:#26303f; }
   .sh .sh-menu-list .sh-link:last-child { border-bottom:0; }
+}
+@media (max-width:760px) {
+  .sh-in { padding:12px 14px; gap:10px; }
+  /* הגדלים נקבעים לפי רוחב המסך, כדי שהשורה תיכנס גם בטלפון צר בלי שדבר יעלה על השני */
+  .sh .sh-brand { flex:none; gap:5px; }
+  .sh-brand svg { width:clamp(24px, 7vw, 30px); height:clamp(24px, 7vw, 30px); }
+  .sh-brand span { font-size:clamp(17px, 5.2vw, 22px); white-space:nowrap; }
+  .sh .sh-btn { min-height:38px; padding:0 clamp(10px, 3.2vw, 16px); font-size:clamp(12.5px, 3.6vw, 14px); }
+  .sh-menu summary { width:38px; height:38px; }
 }
 
 @media (prefers-reduced-motion:reduce) { .sh .sh-btn { transition:none; } }
