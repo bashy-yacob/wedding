@@ -137,8 +137,8 @@ export function HowItWorks() {
                 </div>
                 <div className="lyr pocket"><EnvImg name="pocket" /></div>
                 <span className="seal">
-                  <WaxSeal className="sh r"><SealRings /></WaxSeal>
-                  <WaxSeal className="sh l"><SealRings /></WaxSeal>
+                  <WaxSeal className="shard r"><SealRings /></WaxSeal>
+                  <WaxSeal className="shard l"><SealRings /></WaxSeal>
                 </span>
               </div>
               <div className="tag"><small>הקישור שלכם</small><code>weddingweb-nu.vercel.app/c/8kd2qx</code></div>

@@ -130,11 +130,11 @@ html:has(.hp) { scroll-behavior: smooth; }
 .hp .how .seal { position: absolute; z-index: 6; width: 18%; left: 41%; top: 64%; aspect-ratio: 360/368; filter: drop-shadow(0 5px 7px rgba(50,30,5,.38));
   opacity: 0; transform: scale(1.6) rotate(-10deg);
   transition: opacity calc(.3s * var(--t, 1)) calc(.3s * var(--t, 1)), transform 0s calc(.65s * var(--t, 1)); }
-.hp .how .sh { position: absolute; inset: 0; transition: transform calc(.4s * var(--t, 1)) cubic-bezier(.3,.6,.3,1); }
-.hp .how .sh img { width: 100%; height: 100%; display: block; }
-.hp .how .sh svg { position: absolute; left: 26%; top: 31%; width: 48%; color: rgba(78,52,14,.75); filter: drop-shadow(0 1.2px 0 rgba(255,236,190,.55)) drop-shadow(0 -1px 0 rgba(60,38,8,.35)); }
-.hp .how .sh.r { clip-path: polygon(0 0, 52% 0, 47% 14%, 54% 28%, 46% 42%, 53% 56%, 47% 70%, 54% 84%, 49% 100%, 0 100%); transform: translate(-16%, 4%) rotate(-12deg); }
-.hp .how .sh.l { clip-path: polygon(52% 0, 100% 0, 100% 100%, 49% 100%, 54% 84%, 47% 70%, 53% 56%, 46% 42%, 54% 28%, 47% 14%); transform: translate(16%, 6%) rotate(10deg); }
+.hp .how .shard { position: absolute; inset: 0; transition: transform calc(.4s * var(--t, 1)) cubic-bezier(.3,.6,.3,1); }
+.hp .how .shard img { width: 100%; height: 100%; display: block; }
+.hp .how .shard svg { position: absolute; left: 26%; top: 31%; width: 48%; color: rgba(78,52,14,.75); filter: drop-shadow(0 1.2px 0 rgba(255,236,190,.55)) drop-shadow(0 -1px 0 rgba(60,38,8,.35)); }
+.hp .how .shard.r { clip-path: polygon(0 0, 52% 0, 47% 14%, 54% 28%, 46% 42%, 53% 56%, 47% 70%, 54% 84%, 49% 100%, 0 100%); transform: translate(-16%, 4%) rotate(-12deg); }
+.hp .how .shard.l { clip-path: polygon(52% 0, 100% 0, 100% 100%, 49% 100%, 54% 84%, 47% 70%, 53% 56%, 46% 42%, 54% 28%, 47% 14%); transform: translate(16%, 6%) rotate(10deg); }
 
 .hp .how .card { position: absolute; z-index: 3; left: 70px; top: -270px; width: 300px; background: var(--paper); padding: 40px 18px 22px; box-shadow: 0 24px 40px -24px rgba(70,50,15,.55), 0 2px 6px rgba(70,50,15,.14); transition: transform calc(.9s * var(--t, 1)) cubic-bezier(.5,0,.2,1); transform-origin: 50% 50%; }
 .hp .how .card::before, .hp .how .card::after { content: ""; position: absolute; pointer-events: none; border: 1px solid var(--gold); inset: 9px; }
@@ -177,7 +177,7 @@ html:has(.hp) { scroll-behavior: smooth; }
 
 .hp .how [data-step="2"] .flap { transition: transform calc(.7s * var(--t, 1)) cubic-bezier(.45,.05,.3,1) calc(.95s * var(--t, 1)), z-index calc(0s * var(--t, 1)) linear calc(1.3s * var(--t, 1)); }
 .hp .how [data-step="2"] .seal, .hp .how [data-step="3"] .seal { opacity: 1; transform: none; transition: opacity calc(.3s * var(--t, 1)) calc(1.7s * var(--t, 1)), transform calc(.45s * var(--t, 1)) cubic-bezier(.34,1.5,.64,1) calc(1.7s * var(--t, 1)); }
-.hp .how [data-step="2"] .sh, .hp .how [data-step="3"] .sh { transform: none; transition: none; }
+.hp .how [data-step="2"] .shard, .hp .how [data-step="3"] .shard { transform: none; transition: none; }
 .hp .how [data-step="2"] .tag { opacity: 1; transform: rotate(6deg); transition-delay: calc(2.05s * var(--t, 1)); }
 
 .hp .how [data-step="3"] .grp { transform: translate(0, -287px) scale(.5); }
