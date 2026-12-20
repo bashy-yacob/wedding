@@ -252,3 +252,60 @@ html:has(.pg) { scroll-behavior: smooth; }
   .vdl-stat + .vdl-stat { border-inline-start: 0; border-top: 1px solid #ece3d2; padding-top: 12px; margin-top: 8px; }
   .vdl-cta { flex-direction: column; }
 }
+
+/* ============================ דפי נחיתה לפי אירוע ============================ */
+/* צבעי האירוע: --accent (כפתורים/טקסט), --gold (עיטורים), --display (כותרות) */
+.lp { --display: var(--ink); }
+.lp-ornament { display: block; height: 52px; width: auto; margin: 0 auto 8px; color: var(--gold); }
+.lp-top h1 { color: var(--display); }
+.lp-top p { max-width: 620px; }
+.lp-cta { margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lp-micro { font-size: 14px; color: #4f4b45; }
+.lp-sheet { display: flex; flex-direction: column; gap: 28px; }
+
+.lp-demo { max-width: 560px; width: 100%; margin: 0 auto; padding: 18px 22px 26px; text-align: center;
+  background: var(--paper); border: 1px solid #e6dcc8; box-shadow: 0 26px 50px -30px rgba(70,50,15,.55); }
+.lp-demo-label { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--accent); }
+.lp-demo .v2-embed { zoom: .78; }
+.lp-demo .v2-embed .v2-card { margin-top: 40px; }
+
+.lp-doc h2 { color: var(--display); }
+.lp-step-icon { width: 20px; height: 20px; color: var(--gold); display: inline-block; vertical-align: -3px; margin-inline-end: 8px; }
+.lp-features { list-style: none; margin: 0 auto 26px; padding: 0; max-width: 760px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lp-features li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid #ece3d2; border-radius: 12px; background: #fffdf9; font-size: 15.5px; }
+.lp-feature-icon { width: 19px; height: 19px; flex: none; color: var(--gold); }
+.lp-themes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; max-width: 760px; margin: 0 auto; }
+.lp-theme { aspect-ratio: 3 / 4; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: 0 10px 20px -12px rgba(0,0,0,.35); }
+.lp-theme b { font-size: 26px; line-height: 1; }
+.lp-theme span { font-size: 12px; opacity: .8; }
+.lp-theme em { margin-top: 6px; font-style: normal; font-size: 12px; font-weight: 700; }
+.lp-wallpaper { margin: 28px auto 0; max-width: 760px; display: flex; align-items: center; gap: 14px; padding: 16px 20px;
+  background: #f3ecdf; border: 1px solid #e2d5bd; border-radius: 14px; color: var(--ink); text-decoration: none; font-size: 15px; line-height: 1.5; }
+.lp-wallpaper:hover { border-color: var(--gold); }
+.lp-wallpaper strong { display: block; font-size: 16px; }
+.lp-wallpaper > span { flex: 1; color: var(--muted); }
+.lp-wallpaper strong { color: var(--ink); }
+.lp-wallpaper-icon { width: 32px; height: 32px; flex: none; color: var(--gold); }
+
+.lp-occ { margin-top: 64px; padding: clamp(48px, 8vh, 80px) 24px; text-align: center; background: #efe7d6; border-block: 1px solid var(--line); }
+.lp-occ h2 { margin: 8px 0 22px; font: 400 clamp(30px, 3.4vw, 40px)/1.15 var(--serif); }
+.lp-occ-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 820px; margin: 0 auto; }
+.lp-occ-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 50px;
+  background: var(--paper); border: 1px solid #e2d5bd; color: var(--ink); text-decoration: none; font-size: 15.5px; font-weight: 500;
+  transition: border-color .2s, transform .2s; }
+.lp-occ-chip:hover { border-color: var(--oc, var(--gold)); transform: translateY(-2px); }
+.lp-occ-icon { width: 24px; height: 24px; color: var(--oc, #b08d57); }
+
+.lp-final { padding: clamp(60px, 10vh, 100px) 24px; }
+.lp-final h2 { margin: 8px 0; font: 400 clamp(36px, 4.6vw, 56px)/1.1 var(--serif); color: var(--display); }
+.lp-final p { margin: 0 auto 22px !important; }
+
+@media (max-width: 760px) {
+  .lp-features { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lp-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .lp-features { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .lp-occ-chip { transition: none; } }

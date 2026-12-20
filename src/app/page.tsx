@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/url";
-import { faqJsonLd, type FaqItem } from "@/components/Boutique";
+import { faqJsonLd, type FaqItem } from "@/lib/faq";
 import { ArrowUp, Chat, Globe, Heart, Send, Sparkles } from "@/components/Ornaments";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { HomeHero } from "@/components/home3/HomeHero";
