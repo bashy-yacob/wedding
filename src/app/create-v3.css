@@ -1,0 +1,186 @@
+/* ============================================================================
+   דף היצירה והעריכה (2026-12): באותה שפה של דף הבית — בד, נייר ומעטפה.
+   הטופס הוא דף נייר בשלושה שלבים (כותבים, מעצבים, חותמים), ולצידו התצוגה
+   החיה: ההזמנה על מעטפה פתוחה. בשליחה ההזמנה נכנסת למעטפה והחותם נלחץ.
+   הכול תחום תחת .cf.
+   ========================================================================== */
+.cf {
+  --serif: var(--font-bona), 'Bona Nova', serif;
+  --ink: #26303f; --brown: #86663a; --gold: #b08d57; --muted-c: #625e57; --paper: #fffdf9; --line-c: #cbbb9e;
+  background: #faf8f3; color: var(--ink); font-family: var(--font-heebo), sans-serif; min-height: 100vh;
+}
+.cf p, .cf h1, .cf h2 { text-wrap: pretty; }
+
+/* ---------- ראש הדף, על הבד ---------- */
+.cf-top { position: relative; text-align: center; padding: 44px 24px 120px;
+  background: #a39581 url(/envelope/linen.webp) center / 450px repeat; }
+.cf-top::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 90% at 50% 30%, rgba(246,239,226,.9), rgba(246,239,226,.6) 65%, rgba(40,28,12,.2)); }
+.cf-top > * { position: relative; }
+.cf-eyebrow { display: inline-flex; align-items: center; gap: 12px; color: var(--brown); font-size: 15px; font-weight: 500; }
+.cf-eyebrow i { width: 36px; height: 1px; background: var(--gold); }
+.cf-top h1 { margin: 8px 0; font: 400 clamp(40px, 5vw, 64px)/1.05 var(--serif); }
+.cf-top p { margin: 0 auto; max-width: 520px; font: 400 clamp(18px, 2vw, 22px)/1.5 var(--serif); color: #4f4b45; }
+
+/* ---------- הגוף: הטופס והתצוגה, עולים על הבד ---------- */
+.cf-wrap { position: relative; max-width: 1140px; margin: -88px auto 0; padding: 0 24px 80px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; align-items: start; }
+.cf-notice { grid-column: 1 / -1; }
+.cf-notice > * { margin-bottom: 0; background: var(--paper); }
+
+/* הטופס: דף נייר */
+.cf-sheet { position: relative; background: var(--paper); padding: 18px 44px 36px;
+  box-shadow: 0 1px 0 #fff inset, 0 30px 60px -36px rgba(70,50,15,.5), 0 3px 8px rgba(70,50,15,.1); }
+.cf-sheet::before { content: ""; position: absolute; inset: 12px; border: 1px solid #b08d5766; pointer-events: none; }
+.cf-sheet > * { position: relative; }
+.cf-part { padding: 30px 0; border-bottom: 1px solid #e8dcc6; }
+.cf-part:last-of-type { border-bottom: 0; }
+.cf-phead { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.cf-badge { position: relative; flex: none; width: 52px; height: 54px; filter: drop-shadow(0 5px 7px rgba(50,30,5,.3)); }
+.cf-badge img { width: 100%; height: 100%; display: block; }
+.cf-badge b { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 2px; font: 400 21px/1 var(--serif);
+  color: rgba(78,52,14,.78); text-shadow: 0 1.2px 0 rgba(255,236,190,.6), 0 -1px 0 rgba(60,38,8,.3); }
+.cf-phead h2 { margin: 0; font: 400 30px/1 var(--serif); }
+.cf-phead span { display: block; margin-top: 4px; font-size: 14px; color: var(--muted-c); }
+
+.cf-field { margin-bottom: 20px; }
+.cf-field:last-child { margin-bottom: 0; }
+.cf-lbl { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 700; }
+.cf-lbl small { font-weight: 400; color: var(--muted-c); }
+.cf-in, .cf-heb select { width: 100%; min-height: 50px; border: 1px solid var(--line-c); border-radius: 10px; background: #fff;
+  padding: 0 16px; font: 400 17px var(--font-heebo), sans-serif; color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; }
+.cf-in:focus, .cf-heb select:focus { border-color: var(--brown); box-shadow: 0 0 0 4px #86663a1f; }
+textarea.cf-in { padding: 12px 16px; min-height: 50px; resize: vertical; }
+.cf-big { min-height: 60px; font: 400 26px var(--serif); }
+.cf-other { margin-top: 10px; }
+.cf-hint { margin: 7px 0 0; font-size: 13px; color: var(--muted-c); }
+.cf-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cf-row2 .cf-field { margin-bottom: 0; }
+
+/* כפתורי בחירה: סוג האירוע, עברי/לועזי */
+.cf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px 0 14px; border: 1px solid var(--line-c);
+  border-radius: 50px; background: #fff; color: #4f4b45; font: 500 15px var(--font-heebo), sans-serif; cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s; }
+.cf-chip svg { width: 18px; height: 18px; color: var(--brown); }
+.cf-chip:hover { border-color: var(--gold); }
+.cf-chip[aria-pressed="true"] { background: var(--brown); border-color: var(--brown); color: #fff; }
+.cf-chip[aria-pressed="true"] svg { color: #fff; }
+.cf-seg { display: inline-flex; padding: 4px; border: 1px solid var(--line-c); border-radius: 50px; background: #fff; margin-bottom: 12px; }
+.cf-seg button { border: 0; background: none; min-height: 34px; padding: 0 18px; border-radius: 50px; font: 500 14px var(--font-heebo), sans-serif; color: var(--muted-c); cursor: pointer; }
+.cf-seg button[aria-pressed="true"] { background: var(--brown); color: #fff; }
+.cf-heb select { cursor: pointer; }
+
+/* ערכות עיצוב: הזמנות קטנות, כל אחת בשפה שלה */
+.cf-themes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.cf-th { border: 0; background: none; padding: 0; cursor: pointer; text-align: center; font: 500 13px var(--font-heebo), sans-serif; color: var(--muted-c); }
+.cf-sw { display: grid; place-items: center; aspect-ratio: 3 / 4; margin-bottom: 7px; font-size: 22px; box-shadow: 0 8px 16px -10px rgba(70,50,15,.5);
+  outline: 2px solid transparent; outline-offset: 3px; transition: transform .25s, outline-color .25s; }
+.cf-th[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+.cf-th[aria-pressed="true"] .cf-sw { outline-color: var(--brown); transform: translateY(-3px); }
+.cf-sw-classic { background: #fffdf9; border: 1px solid #b08d57; font-family: var(--font-frank), serif; color: #26303f; }
+.cf-sw-gold { background: #1d1810; box-shadow: inset 0 0 0 4px #1d1810, inset 0 0 0 5px #d4af37; font-family: var(--font-suez), serif; color: #f0d57e; }
+.cf-sw-olive { background: #e6eed9; border-radius: 16px 22px 16px 22px; font-family: var(--font-rubik), sans-serif; font-weight: 500; color: #2f3d27; }
+.cf-sw-blush { background: #f7d6de; border-radius: 18px; font-family: var(--font-amatic), cursive; font-size: 28px; font-weight: 700; color: #b0566f; }
+.cf-sw-royal { background: #fffaf5; border: 2px solid #3a0d16; box-shadow: 5px 5px 0 #9b1b30; font-family: var(--font-secular), sans-serif; color: #9b1b30; }
+.cf-sw-midnight { background: radial-gradient(circle at 50% 0%, #1a1f44, #0d1024); border-radius: 12px; font-family: var(--font-bellefair), serif; color: #fbe6b0; }
+
+/* התאמה אישית (מקופלת) */
+.cf-more { border: 1px solid var(--line-c); border-radius: 10px; background: #fff; }
+.cf-more summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-size: 15px; font-weight: 700; }
+.cf-more summary::-webkit-details-marker { display: none; }
+.cf-more summary small { font-weight: 400; color: var(--muted-c); margin-inline-start: 8px; }
+.cf-chev { width: 18px; height: 18px; color: var(--brown); transition: transform .25s; }
+.cf-more[open] .cf-chev { transform: rotate(180deg); }
+.cf-more-body { padding: 0 16px 16px; }
+
+/* מתגים (תיבות סימון רגילות, בעיצוב של מתג) */
+.cf-tog { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 15px; cursor: pointer; }
+.cf-tog + .cf-tog { border-top: 1px solid #efe5d3; }
+.cf-tog small { display: block; color: var(--muted-c); font-size: 13px; }
+.cf-sr { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cf-switch { position: relative; flex: none; width: 46px; height: 26px; border-radius: 26px; background: #ddd2bf; transition: background .2s; }
+.cf-switch::after { content: ""; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.cf-sr:checked + .cf-switch { background: var(--brown); }
+.cf-sr:checked + .cf-switch::after { transform: translateX(-20px); }
+.cf-sr:focus-visible + .cf-switch { box-shadow: 0 0 0 4px #86663a33; }
+
+.cf-error { margin: 16px 0 0; border-radius: 10px; background: #fbeaea; padding: 12px 16px; font-size: 14px; color: #9b2c2c; }
+
+/* הכפתור הסופי, עם חותם */
+.cf-submit { width: 100%; min-height: 62px; margin-top: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 0; border-radius: 50px; background: var(--brown); color: #fff; font: 700 19px var(--font-heebo), sans-serif; cursor: pointer;
+  box-shadow: 0 14px 28px -12px #7960388a; transition: transform .2s, background .2s; }
+.cf-submit:hover { background: #6f5330; transform: translateY(-2px); }
+.cf-submit:disabled { opacity: .7; transform: none; cursor: wait; }
+.cf-submit-wax { width: 38px; height: 39px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+.cf-fine { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--muted-c); line-height: 1.6; }
+.cf-fine a { color: var(--brown); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- התצוגה החיה: ההזמנה על מעטפה פתוחה ---------- */
+.cf-side { position: sticky; top: 24px; }
+.cf-live { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 30px; font-size: 13px; color: var(--muted-c); }
+.cf-live i { width: 7px; height: 7px; border-radius: 50%; background: #5aa469; box-shadow: 0 0 0 3px #5aa46933; }
+.cf-stage { position: relative; padding-bottom: 120px; }
+.cf-env { position: absolute; left: -14px; right: -14px; bottom: 0; aspect-ratio: 900 / 494; pointer-events: none; }
+.cf-env img { position: absolute; inset-inline: 0; width: 100%; display: block; }
+.cf-env-back { inset: 0; height: 100%; filter: drop-shadow(0 16px 22px rgba(40,26,8,.28)); }
+.cf-env-flap { top: 1.4%; height: 95.5%; transform: translateY(-100%); } /* הלשונית פתוחה, מעל המעטפה */
+.cf-env-flap-out { top: 1.4%; height: 95.5%; opacity: 0; z-index: 4; }
+.cf-env-pocket { bottom: 0; height: 91.3%; z-index: 1; }
+.cf-card { position: relative; z-index: 2; transition: transform .9s cubic-bezier(.5,0,.2,1), opacity .3s 1s; transform-origin: 50% 100%; }
+/* ההזמנה עצמה: בלי הרקע של התצוגה הישנה, עם החותם */
+.cf-card .v2-mini { background: transparent; padding: 0; }
+.cf-card .v2-mini::before { display: none; }
+.cf-card .v2-mini .v2-seal { display: grid; }
+.cf-card .v2-mini .v2-card { padding-top: 52px; box-shadow: 0 1px 0 #fff inset, 0 26px 44px -26px rgba(70,50,15,.6), 0 2px 6px rgba(70,50,15,.14); }
+.cf .ad-create-sidebar { margin-top: 16px; }
+
+/* בשליחה: ההזמנה נכנסת לכיס, הלשונית נסגרת והחותם נלחץ */
+.cf-done-seal { position: absolute; z-index: 6; left: 50%; bottom: 34px; width: 76px; height: 78px; margin-left: -38px; opacity: 0;
+  transform: scale(1.6) rotate(-10deg); filter: drop-shadow(0 5px 7px rgba(50,30,5,.38)); pointer-events: none; }
+.cf-done-seal img { width: 100%; height: 100%; display: block; }
+.cf-done-seal svg { position: absolute; left: 25%; top: 31%; width: 50%; height: auto; color: rgba(78,52,14,.75); }
+/* מה שעוד בולט מעל המעטפה (הזמנה ארוכה) דוהה כשהלשונית נסגרת */
+.cf-stage.sealed .cf-card { transform: translateY(70px) scale(.42); opacity: 0; }
+.cf-stage.sealed .cf-env-pocket { z-index: 3; transition: z-index 0s .4s; }
+.cf-stage.sealed .cf-env-flap-out { opacity: 1; transition: opacity .25s .9s; }
+.cf-stage.sealed .cf-env-flap { opacity: 0; transition: opacity .25s .9s; }
+.cf-stage.sealed .cf-done-seal { opacity: 1; transform: none; transition: opacity .3s 1.2s, transform .45s cubic-bezier(.34,1.5,.64,1) 1.2s; }
+
+/* ---------- בטלפון: הצצה להזמנה ---------- */
+.cf-peek-btn { display: none; }
+.cf-peek { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(28,36,49,.55); backdrop-filter: blur(3px); }
+.cf-peek-box { position: relative; width: min(400px, 100%); max-height: 90vh; overflow: auto; background: #efe7d6 url(/envelope/linen.webp) center / 360px; padding: 56px 18px 20px; border-radius: 14px; }
+.cf-peek-box .v2-mini { background: transparent; padding: 0; }
+.cf-peek-box .v2-mini::before { display: none; }
+.cf-peek-box .v2-mini .v2-seal { display: grid; }
+.cf-peek-box .v2-mini .v2-card { padding-top: 52px; }
+.cf-peek-close { position: absolute; top: 10px; left: 10px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--paper); color: var(--brown); cursor: pointer; }
+
+@media (max-width: 980px) {
+  .cf-wrap { grid-template-columns: minmax(0, 1fr); margin-top: -96px; gap: 22px; }
+  .cf-side { position: relative; top: 0; order: -1; max-width: 400px; width: 100%; margin: 0 auto; }
+  .cf-notice { order: -2; }
+  .cf-peek-btn { position: fixed; left: 14px; bottom: 14px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px;
+    border: 0; border-radius: 50px; background: var(--ink); color: #fff; font: 700 14px var(--font-heebo), sans-serif; cursor: pointer;
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity .25s, transform .25s; }
+  .cf-peek-btn.on { opacity: 1; transform: none; pointer-events: auto; }
+}
+@media (max-width: 640px) {
+  .cf-top { padding: 30px 18px 110px; }
+  .cf-wrap { padding: 0 12px 60px; }
+  .cf-sheet { padding: 8px 20px 26px; }
+  .cf-phead h2 { font-size: 25px; }
+  .cf-badge { width: 44px; height: 46px; }
+  .cf-badge b { font-size: 18px; }
+  .cf-themes { gap: 6px; }
+  .cf-th { font-size: 11px; }
+  .cf-sw { font-size: 17px; }
+  .cf-row2 { grid-template-columns: 1fr; gap: 20px; }
+  .cf-stage { padding-bottom: 90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf *, .cf *::before, .cf *::after { transition: none !important; }
+}

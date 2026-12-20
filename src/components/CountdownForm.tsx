@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import "@/app/design-v2.css";
-import { Rings, ArrowLeft } from "@/components/Ornaments";
-import { ThemePicker } from "@/components/ThemePicker";
+import "@/app/create-v3.css";
+import { Rings, ArrowLeft, ChevronDown, Close, Eye, EventOrnament, Sparkles } from "@/components/Ornaments";
 import { CustomDesignPicker } from "@/components/CustomDesignPicker";
 import { HebrewDateInput, type HebrewDateValue } from "@/components/HebrewDateInput";
 import { CountdownPreview } from "@/components/CountdownPreview";
@@ -15,7 +15,8 @@ import type { VendorsAudience } from "@/lib/vendors";
 import { CampaignFields } from "@/components/CampaignTracker";
 import {
   DEFAULT_THEME,
-  customThemeVars,
+  THEMES,
+  THEME_KEYS,
   type ThemeKey,
   type FontKey,
 } from "@/lib/themes";
@@ -68,9 +69,41 @@ interface CountdownFormProps {
   vendorsAudience?: VendorsAudience;
 }
 
-const fieldClass =
-  "w-full rounded-md border border-[var(--accent)]/40 bg-[var(--surface)] px-4 py-3 text-[var(--text)] outline-none transition focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15";
-const labelClass = "mb-2 block text-sm font-bold";
+// סוגי אירוע מוכנים לבחירה מהירה; כל דבר אחר נכתב ב"אחר"
+const EVENT_PRESETS = ["חתונה", "אירוסין", "בר מצווה", "בת מצווה", "ברית", "יום הולדת"];
+
+/** חותם שעווה קטן עם מספר השלב — כמו ב"איך זה עובד" בדף הבית. */
+function StepHead({ n, title, sub }: { n: number; title: string; sub: string }) {
+  return (
+    <div className="cf-phead">
+      <span className="cf-badge" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- תמונה קטנה וקבועה */}
+        <img src="/envelope/seal.webp" alt="" width={360} height={368} />
+        <b>{n}</b>
+      </span>
+      <div>
+        <h2>{title}</h2>
+        <span>{sub}</span>
+      </div>
+    </div>
+  );
+}
+
+/** מתג כן/לא, שנשלח בטופס כתיבת סימון רגילה (name=on). */
+function Toggle({ name, checked, onChange, label, sub }: {
+  name: string; checked: boolean; onChange: (v: boolean) => void; label: string; sub?: string;
+}) {
+  return (
+    <label className="cf-tog">
+      <span>
+        {label}
+        {sub && <small>{sub}</small>}
+      </span>
+      <input type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} className="cf-sr" />
+      <span className="cf-switch" aria-hidden="true" />
+    </label>
+  );
+}
 
 export function CountdownForm({
   action,
@@ -134,11 +167,39 @@ export function CountdownForm({
       ? gregDate
       : gregorianFromHebrew(hebDate.day, hebDate.month, hebDate.year);
 
-  // דריסות משתני CSS להתאמה האישית (ריק = ערכי הבסיס)
-  const customStyle = customThemeVars({ accentColor, fontKey }) as React.CSSProperties;
+  // סוג האירוע: אחד הכפתורים המוכנים, או "אחר" עם טקסט חופשי
+  const [otherEvent, setOtherEvent] = useState(!EVENT_PRESETS.includes(eventType));
+
+  // התצוגה החיה: בטלפון היא למעלה, וכשגוללים ממנה מופיע כפתור "הצצה להזמנה"
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageOut, setStageOut] = useState(false);
+  const [peek, setPeek] = useState(false);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setStageOut(!e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const preview = (
+    <CountdownPreview
+      eventType={eventType}
+      displayNames={displayNames}
+      weddingDate={weddingDate}
+      weddingTime={weddingTime}
+      blessing={blessing}
+      theme={theme}
+      accentColor={accentColor}
+      fontKey={fontKey}
+      showGregorian={showGregorian}
+      invitationPreview={invitationPreview}
+      design={initial?.designVersion ?? 2}
+    />
+  );
 
   return (
-    <main data-theme={theme} data-design="2" style={customStyle} className="v2 min-h-screen">
+    <main data-theme="classic" className="cf site-page">
       {/* בדף היצירה יש כבר את הנאבבר של האתר (SiteHeader) — השורה הזו רק בעריכה */}
       {isEdit && (
         <header className="v2-topbar">
@@ -153,159 +214,140 @@ export function CountdownForm({
         </header>
       )}
 
-      <div className="mx-auto max-w-5xl px-5 pb-16 pt-8">
-        <div className="v2-pagehead">
-          <h1>{heading}</h1>
-          {!isEdit && (
-            <p>ממלאים כמה פרטים, בוחרים עיצוב, ומקבלים קישור ייחודי. בלי הרשמה, בחינם.</p>
-          )}
-        </div>
+      {/* ראש הדף, על הבד */}
+      <section className="cf-top">
+        <span className="cf-eyebrow"><i />{isEdit ? "עריכה" : "יצירת ספירה"}<i /></span>
+        <h1>{isEdit ? heading : "כותבים את ההזמנה."}</h1>
+        {!isEdit && <p>ממלאים, רואים אותה מתעצבת מול העיניים, וחותמים. בלי הרשמה ובחינם.</p>}
+      </section>
 
-        {notice}
+      <div className="cf-wrap">
+        {notice && <div className="cf-notice">{notice}</div>}
 
-        <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
-          {/* ------------------------ תצוגה מקדימה חיה ------------------------ */}
-          <div className="order-2 lg:order-2 lg:sticky lg:top-8 lg:self-start">
-            <p className="v2-previewlabel">תצוגה מקדימה</p>
-            <CountdownPreview
-              eventType={eventType}
-              displayNames={displayNames}
-              weddingDate={weddingDate}
-              weddingTime={weddingTime}
-              blessing={blessing}
-              theme={theme}
-              accentColor={accentColor}
-              fontKey={fontKey}
-              showGregorian={showGregorian}
-              invitationPreview={invitationPreview}
-              design={initial?.designVersion ?? 2}
-            />
-
-            {/* פרסומת ריבועית מתחת לתצוגה המקדימה — בדף היצירה בלבד (showAd) */}
-            {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
-            {showAd && <VendorsLink eventType={eventType} audience={vendorsAudience} className="mt-6" />}
+        {/* ------------------------ תצוגה מקדימה חיה ------------------------ */}
+        <aside className="cf-side">
+          <p className="cf-live"><i />כך תיראה הספירה שלכם</p>
+          <div ref={stageRef} className={`cf-stage${pending ? " sealed" : ""}`}>
+            <div className="cf-env" aria-hidden="true">
+              {/* eslint-disable @next/next/no-img-element -- חלקי המעטפה, תמונות קבועות */}
+              <img className="cf-env-back" src="/envelope/back.webp" alt="" />
+              <img className="cf-env-flap" src="/envelope/flapin.webp" alt="" />
+              <img className="cf-env-flap-out" src="/envelope/flap.webp" alt="" />
+              <img className="cf-env-pocket" src="/envelope/pocket.webp" alt="" />
+              {/* eslint-enable @next/next/no-img-element */}
+            </div>
+            <div className="cf-card">{preview}</div>
+            <span className="cf-done-seal" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/envelope/seal.webp" alt="" width={360} height={368} />
+              <EventOrnament eventType={eventType} />
+            </span>
           </div>
+          {/* פרסומת ריבועית וקישור הספקים — בדף היצירה בלבד (showAd) */}
+          {showAd && <AdSlot slot="sidebar" className="ad-create-sidebar" lazy />}
+          {showAd && <VendorsLink eventType={eventType} audience={vendorsAudience} className="mt-6" />}
+        </aside>
 
-          {/* ----------------------------- הטופס ----------------------------- */}
-          <form action={formAction} className="v2-formcard order-1 space-y-6 lg:order-1">
-            {editToken && (
-              <input type="hidden" name="edit_token" value={editToken} />
-            )}
-            {!editToken && <CampaignFields />}
+        {/* ----------------------------- הטופס ----------------------------- */}
+        <form action={formAction} className="cf-sheet">
+          {editToken && <input type="hidden" name="edit_token" value={editToken} />}
+          {!editToken && <CampaignFields />}
 
-            <div>
-              <label htmlFor="event_type" className={labelClass}>
-                סוג האירוע
-              </label>
-              <input
-                id="event_type"
-                name="event_type"
-                maxLength={30}
-                value={eventType}
-                onChange={(e) => setEventType(e.target.value)}
-                placeholder="חתונה"
-                className={fieldClass}
-              />
-              <p className="mt-2 text-xs text-[var(--muted)]">
-                קובע את השורה הראשונה: &quot;הספירה ל{eventType || "חתונה"} של…&quot;.
-                למשל: בר מצווה, ברית, יום הולדת.
-              </p>
-            </div>
+          {/* 1. כותבים */}
+          <div className="cf-part">
+            <StepHead n={1} title="כותבים" sub="מי חוגגים, ומתי" />
 
-            <div>
-              <label htmlFor="display_names" className={labelClass}>
-                שמות או כיתוב
-              </label>
-              <input
-                id="display_names"
-                name="display_names"
-                required
-                maxLength={80}
-                value={displayNames}
-                onChange={(e) => setDisplayNames(e.target.value)}
-                placeholder="לדוגמה: חיים ושרה"
-                className={fieldClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>תאריך החתונה</label>
-              <div className="mb-3 inline-flex rounded-xl border border-[var(--accent)]/25 p-1 text-sm">
+            <div className="cf-field">
+              <span className="cf-lbl" id="event_label">סוג האירוע</span>
+              <div className="cf-chips" role="group" aria-labelledby="event_label">
+                {EVENT_PRESETS.map((ev) => (
+                  <button
+                    key={ev} type="button" className="cf-chip"
+                    aria-pressed={!otherEvent && eventType === ev}
+                    onClick={() => { setOtherEvent(false); setEventType(ev); }}
+                  >
+                    <EventOrnament eventType={ev} />{ev}
+                  </button>
+                ))}
                 <button
-                  type="button"
-                  onClick={() => setDateMode("greg")}
-                  className={`rounded-lg px-4 py-1.5 transition ${
-                    dateMode === "greg"
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                      : "text-[var(--muted)]"
-                  }`}
+                  type="button" className="cf-chip" aria-pressed={otherEvent}
+                  onClick={() => { setOtherEvent(true); if (EVENT_PRESETS.includes(eventType)) setEventType(""); }}
                 >
-                  לועזי
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDateMode("hebrew")}
-                  className={`rounded-lg px-4 py-1.5 transition ${
-                    dateMode === "hebrew"
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                      : "text-[var(--muted)]"
-                  }`}
-                >
-                  עברי
+                  <Sparkles />אחר
                 </button>
               </div>
-
-              {dateMode === "greg" ? (
+              {otherEvent ? (
                 <input
-                  type="date"
-                  value={gregDate}
-                  onChange={(e) => setGregDate(e.target.value)}
-                  required
-                  className={fieldClass}
+                  id="event_type" name="event_type" maxLength={30} autoFocus={!initial}
+                  value={eventType} onChange={(e) => setEventType(e.target.value)}
+                  placeholder="איזה אירוע? למשל: שבע ברכות" className="cf-in cf-other"
                 />
               ) : (
-                <HebrewDateInput value={hebDate} onChange={setHebDate} />
+                <input type="hidden" name="event_type" value={eventType} />
               )}
+            </div>
 
+            <div className="cf-field">
+              <label htmlFor="display_names" className="cf-lbl">שמות או כיתוב</label>
+              <input
+                id="display_names" name="display_names" required maxLength={80}
+                value={displayNames} onChange={(e) => setDisplayNames(e.target.value)}
+                placeholder="לדוגמה: חיים ושרה" className="cf-in cf-big"
+              />
+            </div>
+
+            <div className="cf-field">
+              <span className="cf-lbl">התאריך</span>
+              <div className="cf-seg" role="group" aria-label="סוג התאריך">
+                <button type="button" aria-pressed={dateMode === "hebrew"} onClick={() => setDateMode("hebrew")}>עברי</button>
+                <button type="button" aria-pressed={dateMode === "greg"} onClick={() => setDateMode("greg")}>לועזי</button>
+              </div>
+              {dateMode === "greg" ? (
+                <input type="date" value={gregDate} onChange={(e) => setGregDate(e.target.value)} required className="cf-in" aria-label="תאריך לועזי" />
+              ) : (
+                <div className="cf-heb"><HebrewDateInput value={hebDate} onChange={setHebDate} /></div>
+              )}
               <input type="hidden" name="wedding_date" value={weddingDate} />
             </div>
 
-            <div>
-              <label htmlFor="wedding_time" className={labelClass}>
-                שעה (אופציונלי)
-              </label>
-              <input
-                id="wedding_time"
-                name="wedding_time"
-                type="time"
-                value={weddingTime}
-                onChange={(e) => setWeddingTime(e.target.value)}
-                className={fieldClass}
-              />
-              <p className="mt-2 text-xs text-[var(--muted)]">
-                לספירה קצרה (פחות מיממה) הזינו שעה — כך הספירה תרוץ עד לשעה
-                המדויקת. בלי שעה, הספירה מסתיימת בתחילת היום.
-              </p>
+            <div className="cf-row2">
+              <div className="cf-field">
+                <label htmlFor="wedding_time" className="cf-lbl">שעה <small>(לא חובה)</small></label>
+                <input
+                  id="wedding_time" name="wedding_time" type="time"
+                  value={weddingTime} onChange={(e) => setWeddingTime(e.target.value)} className="cf-in"
+                />
+                <p className="cf-hint">בלי שעה, הספירה מסתיימת בתחילת היום.</p>
+              </div>
+              <div className="cf-field">
+                <label htmlFor="blessing" className="cf-lbl">הודעת ברכה <small>(לא חובה)</small></label>
+                <textarea
+                  id="blessing" name="blessing" maxLength={280} rows={2}
+                  value={blessing} onChange={(e) => setBlessing(e.target.value)}
+                  placeholder="בשעה טובה ומוצלחת!" className="cf-in"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 2. מעצבים */}
+          <div className="cf-part">
+            <StepHead n={2} title="מעצבים" sub="בוחרים ערכה, והתצוגה מתעדכנת" />
+
+            <div className="cf-field">
+              <div className="cf-themes" role="group" aria-label="ערכת עיצוב">
+                {THEME_KEYS.map((key) => (
+                  <button key={key} type="button" className="cf-th" aria-pressed={theme === key} onClick={() => setTheme(key)}>
+                    <span className={`cf-sw cf-sw-${key}`} aria-hidden="true">א</span>
+                    {THEMES[key].label}
+                  </button>
+                ))}
+              </div>
+              <input type="hidden" name="theme" value={theme} />
             </div>
 
-            <div>
-              <label htmlFor="blessing" className={labelClass}>
-                הודעת ברכה (אופציונלי)
-              </label>
-              <textarea
-                id="blessing"
-                name="blessing"
-                maxLength={280}
-                rows={3}
-                value={blessing}
-                onChange={(e) => setBlessing(e.target.value)}
-                placeholder="בשעה טובה ומוצלחת!"
-                className={fieldClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>הזמנת החתונה (אופציונלי)</label>
+            <div className="cf-field">
+              <span className="cf-lbl">ההזמנה המודפסת שלכם <small>(לא חובה)</small></span>
               <InvitationUpload
                 previewUrl={invitationPreview}
                 onChange={(path, preview) => {
@@ -313,27 +355,15 @@ export function CountdownForm({
                   setInvitationPreview(preview);
                 }}
               />
-              <input
-                type="hidden"
-                name="invitation_path"
-                value={invitationPath ?? ""}
-              />
+              <input type="hidden" name="invitation_path" value={invitationPath ?? ""} />
             </div>
 
-            <div>
-              <label className={labelClass}>ערכת עיצוב</label>
-              <ThemePicker value={theme} onChange={setTheme} />
-              <input type="hidden" name="theme" value={theme} />
-            </div>
-
-            <details className="rounded-2xl border border-[var(--accent)]/20 bg-[var(--surface)]/40 p-4">
-              <summary className="cursor-pointer text-sm font-medium">
-                התאמה אישית (אופציונלי)
-                <span className="mr-2 text-xs font-normal text-[var(--muted)]">
-                  צבע דגש ופונט משלכם
-                </span>
+            <details className="cf-more" open={Boolean(accentColor || fontKey)}>
+              <summary>
+                <span>התאמה אישית<small>צבע דגש וגופן משלכם</small></span>
+                <ChevronDown className="cf-chev" />
               </summary>
-              <div className="mt-4">
+              <div className="cf-more-body">
                 <CustomDesignPicker
                   accentColor={accentColor}
                   onAccentChange={setAccentColor}
@@ -344,62 +374,51 @@ export function CountdownForm({
             </details>
             <input type="hidden" name="accent_color" value={accentColor ?? ""} />
             <input type="hidden" name="font_key" value={fontKey ?? ""} />
+          </div>
 
-            <div className="space-y-3">
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="show_gregorian"
-                  checked={showGregorian}
-                  onChange={(e) => setShowGregorian(e.target.checked)}
-                  className="h-5 w-5 accent-[var(--accent)]"
-                />
-                <span className="text-sm">הצגת תאריך לועזי קטן לצד העברי</span>
-              </label>
-              <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  name="allow_blessings"
-                  checked={allowBlessings}
-                  onChange={(e) => setAllowBlessings(e.target.checked)}
-                  className="h-5 w-5 accent-[var(--accent)]"
-                />
-                <span className="text-sm">לאפשר קיר ברכות</span>
-              </label>
-            </div>
+          {/* 3. חותמים */}
+          <div className="cf-part">
+            <StepHead n={3} title="חותמים" sub="עוד שתי החלטות קטנות" />
+            <Toggle name="show_gregorian" checked={showGregorian} onChange={setShowGregorian} label="תאריך לועזי קטן לצד העברי" />
+            <Toggle name="allow_blessings" checked={allowBlessings} onChange={setAllowBlessings} label="קיר ברכות" sub="מי שפותח את הקישור יכול להשאיר ברכה" />
 
-            {state.error && (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                {state.error}
-              </p>
-            )}
+            {state.error && <p className="cf-error" role="alert">{state.error}</p>}
 
-            {!isEdit && (
-              <p className="text-xs text-[var(--muted)]">
-                לאחר היצירה תקבלו קישור עריכה אישי — כך תוכלו לעדכן פרטים או להוסיף
-                את ההזמנה גם מאוחר יותר. שמרו אותו!
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={pending}
-              className="w-full rounded-full bg-[var(--accent)] px-8 py-4 text-lg font-semibold text-[var(--on-accent)] shadow-lg shadow-[var(--accent)]/30 transition hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-50"
-            >
-              {pending ? pendingLabel : submitLabel}
+            <button type="submit" disabled={pending} className="cf-submit">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="cf-submit-wax" src="/envelope/seal.webp" alt="" width={360} height={368} />
+              {pending ? pendingLabel : isEdit ? submitLabel : "חותמים ומקבלים קישור"}
             </button>
 
             {!isEdit && (
-              <p className="text-center text-xs text-[var(--muted)]">
+              <p className="cf-fine">
+                אחרי היצירה תקבלו גם קישור עריכה אישי, כדי לעדכן פרטים או להוסיף את ההזמנה בהמשך. שמרו אותו.
+                <br />
                 הספירה, הברכות ותמונת ההזמנה נמחקות 3 חודשים אחרי האירוע.{" "}
-                <Link href="/policy" target="_blank" className="underline underline-offset-2 hover:text-[var(--accent)]">
-                  מדיניות האתר
-                </Link>
+                <Link href="/policy" target="_blank">מדיניות האתר</Link>
               </p>
             )}
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
+
+      {/* בטלפון: הצצה להזמנה כשהתצוגה כבר לא במסך */}
+      <button
+        type="button" className={`cf-peek-btn${stageOut ? " on" : ""}`}
+        onClick={() => setPeek(true)} aria-label="הצצה להזמנה"
+      >
+        <Eye className="h-5 w-5" />הצצה להזמנה
+      </button>
+      {peek && (
+        <div className="cf-peek" role="dialog" aria-modal="true" aria-label="תצוגה מקדימה" onClick={() => setPeek(false)}>
+          <div className="cf-peek-box" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="cf-peek-close" onClick={() => setPeek(false)} aria-label="סגירה">
+              <Close className="h-5 w-5" />
+            </button>
+            {preview}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
