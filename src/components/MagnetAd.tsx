@@ -107,7 +107,21 @@ export function MagnetSkyscraper() {
 
   if (!enabled || !wide) return null;
   return (
-    <aside className={`magnet-sky${footerInView ? " is-hidden" : ""}`} aria-label="פרסומת">
+    <aside
+      className="magnet-sky"
+      aria-label="פרסומת"
+      style={{
+        position: "fixed",
+        top: "50%",
+        left: 24,
+        zIndex: 20,
+        width: 160,
+        transform: "translateY(-50%)",
+        transition: "opacity .3s ease",
+        opacity: footerInView ? 0 : 1,
+        pointerEvents: footerInView ? "none" : undefined,
+      }}
+    >
       <div data-ad-slot={MAGNET_EMBED_KEY} data-ad-format="skyscraper" />
       <MagnetScript />
     </aside>
