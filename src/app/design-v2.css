@@ -109,6 +109,13 @@
   filter: drop-shadow(0 1.2px 0 rgba(255, 236, 190, 0.55)) drop-shadow(0 -1px 0 rgba(60, 38, 8, 0.35));
 }
 .v2-seal-wax svg.v2-ornament { width: 50px; height: 36px; }
+/* בשעווה הסמל הוא הטבעה — סטטי: בלי ציור הקו, בלי הברק שמסתובב על הטבעות
+   ובלי הניצוצות */
+.v2-seal-wax svg,
+.v2-seal-wax svg * { animation: none !important; }
+.v2-seal-wax .ai-glint,
+.v2-seal-wax .ai-spark,
+.v2-seal-wax .ai-spark-loop { display: none; }
 /* "נלחץ למקום": מגיע מעט גדול ושקוף ומתיישב על הנייר */
 @keyframes v2-wax-press {
   from { opacity: 0; transform: scale(1.5) rotate(-8deg); }

@@ -94,12 +94,21 @@ export function EnvelopeIntro({
   // ההזמנה הופכת לכרטיס הספירה: הכרטיס האמיתי (עם המספרים הרצים) מופיע
   // בדיוק במקום ובגודל של ההזמנה שבמעטפה, ומשם "גדל" למקומו בדף
   // (FLIP — מודדים את שני המקומות ומנגנים את ההפרש בחזרה).
+  // שאר הדף נכנס בהדרגה; אחרי שנכנס מורידים את הסימון כדי לא להשפיע על המעברים הרגילים שלו
+  const revealPage = useCallback(() => {
+    const html = document.documentElement;
+    if (html.getAttribute("data-env-fade") !== "hide") return;
+    html.setAttribute("data-env-fade", "show");
+    window.setTimeout(() => html.removeAttribute("data-env-fade"), 1000);
+  }, []);
+
   const morph = useCallback((k: number) => {
     const ov = ref.current;
     const mini = miniRef.current;
     const card = ov?.closest("main")?.querySelector<HTMLElement>(".v2-card");
     // בלי אנימציית ה"נפילה" הרגילה של הכרטיס — הוא מגיע מהמעטפה
     document.documentElement.setAttribute("data-env", "morph");
+    document.documentElement.setAttribute("data-env-fade", "hide");
     ov?.setAttribute("data-state", "rise");
     if (!mini || !card) return;
     const from = mini.getBoundingClientRect();
@@ -107,12 +116,23 @@ export function EnvelopeIntro({
     const s = from.width / to.width;
     const dx = from.left + from.width / 2 - (to.left + to.width / 2);
     const dy = from.top - to.top;
+    // רק החלק של ההזמנה שכבר מחוץ לכיס נראה. הכרטיס האמיתי מתחיל חתוך בדיוק
+    // לגובה הזה, וכשהוא גדל הוא "נפרש" כלפי מטה — כך המספרים לא מופיעים
+    // שקופים מעל הכיס, והמעבר נראה כמו אותו נייר שממשיך לצאת
+    const pocket = ov?.querySelector(".env-pocket")?.getBoundingClientRect();
+    const shown = pocket ? Math.max(0, pocket.top - from.top) : from.height;
+    const cut = Math.max(0, to.height - shown / s);
     mini.style.opacity = "0";
     card.animate(
       [
-        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0, offset: 0 },
-        { opacity: 1, offset: 0.2 },
-        { transform: "none", opacity: 1, offset: 1 },
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(${s})`,
+          clipPath: `inset(0 0 ${cut}px 0)`,
+          opacity: 0,
+          offset: 0,
+        },
+        { opacity: 1, offset: 0.15 },
+        { transform: "none", clipPath: "inset(0 0 0 0)", opacity: 1, offset: 1 },
       ],
       { duration: T.fly * k, easing: "cubic-bezier(0.45, 0, 0.2, 1)" },
     );
@@ -121,16 +141,23 @@ export function EnvelopeIntro({
   const finish = useCallback(() => {
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
+    revealPage();
     try {
       if (!force) localStorage.setItem(seenKey(slug), "1");
     } catch {
       /* מצב פרטי / חסום — לא נורא, פשוט יוצג שוב בפעם הבאה */
     }
     setGone(true);
-  }, [slug, force]);
+  }, [slug, force, revealPage]);
 
   // יציאה מהדף (ניווט בתוך האתר) — מנקים את הסימון מ-<html>
-  useEffect(() => () => document.documentElement.removeAttribute("data-env"), []);
+  useEffect(
+    () => () => {
+      document.documentElement.removeAttribute("data-env");
+      document.documentElement.removeAttribute("data-env-fade");
+    },
+    [],
+  );
 
   // החלטה: להציג או לא, ואז לחכות לתמונות
   useEffect(() => {
@@ -183,6 +210,7 @@ export function EnvelopeIntro({
     at(T.land, () => {
       // הכרטיס הגיע למקומו — החותם שלו ננעץ
       document.documentElement.setAttribute("data-env", "land");
+      revealPage();
       ref.current?.setAttribute("data-state", "land");
     });
     at(T.end, finish);
@@ -208,7 +236,7 @@ export function EnvelopeIntro({
       timers.current.forEach(window.clearTimeout);
       timers.current = [];
     };
-  }, [ready, gone, finish, slow]);
+  }, [ready, gone, finish, slow, morph, revealPage]);
 
   if (gone) return null;
 
