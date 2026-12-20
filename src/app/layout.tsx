@@ -7,6 +7,7 @@ import {
   Amatic_SC,
   Secular_One,
   Bellefair,
+  Bona_Nova,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -21,6 +22,15 @@ import { CampaignTracker } from "@/components/CampaignTracker";
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
   variable: "--font-heebo",
+  display: "swap",
+});
+
+// הגופן של האתר עצמו (דף הבית, הכותרת העליונה ושאר דפי האתר) — סריף אלגנטי
+// בסגנון הזמנה. דפי הספירה של הזוגות ממשיכים בגופן של הערכה שלהם.
+const bonaNova = Bona_Nova({
+  subsets: ["hebrew", "latin"],
+  variable: "--font-bona",
+  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -137,7 +147,7 @@ export default function RootLayout({
     <html
       lang="he"
       dir="rtl"
-      className={`${heebo.variable} ${frankRuhl.variable} ${suezOne.variable} ${rubik.variable} ${amaticSC.variable} ${secularOne.variable} ${bellefair.variable}`}
+      className={`${heebo.variable} ${frankRuhl.variable} ${suezOne.variable} ${rubik.variable} ${amaticSC.variable} ${secularOne.variable} ${bellefair.variable} ${bonaNova.variable}`}
     >
       <body>
         {children}

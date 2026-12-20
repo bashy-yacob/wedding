@@ -25,7 +25,7 @@ export default async function VendorsPage() {
   const left = spotsLeft(vendors.length);
 
   return (
-    <main data-theme="classic" className="boutique min-h-screen">
+    <main data-theme="classic" className="boutique min-h-screen site-page">
       <SiteHeader current="vendors" />
 
       <section className="vd-hero b-container">

@@ -4,10 +4,11 @@
    ========================================================================== */
 .sh { background:#faf8f3; border-bottom:1px solid #cbbb9e; font-family:var(--font-heebo),Heebo,sans-serif; }
 .sh * { box-sizing:border-box; }
-.sh-in { max-width:1240px; margin:0 auto; padding:20px 32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+.sh-in { max-width:1240px; margin:0 auto; padding:20px 32px; display:flex; flex-wrap:wrap; align-items:center; gap:16px 32px; }
+.sh .sh-brand { margin-inline-end:auto; }
 .sh .sh-brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#26303f; }
 .sh-brand svg { color:#86663a; flex:none; }
-.sh-brand span { font-family:var(--font-frank),'Frank Ruhl Libre',serif; font-size:26px; font-weight:700; }
+.sh-brand span { font-family:var(--font-bona),'Bona Nova',serif; font-size:26px; font-weight:700; }
 .sh-nav { display:flex; flex-wrap:wrap; align-items:center; gap:32px; font-size:15px; }
 .sh .sh-link { color:#625e57; text-decoration:none; }
 .sh .sh-link:hover, .sh .sh-link[aria-current="page"] { color:#26303f; }
@@ -17,10 +18,22 @@
   background:#86663a; color:#fff; font-size:16px; font-weight:700; text-decoration:none; transition:transform .2s ease, background .2s ease;
 }
 .sh .sh-btn:hover { background:#6f5330; color:#fff; transform:translateY(-2px); }
-@media (max-width:640px) {
-  .sh-in { padding:16px 20px; }
-  .sh-nav { gap:16px; }
+/* תפריט הטלפון: מוסתר במחשב */
+.sh-menu { display:none; }
+@media (max-width:760px) {
+  .sh-in { padding:14px 18px; gap:10px; position:relative; }
+  .sh-nav { display:none; }
+  .sh .sh-btn { min-height:40px; padding:0 20px; font-size:15px; }
+  .sh-menu { display:block; order:2; }
+  .sh-menu summary { list-style:none; cursor:pointer; width:42px; height:42px; display:grid; place-items:center; border-radius:50%; border:1px solid #cbbb9e; color:#86663a; }
+  .sh-menu summary::-webkit-details-marker { display:none; }
+  .sh-menu .sh-ic-close, .sh-menu[open] .sh-ic-open { display:none; }
+  .sh-menu[open] .sh-ic-close { display:block; }
+  .sh-menu-list { position:absolute; z-index:30; top:100%; inset-inline:0; display:flex; flex-direction:column; background:#faf8f3; border-bottom:1px solid #cbbb9e; box-shadow:0 18px 30px -20px rgba(70,50,15,.45); padding:6px 18px 14px; }
+  .sh .sh-menu-list .sh-link { padding:13px 4px; border-bottom:1px solid #e2d6c1; font-size:17px; color:#26303f; }
+  .sh .sh-menu-list .sh-link:last-child { border-bottom:0; }
 }
+
 @media (prefers-reduced-motion:reduce) { .sh .sh-btn { transition:none; } }
 
 /* ---------- בדף הספירה: לפי ה-theme של הזוג ---------- */
@@ -37,3 +50,7 @@
 .sh[data-variant="themed"] .sh-link:hover { color:var(--text); }
 .sh[data-variant="themed"] .sh-btn { background:var(--accent); color:var(--on-accent); min-height:40px; padding:0 22px; font-size:15px; }
 .sh[data-variant="themed"] .sh-btn:hover { background:color-mix(in srgb, var(--accent) 85%, #000); color:var(--on-accent); }
+
+.sh[data-variant="themed"] .sh-menu summary { border-color:color-mix(in srgb, var(--accent) 40%, transparent); color:var(--accent); }
+.sh[data-variant="themed"] .sh-menu-list { background:var(--surface); border-bottom-color:color-mix(in srgb, var(--accent) 30%, transparent); }
+.sh[data-variant="themed"] .sh-menu-list .sh-link { color:var(--text); border-bottom-color:color-mix(in srgb, var(--accent) 18%, transparent); }

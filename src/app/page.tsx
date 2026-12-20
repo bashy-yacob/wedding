@@ -3,35 +3,37 @@ import { SiteHeader } from "@/components/SiteHeader";
 import type { Metadata } from "next";
 import { getBaseUrl } from "@/lib/url";
 import { faqJsonLd, type FaqItem } from "@/components/Boutique";
-import { EventOrnament, ArrowUp } from "@/components/Ornaments";
-import { AnimatedRings, AnimatedPlus, AnimateInView } from "@/components/AnimatedIcons";
+import { ArrowUp, Chat, Globe, Heart, Send, Sparkles } from "@/components/Ornaments";
 import { WallpaperChip } from "@/components/WallpaperChip";
-import { HeroCard } from "@/components/home/HeroCard";
-import { ThemesShowcase } from "@/components/home/ThemesShowcase";
-import { LANDINGS } from "@/lib/landings";
+import { HomeHero } from "@/components/home3/HomeHero";
+import { HowItWorks } from "@/components/home3/HowItWorks";
+import { Occasions } from "@/components/home3/Occasions";
+import { ThemesFan } from "@/components/home3/ThemesFan";
+import { InView } from "@/components/home3/InView";
+import { EnvImg, SealRings, WaxSeal } from "@/components/home3/Seal";
 import { BUILD_CONTACT_URL, CONTACT_EMAIL } from "@/lib/contact";
 import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
-import "./home-v2.css";
+import "./home-v3.css";
 
-// דף הבית לפי לוח העיצוב "עמוד הבית" (home-v2.css, תחום תחת .hm).
-// הפוטר הגלובלי (SiteFooter) מוסתר כאן — הפוטר הכהה בתחתית מחליף אותו.
+// דף הבית: בד, נייר ומעטפות (home-v3.css, תחום תחת .hp).
+// הפוטר הגלובלי (SiteFooter) מוסתר כאן — התחתית הכהה בסוף הדף מחליפה אותו.
 
-const STEPS = [
-  { n: "01", t: "ממלאים פרטים", d: "שמות, תאריך החתונה בעברי או בלועזי, ובחירת ערכת עיצוב." },
-  { n: "02", t: "מקבלים קישור", d: "נוצר קישור ייחודי וקצר לספירה שלכם, בלי הרשמה." },
-  { n: "03", t: "משתפים בוואטסאפ", d: "כל מי שנכנס רואה את הספירה ויכול להשאיר ברכה." },
+// ברכות לדוגמה לקיר הברכות (שתי שורות שנעות לרוחב).
+const BLESSINGS: [string, string][] = [
+  ["סופרים את הימים בהתרגשות גדולה. שתזכו לבית נאמן ומלא אור ושמחה.", "משפחת כהן"],
+  ["מחכים לרקוד אתכם בחתונה. מזל טוב ענק למשה ושרה!", "דוד ורחל"],
+  ["שתבנו בית של תורה, שלום ושמחה. מתרגשים איתכם מרחוק.", "סבא וסבתא מבני ברק"],
+  ["עוד קצת ומגיעים. שיהיה בשעה טובה ומוצלחת!", "החברות מהסמינר"],
+  ["ברכה והצלחה לזוג המקסים. נתראה ברחבה.", "משפחת לוי"],
+  ["כל יום שעובר מקרב את השמחה. אוהבים אתכם.", "האחים והאחיות"],
+  ["שתזכו לשמחה שלמה, בבריאות ובנחת.", "השכנים מקומה שלוש"],
+  ["מתפללים בשבילכם כל יום. בשעה טובה!", "דודה מרים"],
 ];
+const PORTFOLIO_URL = "https://bashy-yacob.github.io/portfolio/";
 
-const OCCASIONS = [
-  { t: "חתונה", d: "השמות, התאריך העברי וספירה עד הרגע הגדול.", href: "/create", type: "חתונה", size: 60 },
-  { t: "בר מצווה", d: "ספירה לכל המשפחה, עם עיטור מגן דוד.", href: "/countdown/bar-mitzva", type: "בר מצווה", size: 48 },
-  { t: "יום הולדת", d: "עיטור בלונים לימים שכיף לספור.", href: "/countdown/birthday", type: "יום הולדת", size: 48 },
-  { t: "כל שמחה אחרת", d: "אירוסין, שבע ברכות, חנוכת בית ועוד.", href: "/create", type: "", size: 48 },
-];
-
-const WALLS = [
-  { q: "סופרים את הימים בהתרגשות גדולה. שתזכו לבית נאמן ומלא אור ושמחה.", by: "משפחת כהן" },
-  { q: "מחכים לרקוד אתכם בחתונה. מזל טוב ענק למשה ושרה.", by: "דוד ורחל" },
+const BLESS_ROWS = [
+  [...BLESSINGS.slice(0, 4), ...BLESSINGS.slice(4, 6)],
+  [...BLESSINGS.slice(4), ...BLESSINGS.slice(0, 2)],
 ];
 
 // שאלות נפוצות — מוצגות בעמוד וגם כנתונים מובנים (FAQPage), ועונות על
@@ -117,155 +119,62 @@ export default async function HomePage() {
   };
 
   return (
-    <main className="hm" id="top">
+    <main className="hp" id="top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <WallpaperChip heroOnly />
-
       <SiteHeader onHome />
 
-      <section className="hm-hero">
-        <svg aria-hidden className="hm-grain">
-          <filter id="hm-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
-            <feColorMatrix type="matrix" values="0 0 0 0 0.45 0 0 0 0 0.34 0 0 0 0 0.2 0 0 0 0.2 0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#hm-grain)" />
-        </svg>
-        <div className="hm-hero-in">
-          <div className="hm-hero-text">
-            <span className="hm-eyebrow hm-rise">ספירה אישית לכל חתונה</span>
-            <h1 className="hm-h1 hm-rise" style={{ animationDelay: ".12s" }}>
-              עד<br />החתונה
-              <span className="sr-only"> — ספירה לאחור לחתונה</span>
-            </h1>
-            <p className="hm-lead hm-rise" style={{ animationDelay: ".26s" }}>
-              השמות שלכם, תאריך עברי בראש הדף וקישור ייחודי שמשתפים בוואטסאפ.
-            </p>
-            <div className="hm-cta-row hm-rise" style={{ animationDelay: ".4s" }}>
-              <Link href="/create" className="hm-btn hm-btn-lg ai-hover-host">
-                <AnimatedPlus className="h-5 w-5" />
-                יוצרים ספירה
-              </Link>
-              <a href="#how" className="hm-tlink">איך זה עובד</a>
-            </div>
-            <div className="hm-micro hm-rise" style={{ animationDelay: ".52s" }}>
-              <span>בחינם</span><i aria-hidden /><span>בלי הרשמה</span><i aria-hidden /><span>קישור לוואטסאפ</span>
-            </div>
-          </div>
-          <div className="hm-hero-card">
-            <HeroCard />
-          </div>
-        </div>
-      </section>
+      <HomeHero />
+      <HowItWorks />
+      <Occasions />
+      <ThemesFan />
 
-      <section id="how" className="hm-how">
-        <div className="hm-wrap">
-          <div className="hm-head-row">
-            <h2 className="hm-title">איך זה עובד</h2>
-            <p className="hm-sub" style={{ maxWidth: 340 }}>שלושה צעדים קצרים, ויש לכם ספירה שכל המשפחה יכולה לפתוח.</p>
-          </div>
-          <div className="hm-steps">
-            {STEPS.map((s) => (
-              <div key={s.n} className="hm-step">
-                <span className="hm-step-n">{s.n}</span>
-                <h3>{s.t}</h3>
-                <p>{s.d}</p>
+      <section className="bless" id="blessings">
+        <span className="eyebrow"><i />כל הפרטים הקטנים<i /></span>
+        <h2>ברכות מכל המשפחה.</h2>
+        <p className="sub">מי שפותח את הקישור לא רק סופר איתכם, אלא גם משאיר מילה טובה.</p>
+        <div className="rows" aria-hidden>
+          {BLESS_ROWS.map((row, r) => (
+            <div key={r} className={r ? "row rev" : "row"}>
+              <div className="track">
+                {/* פעמיים, כדי שהתנועה תחזור על עצמה בלי קפיצה */}
+                {[...row, ...row].map(([q, by], i) => (
+                  <article key={i} className="note">
+                    <p>{q}</p>
+                    <span className="by"><Heart />{by}</span>
+                  </article>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
+        <div className="count"><b>32</b>ברכות על הקיר של משה ושרה</div>
+        <ul className="feats">
+          <li><span className="ic"><Heart /></span><b>קיר ברכות</b><span>כל ברכה נשמרת בדף הספירה שלכם.</span></li>
+          <li><span className="ic"><Chat /></span><b>שיתוף בלחיצה</b><span>הודעה מוכנה לוואטסאפ, עם הקישור שלכם.</span></li>
+          <li><span className="ic"><Sparkles /></span><b>מזל טוב ביום עצמו</b><span>כשהרגע מגיע, הספירה הופכת למסך חגיגי.</span></li>
+        </ul>
+        <Link href="/create" className="btn btn-lg">יוצרים ספירה</Link>
       </section>
 
-      <section id="occasions" className="hm-occ">
-        <div className="hm-wrap">
-          <div className="hm-head-col">
-            <span className="hm-kicker">לכל שמחה משפחתית</span>
-            <h2 className="hm-title">לא רק לחתונה</h2>
-            <p className="hm-sub" style={{ maxWidth: 560, fontSize: 19 }}>
-              כל אירוע שווה ספירה לאחור. העיטור משתנה לפי סוג האירוע, והשאר נשאר זהה: תאריך עברי בראש הדף, קישור לוואטסאפ וקיר ברכות.
+      <section className="faq" id="faq">
+        <div className="faq-grid">
+          <div className="faq-head">
+            <span className="eyebrow"><i />לפני שמתחילים<i /></span>
+            <h2>שאלות נפוצות</h2>
+            <p>
+              לא מצאתם תשובה?{" "}
+              <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">כתבו לנו</a>, ונחזור אליכם.
             </p>
           </div>
-          <div className="hm-occ-grid">
-            {OCCASIONS.map((o) => (
-              <Link key={o.t} href={o.href} className="hm-occ-card">
-                {o.type ? (
-                  <EventOrnament eventType={o.type} className="hm-occ-icon" />
-                ) : (
-                  <EventOrnament eventType="אחר" className="hm-occ-icon" />
-                )}
-                <h3>{o.t}</h3>
-                <p>{o.d}</p>
-              </Link>
-            ))}
-          </div>
-          <nav className="hm-occ-links" aria-label="ספירה לאירועים נוספים">
-            {LANDINGS.map((l) => (
-              <Link key={l.slug} href={`/countdown/${l.slug}`}>ספירה ל{l.eventType}</Link>
-            ))}
-          </nav>
-        </div>
-      </section>
-
-      <section id="themes" className="hm-themes">
-        <div className="hm-wrap">
-          <div className="hm-head-row" style={{ paddingBottom: 56 }}>
-            <h2 className="hm-title">שש ערכות עיצוב</h2>
-            <p className="hm-sub" style={{ maxWidth: 380 }}>
-              כל ערכה היא שפה שלמה: גופן, צורות ועיטורים. בחרו ערכה וראו את ההזמנה מתעדכנת.
-            </p>
-          </div>
-          <ThemesShowcase />
-        </div>
-      </section>
-
-      <section id="blessings" className="hm-bless">
-        <div className="hm-wrap">
-          <div className="hm-head-col" style={{ paddingBottom: 72 }}>
-            <span className="hm-kicker hm-kicker-gold">כל הפרטים הקטנים</span>
-            <h2 className="hm-title hm-title-light" style={{ maxWidth: 720 }}>קיר ברכות ושיתוף בוואטסאפ</h2>
-            <p className="hm-sub hm-sub-light" style={{ maxWidth: 520, fontSize: 19 }}>
-              ספירה שכיף לפתוח שוב ושוב, עם ברכות מהמשפחה והחברים ומסך חגיגי ביום עצמו.
-            </p>
-          </div>
-          <div className="hm-bless-grid">
-            {WALLS.map((w) => (
-              <article key={w.by} className="hm-bless-card">
-                <p className="hm-bless-q">{w.q}</p>
-                <span className="hm-bless-by">{w.by}</span>
-              </article>
-            ))}
-            <article className="hm-bless-card">
-              <span className="hm-bless-by">ההודעה שנשלחת בוואטסאפ</span>
-              <div className="hm-bubble">
-                <p>הצטרפו לספירה לאחור לחתונה של משה ושרה.</p>
-                <p className="hm-bubble-link">[הקישור שלכם לספירה]</p>
-              </div>
-              <Link href="/create" className="hm-btn hm-btn-gold">שתפו קישור בוואטסאפ</Link>
-            </article>
-          </div>
-          <div className="hm-mazal">
-            <AnimateInView className="hm-mazal-seal" aria-hidden>
-              <AnimatedRings className="h-[42px] w-[42px]" />
-            </AnimateInView>
-            <span className="hm-kicker hm-kicker-gold">ביום החתונה</span>
-            <span className="hm-statement">מזל טוב</span>
-            <p>כשהרגע מגיע, הספירה הופכת למסך ברכה חגיגי.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="faq" className="hm-faq">
-        <div className="hm-wrap">
-          <div className="hm-head-col" style={{ paddingBottom: 40 }}>
-            <h2 className="hm-title">שאלות נפוצות</h2>
-          </div>
-          <div className="hm-faq-list">
-            {FAQ.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
+          <div className="list">
+            {FAQ.map((f, i) => (
+              // name: שאלה אחת פתוחה בכל פעם
+              <details key={f.q} name="faq" open={i === 0}>
+                <summary>{f.q}<span className="pm" aria-hidden /></summary>
                 <p>{f.a}</p>
               </details>
             ))}
@@ -273,39 +182,56 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="creator" className="hm-creator">
-        <div className="hm-wrap hm-creator-in">
-          <div className="hm-creator-l">
-            <span className="hm-kicker" style={{ fontSize: 13 }}>באשי קליין, פיתוח אתרים ומערכות דיגיטליות</span>
-            <h2 className="hm-title">אהבתם את מה שראיתם?</h2>
-            <p className="hm-creator-lead">עכשיו תארו לעצמכם מה אפשר ליצור בשבילכם.</p>
+      <InView className="final" threshold={0.5}>
+        <div className="closed" aria-hidden>
+          <div className="lyr back"><EnvImg name="back-plain" /></div>
+          <div className="lyr pocket"><EnvImg name="pocket" /></div>
+          <div className="lyr cflap"><EnvImg name="flap" /></div>
+          <WaxSeal className="cseal"><SealRings /></WaxSeal>
+        </div>
+        <h2>ההזמנה שלכם מחכה.</h2>
+        <p>שמות, תאריך ועיצוב. בעוד דקה יש לכם קישור לשלוח.</p>
+        <Link href="/create" className="btn btn-lg">יוצרים ספירה</Link>
+        <div className="micro"><span>בחינם</span><i /><span>בלי הרשמה</span><i /><span>קישור לוואטסאפ</span></div>
+      </InView>
+
+      <InView className="creator" id="creator">
+        <div className="letter">
+          <WaxSeal className="mono"><b>ב</b></WaxSeal>
+          <div className="cr-l">
+            <span className="kick"><i />מי עומדת מאחורי האתר</span>
+            <h2>אהבתם את מה שראיתם?</h2>
+            <p className="lead">עכשיו תארו לעצמכם מה אפשר ליצור בשבילכם.</p>
+            <div className="sign"><b>באשי קליין</b><span>פיתוח אתרים ומערכות דיגיטליות</span></div>
           </div>
-          <div className="hm-creator-r">
+          <span className="rule" aria-hidden />
+          <div className="cr-r">
             <p>
-              אני באשי קליין, מפתחת אתרים ומערכות דיגיטליות. מאתר תדמית לעסק ועד מערכת מורכבת בהתאמה אישית, אני הופכת רעיונות למוצרים שנראים מצוין ועובדים באמת. האתר הזה הוא אחד הפרויקטים שפיתחתי, וכבר השתמשו בו אלפי אנשים.
+              מאתר תדמית לעסק ועד מערכת מורכבת בהתאמה אישית, אני הופכת רעיונות למוצרים שנראים מצוין ועובדים באמת. האתר הזה הוא אחד הפרויקטים שפיתחתי, וכבר השתמשו בו אלפי אנשים.
             </p>
-            <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn-lg">
+            <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="btn btn-lg">
               בואו נדבר על הפרויקט שלכם
             </a>
-            <p className="hm-creator-small">
-              מעדיפים לכתוב ישירות?{" "}
-              <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">{CONTACT_EMAIL}</a>
-            </p>
-            <p className="hm-creator-small">
-              ספקי חתונות?{" "}
-              <Link href="/vendors/join">פרסמו את העסק שלכם באתר</Link>
-            </p>
+            <ul className="links">
+              <li>
+                <a href={BUILD_CONTACT_URL} target="_blank" rel="noopener noreferrer">
+                  <Send />כתבו לי ישירות<small>{CONTACT_EMAIL}</small>
+                </a>
+              </li>
+              <li>
+                <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer"><Globe />לתיק העבודות</a>
+              </li>
+            </ul>
           </div>
         </div>
-      </section>
+      </InView>
 
-      <footer className="hm-footer">
-        <div className="hm-footer-in">
-          <div className="hm-footer-l">
-            <span className="hm-footer-brand">עד החתונה</span>
-            <span>© {new Date().getFullYear()} עד החתונה · עיצוב ופיתוח: באשי קליין</span>
-          </div>
-          <a href="#top" className="hm-footer-up">חזרה למעלה <ArrowUp className="h-4 w-4" /></a>
+      <footer className="foot">
+        <div className="ft-in">
+          <span className="ft-brand"><SealRings />עד החתונה</span>
+          <span>© {new Date().getFullYear()} עד החתונה · עיצוב ופיתוח: באשי קליין</span>
+          <Link href="/vendors/join" className="ft-vendors">ספקי חתונות? פרסמו את העסק שלכם</Link>
+          <a href="#top">חזרה למעלה <ArrowUp /></a>
         </div>
       </footer>
     </main>

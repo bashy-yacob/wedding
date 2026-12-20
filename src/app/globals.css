@@ -699,3 +699,10 @@ main:has(.ad-side-pinned img) {
   object-fit: contain;
   border-radius: 0.85rem;
 }
+
+/* דפי האתר עצמו (שאלות נפוצות, מדיניות, ספקים, דפי האירועים, רקע חי) — בגופן
+   של האתר. דפי הספירה של הזוגות נשארים בגופן של הערכה שלהם. */
+main.site-page {
+  --font-display: var(--font-bona), serif;
+  --serif: var(--font-bona), serif;
+}

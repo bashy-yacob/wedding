@@ -175,7 +175,7 @@ export default function FaqPage() {
       <main
         data-theme="classic"
         data-design="2"
-        className="v2 min-h-screen px-6 py-14"
+        className="v2 min-h-screen px-6 py-14 site-page"
       >
         <script
           type="application/ld+json"

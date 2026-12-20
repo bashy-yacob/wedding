@@ -37,7 +37,7 @@ export default async function VendorPage({ params }: Props) {
   const images = v.image_paths.slice(0, 5);
 
   return (
-    <main data-theme="classic" className="boutique min-h-screen">
+    <main data-theme="classic" className="boutique min-h-screen site-page">
       <SiteHeader current="vendors" />
 
       <div className="vd-page b-container">

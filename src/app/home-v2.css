@@ -1,5 +1,5 @@
 /* דף הבית לפי לוח "עמוד הבית". תחום תחת .hm */
-.hm { background:#faf8f3; color:#26303f; font-family:var(--font-heebo),Heebo,sans-serif; --serif:var(--font-frank),'Frank Ruhl Libre',serif; }
+.hm { background:#faf8f3; color:#26303f; font-family:var(--font-heebo),Heebo,sans-serif; --serif:var(--font-bona),'Bona Nova',serif; }
 .hm a { color:#86663a; }
 .hm * { box-sizing:border-box; }
 .hm-wrap { max-width:1240px; margin:0 auto; }

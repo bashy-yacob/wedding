@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AnimatedEventOrnament, AnimatedRings } from "@/components/AnimatedIcons";
+import { Close, Menu } from "@/components/Ornaments";
 import "./site-header.css";
 
 // ============================================================================
@@ -29,6 +30,7 @@ export function SiteHeader({
   const home = onHome ? "" : "/";
   const links = [
     { href: `${home}#how`, label: "איך זה עובד" },
+    { href: `${home}#occasions`, label: "לכל שמחה" },
     { href: `${home}#themes`, label: "ערכות עיצוב" },
     { href: `${home}#blessings`, label: "קיר ברכות" },
   ];
@@ -52,10 +54,27 @@ export function SiteHeader({
           <Link className="sh-link" href="/vendors" aria-current={current === "vendors" ? "page" : undefined}>
             ספקים
           </Link>
-          <Link className="sh-btn" href={createHref}>
-            יוצרים ספירה
+        </nav>
+        {/* בטלפון: הקישורים בתפריט שנפתח בלחיצה (בלי גלילה לצד) */}
+        <details className="sh-menu">
+          <summary aria-label="תפריט">
+            <Menu className="sh-ic sh-ic-open h-6 w-6" />
+            <Close className="sh-ic sh-ic-close h-6 w-6" />
+          </summary>
+          <nav aria-label="ניווט ראשי בטלפון" className="sh-menu-list">
+          {links.map((l) => (
+            <a key={l.href} className="sh-link" href={l.href}>
+              {l.label}
+            </a>
+          ))}
+          <Link className="sh-link" href="/vendors" aria-current={current === "vendors" ? "page" : undefined}>
+            ספקים
           </Link>
         </nav>
+        </details>
+        <Link className="sh-btn" href={createHref}>
+          יוצרים ספירה
+        </Link>
       </div>
     </header>
   );

@@ -128,7 +128,7 @@ export default async function WallpaperGuidePage({
   };
 
   return (
-    <main data-theme="classic" data-design="2" className="v2 min-h-screen">
+    <main data-theme="classic" data-design="2" className="v2 min-h-screen site-page">
       <WideSideAd placement="wallpaper-side" />
 
       <script
