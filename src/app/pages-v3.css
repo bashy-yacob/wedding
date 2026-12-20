@@ -5,7 +5,7 @@
    ========================================================================== */
 .pg { --serif: var(--font-bona), 'Bona Nova', serif; --accent: #86663a; --gold: #b08d57; --ink: #26303f; --muted: #625e57;
   --paper: #fffdf9; --line: #cbbb9e;
-  background: #faf8f3; color: var(--ink); font-family: var(--font-heebo), sans-serif; min-height: 100vh; }
+  background: #faf8f3; color: var(--ink); font-family: var(--font-heebo), sans-serif; }
 html:has(.pg) { scroll-behavior: smooth; }
 .pg p, .pg h1, .pg h2 { text-wrap: pretty; }
 
