@@ -109,7 +109,7 @@ html:has(.pg) { scroll-behavior: smooth; }
 .pol-sec h2 { margin: 0 0 10px; font: 400 clamp(26px, 3vw, 32px)/1.2 var(--serif); color: var(--accent); }
 .pol-sec p { margin: 0 0 10px; }
 .pol-sec p:last-child { margin-bottom: 0; }
-.pol-sec ul { margin: 0 0 12px; padding: 0 20px 0 0; }
+.pol-sec ul { margin: 0 0 12px; padding: 0 20px 0 0; list-style: disc; }
 .pol-sec li { margin-bottom: 4px; }
 .pol-sec li::marker { color: var(--gold); }
 .pol-sec strong { color: var(--ink); }
