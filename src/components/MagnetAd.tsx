@@ -57,7 +57,7 @@ export function MagnetAdNote({ v2 }: { v2: boolean }) {
 
   return (
     <li
-      className={v2 ? "v2-note v2-note-ad" : "surface-card rounded-2xl p-3"}
+      className={v2 ? "v2-note v2-note-ad" : "surface-card magnet-note-v1 rounded-2xl p-3"}
       aria-label="פרסומת"
       data-empty={empty || undefined}
     >
