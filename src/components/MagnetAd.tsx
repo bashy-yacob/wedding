@@ -61,7 +61,13 @@ export function MagnetAdNote({ v2 }: { v2: boolean }) {
       aria-label="פרסומת"
       data-empty={empty || undefined}
     >
-      <div ref={ref} data-ad-slot={MAGNET_EMBED_KEY} className="magnet-slot" />
+      <div
+        ref={ref}
+        data-ad-slot={MAGNET_EMBED_KEY}
+        className="magnet-slot"
+        // בעיצוב הישן הברכות הן שורות לרוחב: מגבילים רוחב כדי שהמודעה (2:1) לא תהיה ענקית
+        style={v2 ? { width: "100%" } : { width: "100%", maxWidth: 320 }}
+      />
       <MagnetScript />
     </li>
   );
