@@ -544,7 +544,7 @@
 .v2 .v2-seal svg.v2-ornament { color: inherit; }
 
 /* מודעת מגנט בתוך קיר הברכות: בגודל פתק, ישרה ובלי שוליים כבדים */
-.v2-note.v2-note-ad { min-height: 0; padding: 12px; transform: none; justify-content: center; }
+.v2-note.v2-note-ad { min-height: 0; padding: 12px; transform: none; justify-content: center; background: #fffdf9; color: #26303f; }
 .v2-note.v2-note-ad:hover { transform: none; }
 .v2-note-ad .magnet-slot, .magnet-slot { width: 100%; }
 /* בלי מודעה: מעלימים את מסגרת הפתק, אבל לא display:none — לפי מגנט מקום מוסתר לא יקבל מודעה */
