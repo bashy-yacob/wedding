@@ -96,6 +96,10 @@ function useMedia(query: string): boolean {
   return ok;
 }
 
+/** גובה הבאנר עם התווית, ומה שנשמר למעלה (הידר) ולמטה (הכפתורים הצפים) */
+const SKY_HEIGHT = 630;
+const SKY_RESERVED = 190;
+
 /**
  * גורד שחקים 160×600 בשוליים של דף הספירה — רק במסך רחב עם עכבר (1400px+),
  * שבו יש מקום ריק משני צידי התוכן. בטלפון ובמחשב נייד קטן לא נטען בכלל.
@@ -103,8 +107,15 @@ function useMedia(query: string): boolean {
  */
 export function MagnetSkyscraper() {
   const enabled = useMagnetEnabled();
-  // גובה מינימלי כדי שהבאנר לא יעלה על הכפתורים שבתחתית המסך
-  const wide = useMedia("(min-width: 1400px) and (min-height: 800px) and (hover: hover) and (pointer: fine)");
+  const wide = useMedia("(min-width: 1280px) and (min-height: 620px) and (hover: hover) and (pointer: fine)");
+  // במסך נמוך הבאנר מוקטן כדי להיכנס בין ההידר לכפתורים שבתחתית המסך
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const update = () => setScale(Math.min(1, Math.max(0.6, (window.innerHeight - SKY_RESERVED) / SKY_HEIGHT)));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
   const [footerInView, setFooterInView] = useState(false);
   // מי שסגר את הבאנר לא יראה אותו שוב עד סוף הביקור
   const [closed, setClosed] = useState(false);
@@ -139,7 +150,8 @@ export function MagnetSkyscraper() {
         left: 24,
         zIndex: 20,
         width: 160,
-        transform: "translateY(-50%)",
+        transform: `translateY(-50%) scale(${scale})`,
+        transformOrigin: "left center",
         transition: "opacity .3s ease",
         opacity: footerInView ? 0 : 1,
         pointerEvents: footerInView ? "none" : undefined,
