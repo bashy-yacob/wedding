@@ -9,7 +9,7 @@ export function InquiryForm({ vendorId }: { vendorId: string }) {
   if (state.ok) {
     return (
       <div className="vd-form" role="status">
-        <h2 className="b-display">הפנייה נשלחה</h2>
+        <h2>הפנייה נשלחה</h2>
         <p className="vd-ok">תודה! הספק יחזור אליכם בהקדם.</p>
       </div>
     );
@@ -17,7 +17,7 @@ export function InquiryForm({ vendorId }: { vendorId: string }) {
 
   return (
     <form action={action} className="vd-form">
-      <h2 className="b-display">השאירו פרטים</h2>
+      <h2>השאירו פרטים</h2>
       <p className="vd-small" style={{ fontSize: 15 }}>הספק יחזור אליכם בהקדם.</p>
       <input type="hidden" name="vendorId" value={vendorId} />
       <div className="vd-hp" aria-hidden="true">
