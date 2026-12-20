@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
-import "../design-v2.css";
-import { Plus, Rings } from "@/components/Ornaments";
-import { CONTACT_EMAIL, gmailComposeUrl } from "@/lib/contact";
+import "../pages-v3.css";
+import { Rings } from "@/components/Ornaments";
+import { gmailComposeUrl } from "@/lib/contact";
 
 // ============================================================================
 // /faq — שאלות נפוצות. התשובות מבוססות על איך שהאתר עובד בפועל:
@@ -146,11 +146,6 @@ const SECTIONS: { title: string; items: Item[] }[] = [
         q: "אפשר להזמין אתר מותאם אישית?",
         a: "כן. אני בונה אתרים ומערכות בהתאמה אישית בתשלום. אפשר לפנות אליי דרך כפתור יצירת הקשר בתחתית העמוד.",
       },
-      {
-        q: "לא מצאתי תשובה לשאלה שלי",
-        a: "כתבו לי, וצרפו את קישור השיתוף של הספירה אם השאלה עליה.",
-        link: { href: FAQ_CONTACT_URL, label: CONTACT_EMAIL, external: true },
-      },
     ],
   },
 ];
@@ -172,54 +167,53 @@ export default function FaqPage() {
   return (
     <>
       <SiteHeader />
-      <main
-        data-theme="classic"
-        data-design="2"
-        className="v2 min-h-screen px-6 py-14 site-page"
-      >
+      <main className="pg site-page">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
-        <article className="mx-auto max-w-2xl">
-          <Link
-            href="/"
-            className="text-sm text-[var(--muted)] hover:text-[var(--accent)]"
-          >
-            → חזרה לדף הבית
-          </Link>
 
-          <header className="mt-6 mb-10 text-center">
-            <Rings className="mx-auto mb-4 h-10 w-16" />
-            <h1 className="font-display accent-gradient-text text-4xl font-extrabold sm:text-5xl">
-              שאלות נפוצות
-            </h1>
-            <p className="mt-3 text-[var(--muted)]">
-              כל מה שכדאי לדעת על הספירה, העריכה וקיר הברכות.
-            </p>
-          </header>
+        <header className="pg-top">
+          <span className="pg-eyebrow"><i />עזרה<i /></span>
+          <h1>שאלות נפוצות.</h1>
+          <p>כל מה שכדאי לדעת על הספירה, העריכה וקיר הברכות.</p>
+        </header>
 
-          <div className="space-y-10">
-            {SECTIONS.map((section) => (
-              <section
-                key={section.title}
-                aria-labelledby={`faq-${section.title}`}
-              >
-                <h2
-                  id={`faq-${section.title}`}
-                  className="font-display mb-4 text-2xl font-bold text-[var(--accent)]"
-                >
-                  {section.title}
-                </h2>
-                <div className="space-y-3">
+        <div className="pg-sheet faq-sheet">
+          {/* ניווט בין הנושאים: בטור צדדי במחשב, ושורת כפתורים נגללת-מטה בטלפון */}
+          <nav className="faq-nav" aria-label="נושאים">
+            {SECTIONS.map((section, i) => (
+              <a key={section.title} href={`#faq-${i + 1}`}>
+                <span className="faq-num">{i + 1}</span>
+                {section.title}
+              </a>
+            ))}
+          </nav>
+
+          <div className="faq-body">
+            {SECTIONS.map((section, i) => (
+              <section key={section.title} id={`faq-${i + 1}`} aria-labelledby={`faq-h-${i + 1}`}>
+                <h2 id={`faq-h-${i + 1}`}>{section.title}</h2>
+                <div className="faq-list">
                   {section.items.map((item) => (
                     <Question key={item.q} item={item} />
                   ))}
                 </div>
               </section>
             ))}
+
+            <aside className="faq-contact">
+              <Rings className="faq-contact-icon" />
+              <div>
+                <h2>לא מצאתם תשובה?</h2>
+                <p>כתבו לי, וצרפו את קישור השיתוף של הספירה אם השאלה עליה.</p>
+              </div>
+              <a className="pg-btn" href={FAQ_CONTACT_URL} target="_blank" rel="noopener noreferrer">
+                כתבו לי
+              </a>
+            </aside>
           </div>
-        </article>
+        </div>
       </main>
     </>
   );
@@ -233,14 +227,12 @@ function Question({ item }: { item: Item }) {
         href={item.link.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="accent-text font-medium underline-offset-4 hover:underline"
       >
         {item.link.label}
       </a>
     ) : (
       <Link
         href={item.link.href}
-        className="accent-text font-medium underline-offset-4 hover:underline"
       >
         {item.link.label}
       </Link>
@@ -248,13 +240,15 @@ function Question({ item }: { item: Item }) {
   }
 
   return (
-    <details className="surface-card group rounded-2xl p-5 leading-relaxed">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+    <details className="faq-q" name="faq">
+      <summary>
         <span>{item.q}</span>
-        <Plus className="h-5 w-5 shrink-0 text-[var(--accent)] transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" />
+        <i className="faq-pm" aria-hidden="true" />
       </summary>
-      <p className="mt-3 text-[var(--muted)]">{item.a}</p>
-      {link && <p className="mt-2">{link}</p>}
+      <div className="faq-a">
+        <p>{item.a}</p>
+        {link && <p className="faq-link">{link}</p>}
+      </div>
     </details>
   );
 }
