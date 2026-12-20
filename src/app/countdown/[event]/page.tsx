@@ -6,15 +6,9 @@ import { LANDINGS, getLanding } from "@/lib/landings";
 import { HeroDemo } from "@/components/HeroDemo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WallpaperChip } from "@/components/WallpaperChip";
-import {
-  BoutiqueSteps,
-  BoutiqueFeatures,
-  BoutiqueOccasions,
-  BoutiqueFinalCta,
-  BoutiqueFaq,
-  faqJsonLd,
-  type FaqItem,
-} from "@/components/Boutique";
+import { faqJsonLd, type FaqItem } from "@/lib/faq";
+import { DonationCTA } from "@/components/DonationCTA";
+import { THEMES, THEME_KEYS } from "@/lib/themes";
 import {
   EventOrnament,
   Send,
@@ -24,8 +18,11 @@ import {
   Palette,
   Gift,
   ArrowLeft,
+  Pencil,
+  LinkIcon,
+  Monitor,
 } from "@/components/Ornaments";
-import "../../home.css";
+import "../../pages-v3.css";
 
 // שאלות נפוצות לכל דף נחיתה — לפי סוג האירוע (מוצגות וגם כנתונים מובנים).
 function landingFaq(eventType: string): FaqItem[] {
@@ -55,6 +52,12 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+
+const STEPS = [
+  { n: "01", Icon: Pencil, title: "ממלאים פרטים", body: "שם, תאריך (עברי או לועזי), ובוחרים ערכת עיצוב." },
+  { n: "02", Icon: LinkIcon, title: "מקבלים קישור", body: "נוצר קישור ייחודי וקצר לספירה שלכם, בלי הרשמה." },
+  { n: "03", Icon: Send, title: "משתפים בוואטסאפ", body: "כל מי שנכנס רואה את הספירה ויכול לשלוח איחול." },
+];
 
 const FEATURES = [
   { label: "תאריך עברי כראשי", Icon: Calendar },
@@ -138,74 +141,150 @@ export default async function LandingPage({
       eventType: l.eventType,
       color: l.palette?.accent,
     })),
-    { href: "/", eventType: "חתונה" },
+    { href: "/", eventType: "חתונה", color: undefined as string | undefined },
   ];
 
-  // צבעי הדגש של האירוע מעל שפת ה"בוטיק" (ברירת מחדל — הזהב של דף הבית).
+  // צבעי האירוע מעל הפלטה של הדפים החדשים: ink לכפתורים וטקסט קטן (ניגודיות טובה),
+  // accent לעיטורים וקווים, display לכותרות. בלי palette — הזהב של דף הבית.
   const paletteStyle = landing.palette
     ? ({
-        "--accent": landing.palette.accent,
-        "--accent-ink": landing.palette.ink,
-        "--accent-display": landing.palette.display,
+        "--accent": landing.palette.ink,
+        "--gold": landing.palette.accent,
+        "--display": landing.palette.display,
       } as React.CSSProperties)
     : undefined;
 
   return (
-    <main data-theme="classic" className="boutique site-page" style={paletteStyle}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <>
       <WallpaperChip />
       <SiteHeader eventType={landing.eventType} createHref={createHref} />
+      <main className="pg lp site-page" style={paletteStyle}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
-      {/* ------------------------------- Hero ------------------------------- */}
-      <header className="b-hero" id="top">
-
-
-        <div className="b-hero-content b-container">
-          <EventOrnament
-            eventType={landing.eventType}
-            className="reveal b-hero-ornament mx-auto mb-1.5 h-[52px] w-auto"
-          />
-          <div className="reveal b-eyebrow" style={{ animationDelay: "0.05s" }}>
-            {landing.tagline}
-          </div>
-          <h1 className="reveal b-h1-long" style={{ animationDelay: "0.1s" }}>
-            {landing.heading}
-          </h1>
-          <p className="reveal b-intro" style={{ animationDelay: "0.15s" }}>
-            {landing.intro}
-          </p>
-          <div className="reveal" style={{ animationDelay: "0.2s" }}>
-            <Link href={createHref} className="b-btn">
+        <header className="pg-top lp-top" id="top">
+          <EventOrnament eventType={landing.eventType} className="lp-ornament" />
+          <span className="pg-eyebrow"><i />{landing.tagline}<i /></span>
+          <h1>{landing.heading}.</h1>
+          <p>{landing.intro}</p>
+          <div className="lp-cta">
+            <Link href={createHref} className="pg-btn">
               גם אני רוצה ספירה משלי
               <ArrowLeft className="h-5 w-5" />
             </Link>
+            <span className="lp-micro">בחינם · בלי הרשמה · מוכן תוך דקה</span>
           </div>
-          <div className="b-micro">בחינם · בלי הרשמה · מוכן תוך דקה</div>
+        </header>
 
-          <div className="reveal" style={{ animationDelay: "0.3s" }}>
-            <p className="b-sample-label" id="example">
-              כך תיראה הספירה שלכם
-            </p>
-            <HeroDemo
-              eventType={landing.eventType}
-              names={landing.exampleNames}
-              daysAhead={120}
-            />
-          </div>
+        <div className="pg-sheet lp-sheet">
+          <section className="lp-demo" aria-labelledby="example">
+            <p className="lp-demo-label" id="example">כך תיראה הספירה שלכם</p>
+            <HeroDemo eventType={landing.eventType} names={landing.exampleNames} daysAhead={120} />
+          </section>
+
+          <article className="vdl-doc lp-doc">
+            <section id="how">
+              <h2>איך זה עובד</h2>
+              <p className="vdl-sub">שלושה צעדים קטנים, ויש לכם ספירה אישית שכל המשפחה יכולה לפתוח.</p>
+              <ol className="vdl-steps">
+                {STEPS.map((s) => (
+                  <li key={s.n}>
+                    <span className="vdl-step-n">{s.n}</span>
+                    <div>
+                      <h3>
+                        <s.Icon className="lp-step-icon" />
+                        {s.title}
+                      </h3>
+                      <p>{s.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section>
+              <h2>הרבה יותר מספירה לאחור.</h2>
+              <p className="vdl-sub">ספירה שכיף לפתוח שוב ושוב, עם קיר ברכות ומצב מזל טוב חגיגי כשהרגע מגיע.</p>
+              <ul className="lp-features">
+                {FEATURES.map((f) => (
+                  <li key={f.label}>
+                    <f.Icon className="lp-feature-icon" />
+                    {f.label}
+                  </li>
+                ))}
+              </ul>
+              <div className="lp-themes" aria-label="שש ערכות העיצוב">
+                {THEME_KEYS.map((k) => {
+                  const t = THEMES[k];
+                  return (
+                    <div key={k} className="lp-theme" style={{ background: t.bgGradient, color: t.text }}>
+                      <b style={{ color: t.accent }}>120</b>
+                      <span>ימים</span>
+                      <em>{t.label}</em>
+                    </div>
+                  );
+                })}
+              </div>
+              <Link href="/wallpaper" className="lp-wallpaper">
+                <Monitor className="lp-wallpaper-icon" />
+                <span>
+                  <strong>הספירה גם על שולחן העבודה</strong>
+                  מדריך קצר להפוך את הספירה לרקע חי שמתעדכן בזמן אמת.
+                </span>
+                <ArrowLeft className="h-[18px] w-[18px] shrink-0" />
+              </Link>
+            </section>
+          </article>
         </div>
-      </header>
 
-      <BoutiqueSteps firstStepBody="שם, תאריך (עברי או לועזי), ובוחרים ערכת עיצוב." />
-      <BoutiqueFeatures features={FEATURES} />
-      <BoutiqueOccasions occasions={others} />
-      <BoutiqueFaq items={faq} />
-      <BoutiqueFinalCta
-        createHref={createHref}
-        buttonLabel={`צרו ספירה ל${landing.eventType}`}
-      />
-    </main>
+        <section className="lp-occ" id="events">
+          <span className="pg-eyebrow"><i />לא רק ל{landing.eventType}<i /></span>
+          <h2>סופרים למשהו אחר?</h2>
+          <div className="lp-occ-list">
+            {others.map((o) => (
+              <Link
+                key={o.href}
+                href={o.href}
+                className="lp-occ-chip"
+                style={o.color ? ({ "--oc": o.color } as React.CSSProperties) : undefined}
+              >
+                <EventOrnament eventType={o.eventType} className="lp-occ-icon" />
+                ספירה ל{o.eventType}
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="vdl-faq" id="faq">
+          <h2>שאלות נפוצות</h2>
+          <div className="faq-list">
+            {faq.map((f) => (
+              <details key={f.q} className="faq-q" name="lp-faq">
+                <summary>
+                  <span>{f.q}</span>
+                  <i className="faq-pm" aria-hidden="true" />
+                </summary>
+                <div className="faq-a">
+                  <p>{f.a}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="pg-top lp-final">
+          <span className="pg-eyebrow"><i />הגיע הזמן להתחיל לספור<i /></span>
+          <h2>הספירה שלכם מתחילה כאן.</h2>
+          <p>בוחרים תאריך, מוסיפים שמות, ויש לכם ספירה אישית.</p>
+          <Link href={createHref} className="pg-btn">
+            צרו ספירה ל{landing.eventType}
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <DonationCTA />
+        </section>
+      </main>
+    </>
   );
 }
