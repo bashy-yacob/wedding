@@ -308,6 +308,7 @@
 .v2-mini .v2-mazal { font-size: 36px; color: var(--accent); }
 .v2-mini .v2-mazal-burst { width: 120px; }
 .v2-mini .v2-creator-blessing { font-size: 14px; margin-top: 14px; }
+.v2-mini .v2-blessing-in { margin: 12px auto 0; max-width: 32ch; color: var(--muted); overflow-wrap: anywhere; white-space: pre-line; }
 
 /* כפתורי השיתוף המשותפים בשורה אחת */
 .v2-actions > div { flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }

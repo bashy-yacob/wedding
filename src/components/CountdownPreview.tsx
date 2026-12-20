@@ -102,9 +102,10 @@ export function CountdownPreview({
             ) : (
               <p className="py-6 text-sm text-[var(--muted)]">בחרו תאריך כדי לראות את הספירה</p>
             )}
+            {/* הברכה בתוך הכרטיס, כדי שלא תצא החוצה על המעטפה */}
+            {blessing && <p className="v2-creator-blessing v2-blessing-in">{blessing}</p>}
           </div>
         </article>
-        {blessing && <p className="v2-creator-blessing">{blessing}</p>}
         {invitationPreview && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
