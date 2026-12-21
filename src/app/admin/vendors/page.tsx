@@ -110,7 +110,7 @@ export default async function VendorsAdminPage({ searchParams }: { searchParams:
         <StatCard label="ספקים פעילים" value={num(live.length)} sub={`נותרו ${spotsLeft(live.length)} מתוך ${FREE_SPOTS} מקומות חינם`} />
         <StatCard
           label='לחיצות על "אני רוצה להצטרף"'
-          value={isAdminError(signups) ? "—" : num(signups.reduce((a, r) => a + r.clicks, 0))}
+          value={isAdminError(signups) ? "-" : num(signups.reduce((a, r) => a + r.clicks, 0))}
           sub={
             isAdminError(signups)
               ? "לא נטען"

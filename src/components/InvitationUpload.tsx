@@ -35,7 +35,7 @@ export function InvitationUpload({ onChange, previewUrl }: InvitationUploadProps
     }
     if (file.size > MAX_SOURCE_BYTES) {
       setStatus("error");
-      setError("הקובץ גדול מדי — עד 20MB.");
+      setError("הקובץ גדול מדי. הגודל המרבי הוא 20MB.");
       return;
     }
 

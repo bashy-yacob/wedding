@@ -95,8 +95,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(baseUrl),
     title: {
-      default: "עד החתונה — ספירה לאחור לחתונה עם תאריך עברי",
-      template: "%s — עד החתונה",
+      default: "עד החתונה | ספירה לאחור לחתונה עם תאריך עברי",
+      template: "%s | עד החתונה",
     },
     description: SITE_DESCRIPTION,
     applicationName: "עד החתונה",
@@ -125,14 +125,14 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       siteName: "עד החתונה",
-      title: "עד החתונה — ספירה לאחור לחתונה",
+      title: "עד החתונה | ספירה לאחור לחתונה",
       description: "ספירה אישית לחתונה עם תאריך עברי וקישור לשיתוף.",
       type: "website",
       locale: "he_IL",
     },
     twitter: {
       card: "summary_large_image",
-      title: "עד החתונה — ספירה לאחור לחתונה",
+      title: "עד החתונה | ספירה לאחור לחתונה",
       description: "ספירה אישית לחתונה עם תאריך עברי וקישור לשיתוף.",
     },
   };

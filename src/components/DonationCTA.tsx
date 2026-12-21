@@ -9,7 +9,7 @@ export function DonationCTA() {
   return (
     <div className="mt-12 text-center">
       <p className="flex items-center justify-center gap-1.5 text-sm text-[var(--muted)] mb-3">
-        נהניתם? המוצר חינמי — אפשר לתמוך בנו
+        נהניתם? המוצר חינמי, ואפשר לתמוך בנו
         <Heart className="h-4 w-4 text-[var(--accent)]" />
       </p>
       <a
