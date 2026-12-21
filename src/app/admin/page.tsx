@@ -17,6 +17,8 @@ import { trafficConfigured } from "@/lib/traffic";
 import { toHebrewDateString } from "@/lib/hebcal";
 import { groupEventTypes } from "@/lib/event-categories";
 import { Warning } from "@/components/Ornaments";
+import { buildWeeks } from "@/lib/weekly";
+import { WeeklySection } from "./WeeklySection";
 import { BarList, ErrorBox, LineChart, PageHeader, RangePicker, Section, StatCard } from "./_ui";
 
 // ============================================================================
@@ -39,9 +41,10 @@ export default async function OverviewPage({
   const days = parseDays(daysParam);
 
   const [activity, views, ads, site, facets, purge] = await Promise.all([
-    getDailyActivity(days),
-    getPageViews(days),
-    getAdStats(Math.min(days * 2, 366)),
+    // לפחות 60 יום אחורה, בשביל ההשוואה בין השבועות (בלי קשר לטווח הנבחר)
+    getDailyActivity(Math.max(days, 30)),
+    getPageViews(Math.max(days, 30)),
+    getAdStats(Math.min(Math.max(days * 2, 60), 366)),
     getSiteStats(),
     getCountdownFacets(),
     getPurgeStatus(),
@@ -71,6 +74,8 @@ export default async function OverviewPage({
   const adRows = isAdminError(ads) ? [] : ads;
   const clicks = sumByDays(adRows, current, (r) => r.clicks);
   const prevClicks = sumByDays(adRows, previous, (r) => r.clicks);
+
+  const weeks = buildWeeks({ views: pv, activity: act, ads: adRows }, 6);
 
   const purgeProblem =
     !isAdminError(purge) &&
@@ -146,6 +151,8 @@ export default async function OverviewPage({
           sub={`${num(clicks)} לחיצות`}
         />
       </div>
+
+      <WeeklySection weeks={weeks} />
 
       {days > 1 && (
         <Section

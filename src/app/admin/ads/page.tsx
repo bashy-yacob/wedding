@@ -3,14 +3,17 @@ import { isAdmin } from "@/lib/admin-auth";
 import {
   getAdHours,
   getAdStats,
+  getPageViews,
   getRecentClicks,
   isAdminError,
   type AdStatRow,
+  type PageViewRow,
 } from "@/lib/admin-data";
 import {
   formatDayMonth,
   formatShortDay,
   num,
+  ratePct,
   parseDays,
   parsePeriod,
   pctChange,
@@ -31,7 +34,8 @@ import {
   summarizeCampaigns,
 } from "@/lib/ad-slots";
 import { Download } from "@/components/Ornaments";
-import { BarChart, ErrorBox, PageHeader, PeriodPicker, Section, StatCard } from "../_ui";
+import { slotRate } from "@/lib/weekly";
+import { BarChart, ChangeShort, ErrorBox, PageHeader, PeriodPicker, Section, StatCard } from "../_ui";
 
 // ============================================================================
 // /admin/ads — לחיצות על באנרים של איזיקליק ושל מגנט: לפי רשת, לפי מיקום,
@@ -67,10 +71,11 @@ export default async function AdsPage({
   const thisMonth = todayInIsrael().slice(0, 7);
   const hoursDays = period.month ? (period.month === thisMonth ? period.days.length : null) : days;
 
-  const [stats, hours, recent] = await Promise.all([
+  const [stats, hours, recent, views] = await Promise.all([
     getAdStats(period.fetchDays),
     hoursDays ? getAdHours(hoursDays) : Promise.resolve(null),
     getRecentClicks(100),
+    getPageViews(period.fetchDays),
   ]);
 
   const exportHref = `/admin/ads/export?${new URLSearchParams({ ...periodParam, ...(slot ? { slot } : {}) })}`;
@@ -91,7 +96,7 @@ export default async function AdsPage({
       {isAdminError(stats) ? (
         <ErrorBox error={stats.error} hint={HINT} />
       ) : (
-        <AdsBody stats={stats} period={period} periodParam={periodParam} slot={slot} />
+        <AdsBody stats={stats} views={isAdminError(views) ? [] : views} period={period} periodParam={periodParam} slot={slot} />
       )}
 
       {hours ? (
@@ -143,11 +148,13 @@ export default async function AdsPage({
 
 function AdsBody({
   stats,
+  views,
   period,
   periodParam,
   slot,
 }: {
   stats: AdStatRow[];
+  views: PageViewRow[];
   period: Period;
   periodParam: Record<string, string>;
   slot?: string;
@@ -216,6 +223,7 @@ function AdsBody({
           const mine = stats.filter((r) => r.slot === loc);
           const cur = sumByDays(mine, current, (r) => r.clicks);
           const prev = sumByDays(mine, previous, (r) => r.clicks);
+          const rate = slotRate(loc, stats, views, current);
           const active = slot === loc;
           return (
             <Link
@@ -235,6 +243,11 @@ function AdsBody({
                 <span className="text-[var(--adm-muted)]"> · </span>
                 <ChangeShort pct={pctChange(cur, prev)} />
               </p>
+              {rate !== null && (
+                <p className="mt-0.5 text-[13px] text-[var(--adm-muted)]">
+                  <b className="tabular-nums text-[var(--text)]">{ratePct(rate)}</b> מהכניסות לדף
+                </p>
+              )}
             </Link>
           );
         })}
@@ -391,16 +404,6 @@ function HoursSection({
         </p>
       )}
     </Section>
-  );
-}
-
-function ChangeShort({ pct }: { pct: number | null }) {
-  if (pct === null) return <span className="text-[var(--adm-muted)]">חדש</span>;
-  if (pct === 0) return <span className="text-[var(--adm-muted)]">ללא שינוי</span>;
-  return (
-    <span className={pct > 0 ? "text-[var(--adm-ok)]" : "text-[var(--adm-danger)]"}>
-      <span aria-hidden>{pct > 0 ? "▲" : "▼"}</span> {Math.abs(pct)}%
-    </span>
   );
 }
 
