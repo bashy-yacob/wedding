@@ -95,7 +95,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(baseUrl),
     title: {
-      default: "עד החתונה — ספירה לאחור לחתונה",
+      default: "עד החתונה — ספירה לאחור לחתונה עם תאריך עברי",
       template: "%s — עד החתונה",
     },
     description: SITE_DESCRIPTION,
