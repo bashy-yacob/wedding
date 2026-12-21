@@ -114,7 +114,7 @@ export default async function LandingPage({
   const baseUrl = await getBaseUrl();
   const createHref = `/create?event=${encodeURIComponent(landing.eventType)}`;
 
-  const faq = landingFaq(landing.eventType);
+  const faq = [...(landing.faq ?? []), ...landingFaq(landing.eventType)];
 
   // נתונים מובנים (JSON-LD) — מסבירים לגוגל שזה כלי חינמי ייעודי לאירוע,
   // ומצרפים את השאלות הנפוצות שבעמוד.
@@ -189,6 +189,13 @@ export default async function LandingPage({
           </section>
 
           <article className="vdl-doc lp-doc">
+            {landing.about && (
+              <section id="about">
+                <h2>הציפייה היא חלק מהשמחה</h2>
+                <p className="vdl-sub">{landing.about}</p>
+              </section>
+            )}
+
             <section id="how">
               <h2>איך זה עובד</h2>
               <p className="vdl-sub">שלושה צעדים קטנים, ויש לכם ספירה אישית שכל המשפחה יכולה לפתוח.</p>
