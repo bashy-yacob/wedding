@@ -4,6 +4,8 @@ import { Rings, Monitor, Download, LinkIcon, Check } from "@/components/Ornament
 import { WallpaperLinkBox } from "./WallpaperLinkBox";
 import "../design-v2.css";
 import { WideSideAd } from "@/components/WideSideAd";
+import { getBaseUrl } from "@/lib/url";
+import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 
 export const metadata: Metadata = {
   title: "הספירה על שולחן העבודה",
@@ -114,17 +116,23 @@ export default async function WallpaperGuidePage({
   searchParams: Promise<{ c?: string }>;
 }) {
   const { c } = await searchParams;
+  const baseUrl = await getBaseUrl();
 
   // נתונים מובנים (JSON-LD) מסוג FAQPage — עוזרים לגוגל להבין שהעמוד עונה
   // על שאלות נפוצות סביב הפיכת הספירה לרקע חי.
   const faqJsonLd = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQ.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
+    "@graph": [
+      breadcrumbJsonLd(baseUrl, [{ name: "הספירה על שולחן העבודה", path: "/wallpaper" }]),
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQ.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
   };
 
   return (

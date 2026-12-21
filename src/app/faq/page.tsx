@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getBaseUrl } from "@/lib/url";
+import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import "../pages-v3.css";
 import { Rings } from "@/components/Ornaments";
 import { MagnetSquare } from "@/components/MagnetAd";
@@ -151,18 +153,24 @@ const SECTIONS: { title: string; items: Item[] }[] = [
   },
 ];
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const baseUrl = await getBaseUrl();
   // נתונים מובנים (JSON-LD) מסוג FAQPage — עוזרים לגוגל להציג את התשובות.
   const faqJsonLd = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: SECTIONS.flatMap((s) =>
-      s.items.map((item) => ({
-        "@type": "Question",
-        name: item.q,
-        acceptedAnswer: { "@type": "Answer", text: item.a },
-      })),
-    ),
+    "@graph": [
+      breadcrumbJsonLd(baseUrl, [{ name: "שאלות נפוצות", path: "/faq" }]),
+      {
+        "@type": "FAQPage",
+        mainEntity: SECTIONS.flatMap((s) =>
+          s.items.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: { "@type": "Answer", text: item.a },
+          })),
+        ),
+      },
+    ],
   };
 
   return (

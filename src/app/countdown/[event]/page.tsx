@@ -7,6 +7,7 @@ import { HeroDemo } from "@/components/HeroDemo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { faqJsonLd, type FaqItem } from "@/lib/faq";
+import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import { DonationCTA } from "@/components/DonationCTA";
 import { THEMES, THEME_KEYS } from "@/lib/themes";
 import {
@@ -131,6 +132,9 @@ export default async function LandingPage({
         offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
       },
       faqJsonLd(faq),
+      breadcrumbJsonLd(baseUrl, [
+        { name: landing.heading, path: `/countdown/${landing.slug}` },
+      ]),
     ],
   };
 
