@@ -5,7 +5,7 @@ import { OgRtlText } from "@/lib/OgRtlText";
 
 // תמונת שיתוף לדף הבית — מה שמופיע כשמשתפים את הלינק הראשי בוואטסאפ.
 export const runtime = "edge";
-export const alt = "עד החתונה — ספירה לאחור לחתונה";
+export const alt = "עד החתונה | ספירה לאחור לחתונה";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

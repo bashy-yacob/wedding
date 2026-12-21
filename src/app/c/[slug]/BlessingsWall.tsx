@@ -230,7 +230,7 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
 
       {blessings.length === 0 ? (
         <p className="flex items-center justify-center gap-1.5 text-center text-[var(--muted)]">
-          עדיין אין ברכות — היו הראשונים לאחל!
+          עדיין אין ברכות, היו הראשונים לאחל!
           <Heart className="h-4 w-4 text-[var(--accent)]" />
         </p>
       ) : (
@@ -293,7 +293,7 @@ export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProp
                       {b.message}
                     </p>
                     <p className={v2 ? "v2-note-by" : "text-sm font-semibold text-[var(--text)]"}>
-                      {v2 ? "" : "— "}{b.author_name}
+                      {v2 ? "" : "- "}{b.author_name}
                     </p>
                   </>
                 )}

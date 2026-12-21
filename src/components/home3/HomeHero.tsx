@@ -65,7 +65,7 @@ export function HomeHero() {
           <span className="eyebrow r"><i className="ln" />ספירה אישית לכל חתונה<i className="ln" /></span>
           <h1 className="h1 r" style={{ animationDelay: ".12s" }}>
             <span className="small">עד</span>{" "}החתונה
-            <span className="sr-only"> — ספירה לאחור לחתונה</span>
+            <span className="sr-only">: ספירה לאחור לחתונה</span>
           </h1>
           <p className="lead r" style={{ animationDelay: ".26s" }}>
             השמות שלכם, תאריך עברי בראש הדף וקישור ייחודי שמשתפים בוואטסאפ.

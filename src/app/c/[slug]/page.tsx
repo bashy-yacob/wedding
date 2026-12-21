@@ -76,13 +76,13 @@ export async function generateMetadata({
     description,
     ...noindex,
     openGraph: {
-      title: `${title} — עד החתונה`,
+      title: `${title} | עד החתונה`,
       description,
       url: `${baseUrl}/c/${slug}`,
       type: "website",
       locale: "he_IL",
     },
-    twitter: { card: "summary_large_image", title: `${title} — עד החתונה`, description },
+    twitter: { card: "summary_large_image", title: `${title} | עד החתונה`, description },
   };
 }
 

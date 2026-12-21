@@ -7,7 +7,7 @@ import { OgRtlText } from "@/lib/OgRtlText";
 // תמונת שיתוף לכל דף נחיתה — עם עיטור, צבע וכותרת של האירוע עצמו, כך ששיתוף
 // דף בר המצווה בוואטסאפ לא מציג טבעות ו"עד החתונה".
 export const runtime = "edge";
-export const alt = "ספירה לאחור לאירוע — עד החתונה";
+export const alt = "ספירה לאחור לאירוע | עד החתונה";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

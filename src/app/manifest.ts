@@ -4,7 +4,7 @@ import { SITE_DESCRIPTION } from "@/lib/site";
 // Web App Manifest — מאפשר התקנה כאפליקציה במובייל ומשפר חיווי בגוגל.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "עד החתונה — ספירה לאחור לחתונה",
+    name: "עד החתונה | ספירה לאחור לחתונה",
     short_name: "עד החתונה",
     description: SITE_DESCRIPTION,
     start_url: "/",
