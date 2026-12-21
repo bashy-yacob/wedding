@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { getPublicVendors } from "@/lib/vendors-data";
 import { LAUNCH_OFFER, LAUNCH_PRICE_LINE, spotsLeft } from "@/lib/vendors";
 import { VendorsGrid } from "./VendorsGrid";
+import { getBaseUrl } from "@/lib/url";
+import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import "./vendors.css";
 import "../pages-v3.css";
 
@@ -24,11 +26,20 @@ export const metadata: Metadata = {
 export default async function VendorsPage() {
   const vendors = await getPublicVendors();
   const left = spotsLeft(vendors.length);
+  const baseUrl = await getBaseUrl();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    ...breadcrumbJsonLd(baseUrl, [{ name: "ספקים לחתונה", path: "/vendors" }]),
+  };
 
   return (
     <>
       <SiteHeader current="vendors" />
       <main className="pg vd-scope site-page">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <header className="pg-top">
           <span className="pg-eyebrow"><i />ספקים מומלצים<i /></span>
           <h1>ספקים לחתונה.</h1>
