@@ -145,6 +145,17 @@ export function Change({ pct }: { pct: number | null }) {
   );
 }
 
+/** שינוי בקצרה, לטבלאות ולכרטיסים קטנים. */
+export function ChangeShort({ pct }: { pct: number | null }) {
+  if (pct === null) return <span className="text-[var(--adm-muted)]">חדש</span>;
+  if (pct === 0) return <span className="text-[var(--adm-muted)]">ללא שינוי</span>;
+  return (
+    <span className={pct > 0 ? "text-[var(--adm-ok)]" : "text-[var(--adm-danger)]"}>
+      <span aria-hidden>{pct > 0 ? "▲" : "▼"}</span> {Math.abs(pct)}%
+    </span>
+  );
+}
+
 export function StatCard({
   label,
   value,
