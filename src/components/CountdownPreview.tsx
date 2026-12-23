@@ -9,6 +9,7 @@ import "@/app/design-v2.css";
 import "@/app/painted-themes.css";
 import "@/app/light-themes.css";
 import { customThemeVars, isPaintedTheme, type ThemeKey, type FontKey } from "@/lib/themes";
+import { ColorNames } from "@/components/ColorNames";
 
 interface CountdownPreviewProps {
   eventType: string;
@@ -78,7 +79,7 @@ export function CountdownPreview({
           </div>
           <div className="v2-inner">
             <span className="v2-eyebrow">הספירה ל{eventType || "חתונה"} של</span>
-            <p className="v2-names">{displayNames || "השמות שלכם"}</p>
+            <p className="v2-names"><ColorNames theme={theme}>{displayNames || "השמות שלכם"}</ColorNames></p>
             {valid && state ? (
               <>
                 {r ? (

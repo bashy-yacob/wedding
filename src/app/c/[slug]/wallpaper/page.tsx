@@ -12,6 +12,7 @@ import { customThemeVars, isPaintedTheme } from "@/lib/themes";
 import { CardFit } from "../CardFit";
 import { cardFitScript } from "../card-fit";
 import "../../../design-v2.css";
+import { ColorNames } from "@/components/ColorNames";
 
 async function getCountdown(slug: string): Promise<Countdown | null> {
   try {
@@ -67,7 +68,7 @@ export default async function WallpaperCountdownPage({
         </div>
         <div className="v2-inner">
           <span className="v2-eyebrow">הספירה ל{eventType} של</span>
-          <h1 className="v2-names">{countdown.display_names}</h1>
+          <h1 className="v2-names"><ColorNames theme={countdown.theme}>{countdown.display_names}</ColorNames></h1>
           <CountdownClient
             weddingDate={countdown.wedding_date}
             weddingTime={countdown.wedding_time}

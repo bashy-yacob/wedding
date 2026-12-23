@@ -28,6 +28,7 @@ import { ENVELOPE_IMAGES, envelopeGateScript } from "./envelope-shared";
 import { CardFit } from "./CardFit";
 import { cardFitScript } from "./card-fit";
 import "../../design-v2.css";
+import { ColorNames } from "@/components/ColorNames";
 
 function ChevronDown() {
   return (
@@ -160,7 +161,7 @@ export function PageV2({
 
           <div className="v2-inner">
             <span className="v2-eyebrow">הספירה ל{eventType} של</span>
-            <h1 className="v2-names">{countdown.display_names}</h1>
+            <h1 className="v2-names"><ColorNames theme={countdown.theme}>{countdown.display_names}</ColorNames></h1>
 
             <CountdownClient
               weddingDate={countdown.wedding_date}
