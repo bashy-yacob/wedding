@@ -121,14 +121,14 @@ export const THEMES: Record<ThemeKey, Theme> = {
   // ---- הערכות הקלילות, לכל אירוע (light-themes.css). פתוחות לכולם ----
   retro: {
     key: "retro",
-    label: "טרקוטה",
+    label: "קשת",
     painted: true,
-    bg: "#fbf5ea",
-    bgGradient: "linear-gradient(135deg, #efc3aa 0%, #fbf5ea 45%, #e6b45c 100%)",
-    surface: "#fffdf8",
-    text: "#46291c",
-    muted: "#75553f",
-    accent: "#a5482c",
+    bg: "#f6ecd9",
+    bgGradient: "linear-gradient(160deg, #fffaf0 0%, #f0cf8c 100%)",
+    surface: "#fffaf0",
+    text: "#3f2a1c",
+    muted: "#6e5340",
+    accent: "#a84a1c",
   },
   waves: {
     key: "waves",
@@ -165,14 +165,14 @@ export const THEMES: Record<ThemeKey, Theme> = {
   },
   ink: {
     key: "ink",
-    label: "דיו",
+    label: "שחור לבן",
     painted: true,
     bg: "#ffffff",
-    bgGradient: "linear-gradient(160deg, #ffffff 0%, #d4d5d8 100%)",
+    bgGradient: "linear-gradient(160deg, #ffffff 0%, #ededed 100%)",
     surface: "#ffffff",
-    text: "#121316",
-    muted: "#45474c",
-    accent: "#121316",
+    text: "#111111",
+    muted: "#4a4a4a",
+    accent: "#111111",
   },
   // ---- הערכות המצוירות (painted-themes.css). רק בעיצוב גרסה 2 ----
   wreath: {

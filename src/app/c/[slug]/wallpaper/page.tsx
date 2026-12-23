@@ -93,7 +93,7 @@ export default async function WallpaperCountdownPage({
       return (
         <main data-theme={countdown.theme} data-design="2" data-painted style={customStyle} className="v2 h-screen overflow-hidden">
           <section className="v2-hero v2-wall-hero">
-            <PaintedBackdrop {...date} />
+            <PaintedBackdrop {...date} hebrewDate={hebrewDate} showGregorian={countdown.show_gregorian} />
             <PaintedStage {...date}>{card}</PaintedStage>
             <script dangerouslySetInnerHTML={{ __html: cardFitScript }} />
             <CardFit />

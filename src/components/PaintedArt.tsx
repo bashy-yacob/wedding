@@ -9,8 +9,11 @@ import "@/app/light-themes.css";
 
 type EventDate = { theme: string; weddingDate: string; weddingTime: string | null };
 
+/** "י״ח באייר תשפ״ז" בלי ניקוד, עם נקודה בין המילים */
+const spaced = (hebrewDate: string) => hebrewDate.replace(/[\u0591-\u05bd\u05bf-\u05c7]/g, "").split(" ").join(" · ");
+
 /** הרקע והפינות של המסך הראשון. */
-export function PaintedBackdrop({ theme, weddingDate, weddingTime }: EventDate) {
+export function PaintedBackdrop({ theme, weddingDate, weddingTime, hebrewDate, showGregorian }: EventDate & { hebrewDate: string; showGregorian: boolean }) {
   if (!isPaintedTheme(theme)) return null;
   return (
     <>
@@ -19,7 +22,15 @@ export function PaintedBackdrop({ theme, weddingDate, weddingTime }: EventDate) 
           <PaintedLive weddingDate={weddingDate} weddingTime={weddingTime} initial={daysLeft(weddingDate, weddingTime)} />
         )}
       </div>
-      <div className="pt-corner" aria-hidden="true" />
+      <div className="pt-corner" aria-hidden="true">
+        {theme === "ink" && (
+          <div className="pt-ink">
+            <span className="ink-side">הזמנה</span>
+            <span className="ink-heb">{spaced(hebrewDate)}</span>
+            {showGregorian && <span className="ink-greg" dir="ltr">{weddingDate.split("-").reverse().join(" · ")}</span>}
+          </div>
+        )}
+      </div>
     </>
   );
 }
