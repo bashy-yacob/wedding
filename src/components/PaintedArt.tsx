@@ -15,8 +15,8 @@ export function PaintedBackdrop({ theme, weddingDate, weddingTime }: EventDate) 
   return (
     <>
       <div className="pt-bg" aria-hidden="true">
-        {(theme === "ink" || theme === "dusk") && (
-          <PaintedLive weddingDate={weddingDate} weddingTime={weddingTime} initial={daysLeft(weddingDate, weddingTime)} number={theme === "ink"} />
+        {theme === "dusk" && (
+          <PaintedLive weddingDate={weddingDate} weddingTime={weddingTime} initial={daysLeft(weddingDate, weddingTime)} />
         )}
       </div>
       <div className="pt-corner" aria-hidden="true" />

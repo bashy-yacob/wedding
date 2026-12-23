@@ -5,13 +5,12 @@ import { daysLeft, sunPosition } from "@/lib/painted-days";
 
 /**
  * מעדכן את הציור כשעובר יום, גם אם הדף נשאר פתוח (רקע שולחן עבודה פתוח ימים שלמים):
- * המספר הגדול של "שחור לבן" והשמש של "שקיעה".
+ * השמש של "שקיעה".
  */
-export function PaintedLive({ weddingDate, weddingTime, initial, number }: {
+export function PaintedLive({ weddingDate, weddingTime, initial }: {
   weddingDate: string;
   weddingTime: string | null;
   initial: number | null;
-  number: boolean;
 }) {
   const [days, setDays] = useState(initial);
   const ref = useRef<HTMLSpanElement>(null);
@@ -28,5 +27,5 @@ export function PaintedLive({ weddingDate, weddingTime, initial, number }: {
     stage?.style.setProperty("--sun", sunPosition(days));
   }, [days]);
 
-  return <span ref={ref} className="pt-days">{number ? days : null}</span>;
+  return <span ref={ref} hidden />;
 }
