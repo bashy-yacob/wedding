@@ -1,5 +1,5 @@
 // רישום ערכות העיצוב. המפתחות חייבים להישאר מסונכרנים עם ה-whitelist
-// ב-supabase/migrations/0001_init.sql (constraint theme_whitelist).
+// ב-supabase/migrations/0026_painted_themes.sql (constraint theme_whitelist).
 //
 // כל מפתח הוא *שפת עיצוב* שלמה ונפרדת — לא רק החלפת צבעים. הפריסה, הטיפוגרפיה,
 // הרקע, צורת הספרות והעיטורים שונים לחלוטין בין הערכות, וכולם מוגדרים ב-globals.css
@@ -20,11 +20,22 @@ export type ThemeKey =
   | "olive"
   | "blush"
   | "royal"
-  | "midnight";
+  | "midnight"
+  | "wreath"
+  | "emerald"
+  | "bloom"
+  | "washes"
+  | "marble"
+  | "dusk"
+  | "pearl";
 
 export interface Theme {
   key: ThemeKey;
   label: string; // שם לתצוגה בבורר העיצוב
+  /** ערכה מצוירת: עם תמונות, ורק בעיצוב גרסה 2 */
+  painted?: boolean;
+  /** שייכת לשדרוג: אפשר להציץ בטופס, אי אפשר לשמור */
+  premium?: boolean;
   // הצבעים העיקריים — משמשים את ה-OG image ואת התצוגה המקדימה בבורר
   bg: string;
   bgGradient: string;
@@ -102,9 +113,113 @@ export const THEMES: Record<ThemeKey, Theme> = {
     muted: "#9aa3c8",
     accent: "#e8c878",
   },
+  // ---- הערכות המצוירות (painted-themes.css). רק בעיצוב גרסה 2 ----
+  wreath: {
+    key: "wreath",
+    label: "זר",
+    painted: true,
+    bg: "#fbf9f3",
+    bgGradient: "linear-gradient(160deg, #fbf9f3 0%, #e9ecdc 100%)",
+    surface: "#fffefb",
+    text: "#2e3326",
+    muted: "#5b6251",
+    accent: "#5f6b4e",
+  },
+  emerald: {
+    key: "emerald",
+    label: "אמרלד",
+    painted: true,
+    premium: true,
+    bg: "#04261a",
+    bgGradient: "linear-gradient(160deg, #0a3d2a 0%, #04261a 100%)",
+    surface: "#06301f",
+    text: "#f3ead2",
+    muted: "#cfc7a6",
+    accent: "#e6c478",
+  },
+  bloom: {
+    key: "bloom",
+    label: "פרחים",
+    painted: true,
+    premium: true,
+    bg: "#fffdfb",
+    bgGradient: "linear-gradient(160deg, #fffdfb 0%, #f7d9d0 100%)",
+    surface: "#ffffff",
+    text: "#4a1c33",
+    muted: "#705663",
+    accent: "#7a2c45",
+  },
+  washes: {
+    key: "washes",
+    label: "כתמי מים",
+    painted: true,
+    premium: true,
+    bg: "#ffffff",
+    bgGradient: "linear-gradient(135deg, #ffe3c9 0%, #ffffff 45%, #cfdcf7 100%)",
+    surface: "#ffffff",
+    text: "#2b3352",
+    muted: "#434a61",
+    accent: "#3a4f80",
+  },
+  marble: {
+    key: "marble",
+    label: "שיש לבן",
+    painted: true,
+    premium: true,
+    bg: "#f6f5f3",
+    bgGradient: "linear-gradient(160deg, #ffffff 0%, #ebe6da 100%)",
+    surface: "#ffffff",
+    text: "#26231f",
+    muted: "#57534c",
+    accent: "#7b5413",
+  },
+  dusk: {
+    key: "dusk",
+    label: "שקיעה",
+    painted: true,
+    premium: true,
+    bg: "#fff4ea",
+    bgGradient: "linear-gradient(180deg, #d9b3d6 0%, #ffcfa8 100%)",
+    surface: "#fffaf4",
+    text: "#551d43",
+    muted: "#6b3a52",
+    accent: "#8c2c50",
+  },
+  pearl: {
+    key: "pearl",
+    label: "פנינה",
+    painted: true,
+    premium: true,
+    bg: "#f6f0ee",
+    bgGradient: "linear-gradient(160deg, #fdf9f8 0%, #e6dadb 100%)",
+    surface: "#fffcfb",
+    text: "#43313c",
+    muted: "#66575f",
+    accent: "#6d5364",
+  },
 };
 
 export const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
+
+/** שש הערכות המקוריות, בלי הערכות המצוירות. */
+export const ORIGINAL_THEME_KEYS = THEME_KEYS.filter((k) => !THEMES[k].painted);
+/** כל מה שפתוח לכולם. */
+export const FREE_THEME_KEYS = THEME_KEYS.filter((k) => !THEMES[k].premium);
+/** הערכות ששייכות לשדרוג. */
+export const PREMIUM_THEME_KEYS = THEME_KEYS.filter((k) => THEMES[k].premium);
+
+export function isPaintedTheme(key: string): boolean {
+  return isThemeKey(key) && Boolean(THEMES[key].painted);
+}
+
+/**
+ * האם מותר לשמור את הערכה. ערכת שדרוג נשמרת רק אם היא כבר הערכה של הספירה
+ * (כלומר, הספירה שודרגה), כדי שעריכת פרטים לא תוריד אותה.
+ */
+export function canSaveTheme(theme: string, currentTheme?: string | null): boolean {
+  if (!isThemeKey(theme)) return false;
+  return !THEMES[theme].premium || theme === currentTheme;
+}
 
 export const DEFAULT_THEME: ThemeKey = "classic";
 
@@ -114,7 +229,7 @@ export function getTheme(key: string | null | undefined): Theme {
 }
 
 export function isThemeKey(value: unknown): value is ThemeKey {
-  return typeof value === "string" && value in THEMES;
+  return typeof value === "string" && Object.hasOwn(THEMES, value);
 }
 
 // ============================================================================
@@ -156,7 +271,7 @@ export function isFontKey(value: unknown): value is FontKey {
 }
 
 // צבעי דגש מוצעים — נגזרים מ-accent של ששת העיצובים, לשימוש חוזר ב"חלקים הקיימים".
-export const ACCENT_PRESETS: string[] = THEME_KEYS.map((k) => THEMES[k].accent);
+export const ACCENT_PRESETS: string[] = ORIGINAL_THEME_KEYS.map((k) => THEMES[k].accent);
 
 // קוד צבע hex תקין בן 6 ספרות (#rrggbb).
 export const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;

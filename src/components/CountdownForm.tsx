@@ -16,7 +16,10 @@ import { CampaignFields } from "@/components/CampaignTracker";
 import {
   DEFAULT_THEME,
   THEMES,
-  THEME_KEYS,
+  FREE_THEME_KEYS,
+  ORIGINAL_THEME_KEYS,
+  PREMIUM_THEME_KEYS,
+  canSaveTheme,
   type ThemeKey,
   type FontKey,
 } from "@/lib/themes";
@@ -125,6 +128,15 @@ export function CountdownForm({
   );
 
   const [theme, setTheme] = useState<ThemeKey>(initial?.theme ?? DEFAULT_THEME);
+  // ערכת שדרוג אפשר רק להציץ בה: בשמירה נשלחת הערכה הפתוחה האחרונה שנבחרה
+  const [savedTheme, setSavedTheme] = useState<ThemeKey>(initial?.theme ?? DEFAULT_THEME);
+  const pickTheme = (key: ThemeKey) => {
+    setTheme(key);
+    if (canSaveTheme(key, initial?.theme)) setSavedTheme(key);
+  };
+  const peeking = theme !== savedTheme;
+  // הערכות המצוירות קיימות רק בעיצוב החדש
+  const newDesign = (initial?.designVersion ?? 2) === 2;
   // התאמה אישית מעל עיצוב הבסיס (null = ערכי הבסיס)
   const [accentColor, setAccentColor] = useState<string | null>(
     initial?.accentColor ?? null,
@@ -341,15 +353,35 @@ export function CountdownForm({
             <StepHead n={2} title="מעצבים" sub="בוחרים ערכה, והתצוגה מתעדכנת" />
 
             <div className="cf-field">
-              <div className="cf-themes" role="group" aria-label="ערכת עיצוב">
-                {THEME_KEYS.map((key) => (
-                  <button key={key} type="button" className="cf-th" aria-pressed={theme === key} onClick={() => setTheme(key)}>
+              <div className={`cf-themes${newDesign ? " cf-themes-free" : ""}`} role="group" aria-label="ערכת עיצוב">
+                {(newDesign ? FREE_THEME_KEYS : ORIGINAL_THEME_KEYS).map((key) => (
+                  <button key={key} type="button" className="cf-th" aria-pressed={theme === key} onClick={() => pickTheme(key)}>
                     <span className={`cf-sw cf-sw-${key}`} aria-hidden="true">א</span>
                     {THEMES[key].label}
                   </button>
                 ))}
               </div>
-              <input type="hidden" name="theme" value={theme} />
+              {newDesign && (
+                <>
+                  <p className="cf-themes-label" id="premium_label">
+                    <Sparkles />עיצובים מיוחדים <small>חלק מהשדרוג, בקרוב. אפשר כבר להציץ.</small>
+                  </p>
+                  <div className="cf-themes cf-themes-premium" role="group" aria-labelledby="premium_label">
+                    {PREMIUM_THEME_KEYS.map((key) => (
+                      <button key={key} type="button" className="cf-th" aria-pressed={theme === key} onClick={() => pickTheme(key)}>
+                        <span className={`cf-sw cf-sw-${key}`} aria-hidden="true">א</span>
+                        {THEMES[key].label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {peeking && (
+                <p className="cf-peeknote" role="status">
+                  זו הצצה לעיצוב &quot;{THEMES[theme].label}&quot;, ששייך לשדרוג ועדיין לא נפתח. הספירה תישמר בעיצוב &quot;{THEMES[savedTheme].label}&quot;.
+                </p>
+              )}
+              <input type="hidden" name="theme" value={savedTheme} />
             </div>
 
             <div className="cf-field">

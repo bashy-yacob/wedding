@@ -6,7 +6,8 @@ import { toHebrewDateString, toGregorianString } from "@/lib/hebcal";
 import { CountdownDisplay } from "./CountdownDisplay";
 import { Divider, Sparkles, EventOrnament } from "./Ornaments";
 import "@/app/design-v2.css";
-import { customThemeVars, type ThemeKey, type FontKey } from "@/lib/themes";
+import "@/app/painted-themes.css";
+import { customThemeVars, isPaintedTheme, type ThemeKey, type FontKey } from "@/lib/themes";
 
 interface CountdownPreviewProps {
   eventType: string;
@@ -64,7 +65,7 @@ export function CountdownPreview({
       ? [[String(r.days), "ימים"], [p2(r.hours), "שעות"], [p2(r.minutes), "דקות"], [p2(r.seconds), "שניות"]]
       : [];
     return (
-      <div data-theme={theme} data-design="2" style={customStyle} className="v2 v2-mini rounded-2xl px-3 pb-4 pt-10">
+      <div data-theme={theme} data-design="2" data-painted={isPaintedTheme(theme) || undefined} style={customStyle} className="v2 v2-mini rounded-2xl px-3 pb-4 pt-10">
         <article className="v2-card" style={{ marginTop: 0, animation: "none" }}>
           {/* בעיצוב הקלאסי: חותם שעווה, כמו בדף הספירה עצמו */}
           <div className={theme === "classic" ? "v2-seal v2-seal-wax" : "v2-seal"} aria-hidden="true">

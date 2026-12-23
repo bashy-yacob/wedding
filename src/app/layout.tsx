@@ -7,6 +7,7 @@ import {
   Amatic_SC,
   Secular_One,
   Bellefair,
+  David_Libre,
   Bona_Nova,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -90,6 +91,24 @@ const bellefair = Bellefair({
   display: "swap",
 });
 
+// wreath — סריף עברי קלאסי ורך
+const davidLibre = David_Libre({
+  subsets: ["hebrew", "latin"],
+  variable: "--font-david",
+  preload: false,
+  weight: ["400", "500", "700"],
+  display: "swap",
+});
+
+// emerald / marble / pearl — המשקל הדק של פרנק רוהל, לספרות גדולות
+const frankLight = Frank_Ruhl_Libre({
+  subsets: ["hebrew", "latin"],
+  variable: "--font-frank-light",
+  preload: false,
+  weight: "300",
+  display: "swap",
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getBaseUrl();
   return {
@@ -147,7 +166,7 @@ export default function RootLayout({
     <html
       lang="he"
       dir="rtl"
-      className={`${heebo.variable} ${frankRuhl.variable} ${suezOne.variable} ${rubik.variable} ${amaticSC.variable} ${secularOne.variable} ${bellefair.variable} ${bonaNova.variable}`}
+      className={`${heebo.variable} ${frankRuhl.variable} ${suezOne.variable} ${rubik.variable} ${amaticSC.variable} ${secularOne.variable} ${bellefair.variable} ${bonaNova.variable} ${davidLibre.variable} ${frankLight.variable}`}
     >
       <body>
         {children}
