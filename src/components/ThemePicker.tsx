@@ -1,6 +1,6 @@
 "use client";
 
-import { THEMES, THEME_KEYS, type ThemeKey } from "@/lib/themes";
+import { THEMES, FREE_THEME_KEYS, type ThemeKey } from "@/lib/themes";
 
 interface ThemePickerProps {
   value: ThemeKey;
@@ -10,7 +10,7 @@ interface ThemePickerProps {
 export function ThemePicker({ value, onChange }: ThemePickerProps) {
   return (
     <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-      {THEME_KEYS.map((key) => {
+      {FREE_THEME_KEYS.map((key) => {
         const theme = THEMES[key];
         const selected = key === value;
         return (

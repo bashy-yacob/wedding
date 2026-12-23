@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { createCountdownSchema } from "@/lib/validation";
+import { canSaveTheme } from "@/lib/themes";
 import { generateSlug, generateEditToken } from "@/lib/slug";
 import { cleanTag, cleanVisitorId } from "@/lib/campaign";
 
@@ -35,6 +36,11 @@ export async function createCountdown(
   }
 
   const data = parsed.data;
+
+  // ערכות השדרוג לא נשמרות ביצירה (הטופס שולח ערכה פתוחה; זו הגנה בצד השרת)
+  if (!canSaveTheme(data.theme)) {
+    return { error: "העיצוב הזה שייך לשדרוג ועדיין לא נפתח. בחרו עיצוב אחר." };
+  }
 
   const row = {
     display_names: data.display_names,

@@ -1,0 +1,220 @@
+/* ==========================================================================
+   הערכות הקלילות: קשת (retro), גלים, חגיגה, מינימליסטי, שחור לבן (ink).
+   מתאימות לכל אירוע, ופתוחות לכולם.
+   אותן שכבות ואותם כללים כמו ב-painted-themes.css (ראו שם את ההסבר).
+   ========================================================================== */
+
+[data-theme="retro"] {
+  --bg: #f6ecd9; --bg-2: #f6ecd9; --bg-3: #ecdcbd; --surface: #fffaf0;
+  --text: #3f2a1c; --muted: #6e5340; --accent: #a84a1c; --accent-2: #a84a1c;
+  --font-display: var(--font-rubik), sans-serif; --v2-seal: #a84a1c;
+}
+[data-theme="waves"] {
+  --bg: #f6fbfb; --bg-2: #f6fbfb; --bg-3: #dcedf0; --surface: #ffffff;
+  --text: #123f57; --muted: #3f6373; --accent: #1b6482; --accent-2: #1b6482;
+  --font-display: var(--font-bellefair), serif; --v2-seal: #123f57;
+}
+[data-theme="party"] {
+  --bg: #fffaf2; --bg-2: #fffaf2; --bg-3: #f6edfb; --surface: #ffffff;
+  --text: #33284a; --muted: #5e5470; --accent: #6a48b8; --accent-2: #6a48b8;
+  --font-display: var(--font-fredoka), sans-serif; --v2-seal: #33284a;
+}
+[data-theme="minimal"] {
+  --bg: #f2f1ee; --bg-2: #f2f1ee; --bg-3: #e4e2dd; --surface: #ffffff;
+  --text: #1d1c1a; --muted: #5d5a54; --accent: #1d1c1a; --accent-2: #1d1c1a;
+  --font-display: var(--font-assistant), sans-serif; --v2-seal: #1d1c1a;
+}
+[data-theme="ink"] {
+  --bg: #ffffff; --bg-2: #ffffff; --bg-3: #ededed; --surface: #ffffff;
+  --text: #111111; --muted: #4a4a4a; --accent: #111111; --accent-2: #111111;
+  --font-display: var(--font-noto-serif), serif; --v2-seal: #111111;
+  --pt-line: #111111; --pt-hair: #111111;
+}
+
+/* בלי כרטיס: הטקסט ישר על הרקע, והחותם הוא רק הסמל */
+main.v2.v2:is([data-theme="retro"], [data-theme="waves"], [data-theme="party"], [data-theme="minimal"]) .v2-card { background: none; box-shadow: none; padding: 0 0 6px; }
+main.v2.v2:is([data-theme="retro"], [data-theme="waves"], [data-theme="party"], [data-theme="minimal"]) .v2-seal {
+  position: static; width: auto; height: auto; margin: 0 auto calc(8px * var(--fit, 1)); background: none; box-shadow: none; color: var(--accent-2);
+}
+main.v2.v2:is([data-theme="retro"], [data-theme="waves"], [data-theme="party"], [data-theme="minimal"]) .v2-seal svg.v2-ornament { width: calc(70px * var(--fit, 1)); height: calc(46px * var(--fit, 1)); }
+
+/* ---------- קשת: קשת אחת גדולה וחלקה. השם והספרות מעליה, התאריך והכפתורים בתוכה ----------
+   --r רדיוס חיצוני, --b רוחב פס. הכול קטן יחד עם --fit, אז הטקסט תמיד נשאר בתוך הקשת. */
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 180deg; }
+[data-theme="retro"] .v2-card { --r: max(calc(470px * var(--fit, 1)), 400px); --b: calc(37px * var(--fit, 1)); --in: calc(32px * var(--fit, 1)); }
+.v2.v2[data-theme="retro"] .v2-names { font-weight: 700; }
+main.v2.v2[data-theme="retro"] .v2-names { font-size: calc(clamp(38px, min(6vw, 8vh), 78px) * var(--fit-n, 1)); }
+main.v2.v2[data-theme="retro"] .v2-units { max-width: 620px; margin-bottom: 0; }
+.v2.v2[data-theme="retro"] .v2-unit { padding-block: 0; }
+.v2.v2[data-theme="retro"] .v2-num { font-weight: 700; }
+/* צבעי הקשת, כהים מספיק לקריאה על הרקע. אותם צבעים בספרות ובאותיות של השם */
+.cn-word { display: inline-block; white-space: nowrap; }
+.cn-0, .v2.v2[data-theme="retro"] .v2-unit:nth-child(1) .v2-num { color: #b9432e; }
+.cn-1, .v2.v2[data-theme="retro"] .v2-unit:nth-child(2) .v2-num { color: #c2571f; }
+.cn-2, .v2.v2[data-theme="retro"] .v2-unit:nth-child(3) .v2-num { color: #b57300; }
+.cn-3, .v2.v2[data-theme="retro"] .v2-unit:nth-child(4) .v2-num { color: #2f7a70; }
+main.v2.v2[data-theme="retro"] .v2-num { font-size: calc(clamp(38px, min(6.4vw, 9vh), 84px) * var(--fit, 1)); }
+.v2.v2[data-theme="retro"] .v2-date { position: relative; margin-top: calc(var(--b) * 4 + var(--in) + 26px * var(--fit, 1)); }
+.v2.v2[data-theme="retro"] .v2-date::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: calc(var(--b) * -4 - var(--in)); width: calc(var(--r) * 2); height: var(--r); margin-left: calc(var(--r) * -1);
+  background: radial-gradient(circle at 50% 100%, transparent calc(var(--r) - var(--b) * 4 - 1px), #4f8f86 calc(var(--r) - var(--b) * 4) calc(var(--r) - var(--b) * 3 - 1px), #e8b04a calc(var(--r) - var(--b) * 3) calc(var(--r) - var(--b) * 2 - 1px), #d9824a calc(var(--r) - var(--b) * 2) calc(var(--r) - var(--b) - 1px), #c9553f calc(var(--r) - var(--b)) calc(var(--r) - 1px), transparent var(--r));
+  -webkit-mask-image: conic-gradient(from -90deg at 50% 100%, #000 var(--sweep), transparent var(--sweep)); mask-image: conic-gradient(from -90deg at 50% 100%, #000 var(--sweep), transparent var(--sweep));
+}
+/* הקשת נמתחת מצד לצד כשהעמוד נפתח */
+main.v2.v2[data-theme="retro"] .v2-date::before { animation: rt-sweep 1.5s cubic-bezier(0.3, 0.7, 0.2, 1) 0.25s both; }
+@keyframes rt-sweep { from { --sweep: 0deg; } }
+main.v2.v2[data-theme="retro"] .v2-actions > div > a { background: var(--text); color: #fffaf0; }
+main.v2.v2[data-theme="retro"] .v2-actions :is(summary, button) { background: var(--surface) !important; }
+main.v2.v2[data-theme="retro"] .v2-wall-hero .v2-card { --r: max(calc(470px * var(--fit, 1)), 66vh); }
+
+/* ---------- גלים: ים בצבעי מים. צמוד לתחתית הכרטיס, כמו ההרים של "שקיעה" ---------- */
+[data-theme="waves"] .pt-bg { background-image: url("/themes/waves-sky.webp"); }
+[data-theme="waves"] .pt-back::after {
+  content: ""; left: 50%; width: max(100vw, 1440px); height: 900px; margin-left: calc(max(100vw, 1440px) / -2); top: calc(100% - 108px);
+  background: url("/themes/waves-sea.webp") 50% 0 / 100% auto no-repeat, linear-gradient(transparent 330px, #1b5877 400px);
+}
+main.v2.v2[data-theme="waves"] .v2-hero { padding-bottom: 130px; }
+main.v2.v2[data-theme="waves"] .v2-hero::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 110px; background: linear-gradient(transparent, var(--bg-2)); }
+main.v2.v2[data-theme="waves"] .v2-names { font-size: calc(clamp(44px, min(8.6vw, 11vh), 108px) * var(--fit-n, 1)); }
+main.v2.v2[data-theme="waves"] .v2-num { font-size: calc(clamp(36px, min(8vw, 11vh), 92px) * var(--fit, 1)); }
+.v2.v2[data-theme="waves"] .v2-num { color: var(--accent); }
+main.v2.v2[data-theme="waves"] .v2-actions { margin-top: calc(56px * var(--fit, 1) + 8px); }
+main.v2.v2[data-theme="waves"] .v2-actions :is(summary, button) { background: #ffffff !important; color: var(--text) !important; }
+main.v2.v2[data-theme="waves"] .v2-actions > div > a { background: #123f57; color: #ffffff; }
+main.v2.v2[data-theme="waves"] .v2-hero > .v2-creator-blessing { color: #ffffff; text-shadow: 0 1px 8px rgba(8, 45, 66, 0.95), 0 0 2px rgba(8, 45, 66, 0.8); }
+
+/* ---------- חגיגה: עיגולים, קונפטי, וספרות בבועות צבעוניות ---------- */
+[data-theme="party"] .pt-bg {
+  background:
+    radial-gradient(circle at 100% 4%, #fde7b0 0 min(300px, 38vw), transparent calc(min(300px, 38vw) + 1px)),
+    radial-gradient(circle at 2% 92%, #d8f0e5 0 min(290px, 40vw), transparent calc(min(290px, 40vw) + 1px)),
+    radial-gradient(circle at 90% 88%, #e8dffa 0 min(170px, 26vw), transparent calc(min(170px, 26vw) + 1px)),
+    radial-gradient(circle at 10% 14%, #fde0dc 0 min(110px, 18vw), transparent calc(min(110px, 18vw) + 1px));
+}
+[data-theme="party"] .pt-corner::before {
+  content: ""; inset: 0; background: 0 0 / 560px 560px repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 560'%3E%3Cg%3E%3Crect x='60' y='50' width='16' height='8' rx='4' fill='%23f2a29b' transform='rotate(25 68 54)'/%3E%3Crect x='300' y='30' width='16' height='8' rx='4' fill='%238fd1ba' transform='rotate(-35 308 34)'/%3E%3Crect x='480' y='140' width='16' height='8' rx='4' fill='%23b9a6e6' transform='rotate(60 488 144)'/%3E%3Crect x='160' y='230' width='16' height='8' rx='4' fill='%23f2c95a' transform='rotate(15 168 234)'/%3E%3Crect x='390' y='330' width='16' height='8' rx='4' fill='%23f2a29b' transform='rotate(-20 398 334)'/%3E%3Crect x='40' y='420' width='16' height='8' rx='4' fill='%23b9a6e6' transform='rotate(40 48 424)'/%3E%3Crect x='250' y='490' width='16' height='8' rx='4' fill='%238fd1ba' transform='rotate(70 258 494)'/%3E%3Crect x='500' y='470' width='16' height='8' rx='4' fill='%23f2c95a' transform='rotate(-50 508 474)'/%3E%3Ccircle cx='210' cy='110' r='6' fill='%23b9a6e6'/%3E%3Ccircle cx='420' cy='220' r='5' fill='%23f2c95a'/%3E%3Ccircle cx='90' cy='300' r='6' fill='%238fd1ba'/%3E%3Ccircle cx='330' cy='420' r='5' fill='%23f2a29b'/%3E%3C/g%3E%3C/svg%3E");
+  /* הקונפטי בצדדים בלבד, לא מאחורי הטקסט */
+  -webkit-mask-image: linear-gradient(90deg, #000 14%, transparent 27%, transparent 73%, #000 86%); mask-image: linear-gradient(90deg, #000 14%, transparent 27%, transparent 73%, #000 86%);
+  animation: lt-confetti 30s linear infinite;
+}
+@keyframes lt-confetti { to { background-position-y: 560px; } }
+.v2.v2[data-theme="party"] :is(.v2-names, .v2-num) { font-weight: 600; }
+main.v2.v2[data-theme="party"] .v2-units { max-width: 640px; gap: 16px; }
+.v2.v2[data-theme="party"] .v2-unit { border-radius: 30px; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(1) { background: #cfeee0; rotate: -3deg; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(2) { background: #fde3a0; rotate: 2deg; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(3) { background: #fbcfc9; rotate: -1.5deg; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(4) { background: #ddd0f7; rotate: 3deg; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(1) :is(.v2-num, .v2-label) { color: #1f5a47; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(2) :is(.v2-num, .v2-label) { color: #5f4204; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(3) :is(.v2-num, .v2-label) { color: #7a2d26; }
+.v2.v2[data-theme="party"] .v2-unit:nth-child(4) :is(.v2-num, .v2-label) { color: #4b2f94; }
+main.v2.v2[data-theme="party"] .v2-num { font-size: calc(clamp(32px, min(5.4vw, 8vh), 70px) * var(--fit, 1)); }
+
+/* ---------- מינימליסטי: מספר הימים הוא העיצוב ---------- */
+.v2.v2[data-theme="minimal"] .v2-names { font-weight: 800; letter-spacing: -0.01em; }
+main.v2.v2[data-theme="minimal"] .v2-names { font-size: calc(clamp(34px, min(5vw, 7vh), 64px) * var(--fit-n, 1)); }
+main.v2.v2[data-theme="minimal"] .v2-units { display: flex; justify-content: center; align-items: flex-end; gap: 34px; margin-top: calc(10px * var(--fit, 1)); }
+main.v2.v2[data-theme="minimal"] .v2-unit { padding: 0; }
+main.v2.v2[data-theme="minimal"] .v2-num { font-weight: 300; font-size: calc(clamp(34px, min(4.4vw, 6.6vh), 58px) * var(--fit, 1)); }
+main.v2.v2[data-theme="minimal"] .v2-unit:first-child .v2-num { font-weight: 800; letter-spacing: -0.045em; line-height: 0.8; margin-bottom: 0.03em; font-size: calc(clamp(120px, min(19vw, 32vh), 290px) * var(--fit, 1)); }
+main.v2.v2[data-theme="minimal"] .v2-unit:first-child .v2-label { font-weight: 700; color: var(--text); }
+.v2.v2[data-theme="minimal"] .v2-date { font-weight: 600; }
+.v2.v2[data-theme="minimal"] .v2-actions :is(a, button, summary) { border-radius: 0 !important; }
+
+/* ---------- שחור לבן: כרטיס עם צל שחור, ומאחוריו & ענק בחריטה ---------- */
+.v2.v2[data-theme="ink"] .v2-card { border: 1px solid var(--text); box-shadow: 14px 14px 0 var(--text); }
+main.v2.v2[data-theme="ink"] .v2-card { max-width: 760px; }
+main.v2.v2[data-theme="ink"] .v2-seal { background: var(--text); color: #fff; box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px var(--text); }
+.v2.v2[data-theme="ink"] .v2-eyebrow { color: var(--text); letter-spacing: 0.26em; margin-inline-end: -0.26em; }
+.v2.v2[data-theme="ink"] .v2-names { font-weight: 100; letter-spacing: -0.02em; }
+main.v2.v2[data-theme="ink"] .v2-names { font-size: calc(clamp(42px, min(7.4vw, 10.4vh), 98px) * var(--fit-n, 1)); }
+.v2.v2[data-theme="ink"] .v2-num { font-weight: 100; }
+.v2.v2[data-theme="ink"] .v2-label { color: var(--text); letter-spacing: 0.24em; margin-inline-end: -0.24em; }
+.v2.v2[data-theme="ink"] .v2-units { margin-top: calc(10px * var(--fit, 1)); }
+.v2.v2[data-theme="ink"] .v2-unit { padding-block: calc(16px * var(--fit, 1)); }
+.v2.v2[data-theme="ink"] .v2-date { font-weight: 400; }
+.v2.v2[data-theme="ink"] .v2-actions :is(a, button, summary) { border-radius: 0 !important; }
+.v2.v2[data-theme="ink"] .v2-actions :is(summary, button) { border: 1px solid var(--text) !important; }
+[data-theme="ink"] .pt-corner::before {
+  content: "&"; top: 50%; right: -3vw; translate: 0 -53%; font: 200 min(74vw, 105vh, 1020px) / 1.2 var(--font-noto-serif), serif;
+  color: transparent; background: repeating-linear-gradient(0deg, #b9b9b9 0 1px, #f3f3f3 1px 4px); -webkit-background-clip: text; background-clip: text;
+}
+/* שני קווים דקים שנמתחים, והתאריך בפינות */
+.pt-ink span { position: absolute; font-size: 12px; letter-spacing: 0.45em; white-space: nowrap; color: #111; }
+.pt-ink::before, .pt-ink::after { content: ""; position: absolute; inset-inline: 48px; height: 1px; background: #111; transform-origin: 100% 50%; animation: ink-line 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.pt-ink::before { top: 22px; }
+.pt-ink::after { bottom: 84px; animation-delay: 0.3s; }
+@keyframes ink-line { from { transform: scaleX(0); } }
+.pt-ink .ink-heb { right: 48px; bottom: 96px; }
+.pt-ink .ink-greg { left: 48px; bottom: 96px; }
+.pt-ink .ink-side { right: 46px; top: 46%; writing-mode: vertical-rl; letter-spacing: 0.8em; }
+@media (max-width: 1180px), (max-height: 700px) { .pt-ink span { display: none; } }
+
+/* החותם לא קטן עם הכרטיס, אז תמיד נשאר לו מקום מעל הכיתוב */
+main.v2.v2[data-theme="ink"] .v2-card { padding-top: max(62px, calc(78px * var(--fit, 1))); }
+
+/* ---------- טלפון ---------- */
+@media (max-width: 700px) {
+  [data-theme="retro"] .v2-card { --r: max(calc(312px * var(--fit, 1)), 300px); --b: calc(21px * var(--fit, 1)); --in: calc(24px * var(--fit, 1)); }
+  main.v2.v2[data-theme="retro"][data-painted] .v2-num { font-size: calc(clamp(34px, 11vw, 48px) * var(--fit, 1)); }
+  .v2.v2[data-theme="ink"] .v2-card { box-shadow: 7px 7px 0 var(--text); }
+  .v2.v2[data-theme="ink"] :is(.v2-names, .v2-num) { font-weight: 200; }
+  [data-theme="ink"] .pt-corner::before { top: auto; bottom: -21vw; right: -14vw; translate: none; font-size: 104vw; opacity: 0.6; }
+  .pt-ink::before, .pt-ink::after { inset-inline: 20px; }
+  .pt-ink::before { top: 14px; }
+  [data-theme="waves"] .pt-bg { background-image: url("/themes/waves-sky-phone.webp"); }
+  [data-theme="waves"] .pt-back::after { width: 760px; margin-left: -380px; top: calc(100% - 164px); background: url("/themes/waves-sea-phone.webp") 50% 0 / 100% auto no-repeat, linear-gradient(transparent 330px, #1b5877 400px); }
+  main.v2.v2[data-theme="waves"] .v2-names { font-size: calc(clamp(38px, 13.4vw, 72px) * var(--fit-n, 1)); }
+  main.v2.v2[data-theme="waves"][data-painted] .v2-num { font-size: calc(clamp(38px, 12.6vw, 56px) * var(--fit, 1)); }
+  main.v2.v2[data-theme="party"] .v2-units { gap: 8px; }
+  .v2.v2[data-theme="party"] .v2-unit { border-radius: 20px; }
+  main.v2.v2[data-theme="party"][data-painted] .v2-num { font-size: calc(clamp(28px, 9vw, 38px) * var(--fit, 1)); }
+  main.v2.v2[data-theme="minimal"] .v2-units { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: calc(16px * var(--fit, 1)) 34px; }
+  main.v2.v2[data-theme="minimal"] .v2-unit:first-child { grid-column: 1 / -1; }
+  main.v2.v2[data-theme="minimal"][data-painted] .v2-unit:first-child .v2-num { font-size: calc(min(44vw, 190px) * var(--fit, 1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.v2.v2[data-theme="retro"] .v2-date::before, .pt-ink::before, .pt-ink::after { animation: none; }
+  [data-theme="party"] .pt-corner::before { animation: none; }
+}
+
+/* ---------- רקע למחשב (/c/[slug]/wallpaper): אותו ציור, ממורכז במסך ---------- */
+main.v2.v2[data-painted] .v2-hero.v2-wall-hero { height: 100vh; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-block: 24px; }
+main.v2.v2[data-painted] .v2-hero.v2-wall-hero::after { display: none; }
+/* אין כפתורים על ההרים והגלים, אז הם מתחילים מתחת לתאריך */
+:is([data-theme="dusk"], [data-theme="waves"]) .v2-hero.v2-wall-hero .pt-back::after { top: calc(100% + 6px); }
+
+/* ---------- תצוגה מקדימה בטופס ---------- */
+.v2-mini.v2.v2:is([data-theme="retro"], [data-theme="waves"], [data-theme="party"], [data-theme="minimal"]) .v2-card { padding: 0; background: none; }
+.v2-mini.v2.v2:is([data-theme="retro"], [data-theme="waves"], [data-theme="party"], [data-theme="minimal"]) .v2-seal { position: static; width: auto; height: auto; margin: 0 auto 6px; background: none; box-shadow: none; color: var(--accent-2); }
+.v2-mini.v2.v2:is([data-theme="retro"], [data-theme="waves"], [data-theme="party"], [data-theme="minimal"]) .v2-seal svg.v2-ornament { width: 44px; height: 28px; }
+.v2-mini.v2.v2[data-theme="retro"] .v2-card { --r: 245px; --b: 16px; --in: 20px; }
+.v2-mini.v2.v2[data-theme="retro"] { padding: 40px 22px 34px; background: var(--bg-2); overflow: hidden; }
+.v2-mini.v2.v2[data-theme="retro"] .v2-inner { position: relative; z-index: 1; }
+.v2-mini.v2.v2[data-theme="retro"] .v2-date { margin-top: 96px; }
+.v2-mini.v2.v2[data-theme="ink"] { padding: 58px 28px 44px; background: var(--bg-2); }
+.v2-mini.v2.v2[data-theme="ink"]::before {
+  content: "&"; display: block; z-index: 0; inset: auto -22px -72px auto; font: 200 330px / 1.2 var(--font-noto-serif), serif; border: 0;
+  color: transparent; background: repeating-linear-gradient(0deg, #b9b9b9 0 1px, #f3f3f3 1px 4px); -webkit-background-clip: text; background-clip: text;
+}
+.v2-mini.v2.v2[data-theme="ink"] .v2-card { padding: 46px 14px 20px; box-shadow: 8px 8px 0 var(--text); }
+.v2-mini.v2.v2[data-theme="ink"] .v2-seal { background: var(--text); color: #fff; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--text); }
+.v2-mini.v2.v2[data-theme="waves"] { padding: 40px 22px 104px; background: url("/themes/waves-sea-phone.webp") 50% 100% / 100% 92px no-repeat, url("/themes/waves-sky-phone.webp") 50% 0 / cover; }
+.v2-mini.v2.v2[data-theme="party"] {
+  padding: 40px 22px 44px;
+  background: radial-gradient(circle at 100% 0, #fde7b0 0 92px, transparent 93px), radial-gradient(circle at 0 100%, #d8f0e5 0 84px, transparent 85px), radial-gradient(circle at 96% 96%, #e8dffa 0 46px, transparent 47px), radial-gradient(circle at 6% 6%, #fde0dc 0 34px, transparent 35px), var(--bg-2);
+}
+.v2-mini.v2.v2[data-theme="party"] .v2-units { gap: 8px; }
+.v2-mini.v2.v2[data-theme="party"] .v2-unit { border-radius: 16px; }
+.v2-mini.v2.v2[data-theme="minimal"] { padding: 40px 22px 40px; background: var(--bg-2); }
+.v2-mini.v2.v2[data-theme="minimal"] .v2-units { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
+.v2-mini.v2.v2[data-theme="minimal"] .v2-num { font-weight: 300; font-size: 26px; }
+.v2-mini.v2.v2[data-theme="minimal"] .v2-unit:first-child .v2-num { font-weight: 800; font-size: 96px; line-height: 0.85; letter-spacing: -0.045em; }
+
+/* ---------- דוגמיות בטופס ---------- */
+.cf-sw.cf-sw-retro { align-items: flex-start; padding-top: 8px; background: radial-gradient(circle at 50% 100%, transparent 21px, #4f8f86 22px 28px, #e8b04a 29px 35px, #d9824a 36px 42px, #c9553f 43px 49px, transparent 50px), #f6ecd9; font-family: var(--font-rubik), sans-serif; font-weight: 700; color: #b9432e; }
+.cf-sw.cf-sw-waves { background: url("/themes/waves-sea-phone.webp") 50% 100% / 150% auto no-repeat, #e6f3f5; border: 1px solid #c3dfe4; font-family: var(--font-bellefair), serif; color: #123f57; }
+.cf-sw.cf-sw-party { background: radial-gradient(circle at 100% 0, #fde7b0 0 42%, transparent 43%), radial-gradient(circle at 0 100%, #d8f0e5 0 40%, transparent 41%), radial-gradient(circle at 100% 100%, #ddd0f7 0 24%, transparent 25%), #fffaf2; border: 1px solid #eadff5; font-family: var(--font-fredoka), sans-serif; font-weight: 600; color: #6a48b8; }
+.cf-sw.cf-sw-minimal { background: #f2f1ee; border: 1px solid #d6d4cf; font-family: var(--font-assistant), sans-serif; font-size: 34px; font-weight: 800; color: #1d1c1a; }
+.cf-sw.cf-sw-ink { background: #fff; border: 1px solid #111; box-shadow: 5px 5px 0 #111; font-family: var(--font-noto-serif), serif; font-weight: 200; color: #111; }

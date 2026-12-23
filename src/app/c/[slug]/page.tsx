@@ -24,7 +24,7 @@ import { invitationPublicUrl } from "@/lib/storage";
 import { Divider, EventOrnament, Check } from "@/components/Ornaments";
 import { WallpaperChip } from "@/components/WallpaperChip";
 import { AddToCalendar } from "@/components/AddToCalendar";
-import { customThemeVars } from "@/lib/themes";
+import { customThemeVars, isThemeKey } from "@/lib/themes";
 import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
 import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
@@ -91,13 +91,19 @@ export default async function CountdownPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ created?: string; token?: string; updated?: string; preview?: string; envelope?: string }>;
+  searchParams: Promise<{ created?: string; token?: string; updated?: string; preview?: string; envelope?: string; look?: string }>;
 }) {
   const { slug } = await params;
-  const { created, token, updated, preview, envelope } = await searchParams;
+  const { created, token, updated, preview, envelope, look } = await searchParams;
 
-  const countdown = await getCountdown(slug);
-  if (!countdown) notFound();
+  const saved = await getCountdown(slug);
+  if (!saved) notFound();
+
+  // ?look=emerald: הצצה לספירה בערכה אחרת. לא נשמר, ומוצגת הודעה בראש העמוד.
+  const looking = isThemeKey(look) && look !== saved.theme;
+  const countdown: Countdown = looking
+    ? { ...saved, theme: look, accent_color: null, font_key: null }
+    : saved;
 
   const blessings = countdown.allow_blessings
     ? await getBlessings(slug)
@@ -126,7 +132,7 @@ export default async function CountdownPage({
   // גרסת העיצוב: השמורה ב-DB, או תצוגה מקדימה (?preview=2) שלא משנה כלום ב-DB.
   const savedVersion = countdown.design_version === 2 ? 2 : 1;
   const previewing = preview === "2" && savedVersion === 1;
-  if (savedVersion === 2 || previewing) {
+  if (savedVersion === 2 || previewing || looking) {
     return (
       <PageV2
         countdown={{ ...countdown, design_version: savedVersion }}
@@ -142,6 +148,7 @@ export default async function CountdownPage({
         token={token}
         updated={updated}
         previewing={previewing}
+        looking={looking}
         deletionNotice={<DeletionNotice weddingDate={countdown.wedding_date} />}
         forceEnvelope={envelope === "1" || envelope === "slow"}
         slowEnvelope={envelope === "slow"}
@@ -151,6 +158,7 @@ export default async function CountdownPage({
           (countdown.theme === "classic" &&
           !created &&
           !updated &&
+          !looking &&
           !previewing &&
           state.status !== "after")
         }

@@ -1,0 +1,314 @@
+/* ==========================================================================
+   הערכות המצוירות: זר, אמרלד, פרחים, כתמי מים, שיש, שקיעה, פנינה.
+   רק בעיצוב גרסה 2 (.v2). התמונות ב-public/themes, והן נטענות רק בעמוד שמשתמש
+   בערכה (background-image בתוך סלקטור של הערכה).
+
+   ה-.v2 הכפול בסלקטורים מכוון: הוא מנצח את כללי הערכות שב-design-v2.css בלי
+   תלות בסדר הטעינה של הקבצים.
+
+   שכבות בתוך .v2-hero (ראו PaintedArt.tsx):
+     .pt-bg      הרקע של המסך הראשון, מתפוגג למטה אל צבע הדף
+     .pt-back    מאחורי הכרטיס, ממוקם ביחס לכרטיס
+     .pt-corner  צמוד לפינות המסך הראשון
+     .pt-front   מעל הכרטיס, ממוקם ביחס לכרטיס
+   ========================================================================== */
+
+[data-theme="wreath"] {
+  --bg: #fbf9f3; --bg-2: #fbf9f3; --bg-3: #f1efe3; --surface: #fffefb;
+  --text: #2e3326; --muted: #5b6251; --accent: #5f6b4e; --accent-2: #a5763f;
+  --font-display: var(--font-david), serif; --v2-seal: #2e3326;
+}
+[data-theme="emerald"] {
+  --bg: #04261a; --bg-2: #04261a; --bg-3: #0a3d2a; --surface: #06301f;
+  --text: #f3ead2; --muted: #cfc7a6; --accent: #e6c478; --accent-2: #f0d79a;
+  --font-display: var(--font-frank-light), serif; --v2-seal: #031b12;
+}
+[data-theme="bloom"] {
+  --bg: #fffdfb; --bg-2: #fffdfb; --bg-3: #fbeee9; --surface: #ffffff;
+  --text: #4a1c33; --muted: #705663; --accent: #7a2c45; --accent-2: #c99a52;
+  --font-display: var(--font-bellefair), serif; --v2-seal: #4a1c33;
+}
+[data-theme="washes"] {
+  --bg: #ffffff; --bg-2: #ffffff; --bg-3: #eef1fa; --surface: #ffffff;
+  --text: #2b3352; --muted: #434a61; --accent: #3a4f80; --accent-2: #a13f63;
+  --font-display: var(--font-bellefair), serif; --v2-seal: #2b3352;
+}
+[data-theme="marble"] {
+  --bg: #f6f5f3; --bg-2: #f6f5f3; --bg-3: #ece8df; --surface: #ffffff;
+  --text: #26231f; --muted: #57534c; --accent: #7b5413; --accent-2: #b98a37;
+  --font-display: var(--font-frank-light), serif; --v2-seal: #26231f;
+}
+[data-theme="dusk"] {
+  --bg: #fff4ea; --bg-2: #fff1e6; --bg-3: #ffdcc4; --surface: #fffaf4;
+  --text: #551d43; --muted: #6b3a52; --accent: #8c2c50; --accent-2: #a83c50;
+  --font-display: var(--font-bellefair), serif; --v2-seal: #55204a;
+}
+[data-theme="pearl"] {
+  --bg: #f6f0ee; --bg-2: #f6f0ee; --bg-3: #ebe0de; --surface: #fffcfb;
+  --text: #43313c; --muted: #66575f; --accent: #6d5364; --accent-2: #a68a98;
+  --font-display: var(--font-frank-light), serif; --v2-seal: #43313c;
+}
+[data-theme="emerald"] { --on-accent: #10291d; }
+
+/* קווי הספירה: מעל ומתחת (line), ובין היחידות (hair). בלי ערך = בלי קו */
+[data-theme="wreath"] { --pt-line: #cdd3bd; --pt-hair: #e1e4d7; }
+[data-theme="emerald"] { --pt-line: rgba(214, 176, 96, 0.38); --pt-hair: rgba(214, 176, 96, 0.38); }
+[data-theme="bloom"] { --pt-hair: #ecd5c4; }
+[data-theme="marble"] { --pt-line: #b98a37; --pt-hair: #dcc48f; }
+
+/* ---------- משותף לכולן ---------- */
+.v2.v2[data-painted]::before { display: none; }
+.v2.v2[data-painted] .v2-hero { isolation: isolate; overflow: clip; }
+.v2.v2[data-painted] .v2-hero > * { position: relative; z-index: 4; }
+.v2.v2[data-painted] .v2-hero > .pt-stage { z-index: auto; width: 100%; max-width: 760px; margin: 0 auto; }
+.v2.v2[data-painted] .v2-hero > .pt-bg,
+.v2.v2[data-painted] .v2-hero > .pt-corner { position: absolute; }
+.pt-bg, .pt-corner, .pt-back, .pt-front { pointer-events: none; }
+.pt-bg { background: 50% 0 / cover no-repeat; }
+.v2.v2[data-painted] .v2-hero > .pt-bg {
+  inset: 0; z-index: -1;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 140px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 140px), transparent);
+}
+.v2.v2[data-painted] .v2-hero > .pt-corner { inset: 0; z-index: 1; }
+.pt-back, .pt-front { position: absolute; inset: 44px 0 0; }
+.pt-back { z-index: 0; }
+.pt-front { z-index: 3; }
+.pt-back::before, .pt-back::after, .pt-front::before, .pt-front::after,
+.pt-corner::before, .pt-corner::after { position: absolute; background: 50% 50% / 100% 100% no-repeat; animation: pt-in 1.6s ease-out 0.5s both; }
+@keyframes pt-in { from { opacity: 0; } to { opacity: 1; } }
+.v2.v2[data-painted] .v2-card { z-index: 2; }
+.v2.v2[data-painted] .v2-card::before, .v2.v2[data-painted] .v2-card::after { display: none; }
+.v2.v2[data-painted] .v2-rule { display: none; }
+.v2.v2[data-painted] .v2-units { gap: 0; margin-bottom: calc(10px * var(--fit, 1)); border: solid var(--pt-line, transparent); border-width: 1px 0; }
+.v2.v2[data-painted] .v2-unit { background: none; border: 0; border-radius: 0; box-shadow: none; padding: calc(18px * var(--fit, 1)) 0 calc(14px * var(--fit, 1)); }
+.v2.v2[data-painted] .v2-unit + .v2-unit { border-left: 1px solid var(--pt-hair, transparent); }
+.v2.v2[data-painted] .v2-num { font-weight: 400; }
+.v2.v2[data-painted] .v2-names { padding-bottom: 0.06em; }
+.v2.v2[data-painted] .v2-creator-blessing { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .pt-back::before, .pt-back::after, .pt-front::before, .pt-front::after,
+  .pt-corner::before, .pt-corner::after { animation: none; }
+}
+
+/* בלי כרטיס: הטקסט ישר על הציור, והחותם הוא רק הסמל */
+.v2.v2:is([data-theme="washes"], [data-theme="marble"], [data-theme="dusk"]) .v2-card { background: none; box-shadow: none; }
+main.v2.v2:is([data-theme="washes"], [data-theme="marble"], [data-theme="dusk"]) .v2-card { padding: 0 0 6px; }
+main.v2.v2:is([data-theme="washes"], [data-theme="marble"], [data-theme="dusk"], [data-theme="bloom"]) .v2-seal {
+  position: static; width: auto; height: auto; margin: 0 auto calc(8px * var(--fit, 1)); background: none; box-shadow: none; color: var(--accent-2);
+}
+main.v2.v2:is([data-theme="washes"], [data-theme="marble"], [data-theme="dusk"], [data-theme="bloom"]) .v2-seal svg.v2-ornament { width: calc(74px * var(--fit, 1)); height: calc(48px * var(--fit, 1)); }
+
+/* ---------- זר ---------- */
+.v2.v2[data-theme="wreath"] { background: var(--bg-2) url("/themes/wreath-paper.webp") 0 0 / 640px; }
+.v2.v2[data-theme="wreath"] .v2-card { box-shadow: 0 0 0 1px #e6e7dc, 0 40px 70px -40px rgba(60, 66, 40, 0.5), 0 3px 8px rgba(60, 66, 40, 0.08); }
+.v2.v2[data-theme="wreath"] .v2-card::before { display: block; inset: 16px; border-color: #cdd3bd; }
+main.v2.v2[data-theme="wreath"] .v2-seal { background: var(--surface); color: var(--accent); box-shadow: 0 0 0 1px #cdd3bd, 0 10px 18px -10px rgba(60, 66, 40, 0.45); }
+main.v2.v2[data-theme="wreath"] .v2-seal svg.v2-ornament { width: 46px; height: 32px; margin-bottom: 26px; }
+main.v2.v2[data-theme="wreath"] .v2-seal::after { content: ""; position: absolute; left: 28px; top: 40px; width: 32px; height: 45px; transform: rotate(56deg); background: url("/themes/wreath-sprig.webp") 50% 50% / 100% 100%; }
+[data-theme="wreath"] .pt-back::before, [data-theme="wreath"] .pt-back::after { content: ""; background-image: url("/themes/wreath-branch.webp"); }
+[data-theme="wreath"] .pt-back::before { width: 470px; height: 708px; left: calc(50% + 290px); top: 93px; transform: scaleX(-1); }
+[data-theme="wreath"] .pt-back::after { width: 330px; height: 497px; left: calc(50% - 526px); top: -125px; transform: rotate(172deg) scaleX(-1); }
+[data-theme="wreath"] .pt-front::before, [data-theme="wreath"] .pt-front::after { content: ""; width: 100px; height: 139px; background-image: url("/themes/wreath-sprig.webp"); }
+[data-theme="wreath"] .pt-front::before { top: 14px; right: 13px; transform: rotate(180deg); }
+[data-theme="wreath"] .pt-front::after { bottom: 14px; left: 13px; }
+
+/* שמות ארוכים לא עולים על הענפון, והכיתוב לא נכנס מתחת לחותם כשהכרטיס מוקטן */
+main.v2.v2[data-theme="wreath"] .v2-names { padding-inline: 64px; }
+main.v2.v2:is([data-theme="wreath"], [data-theme="pearl"]) .v2-card { padding-top: max(60px, calc(clamp(60px, 8.5vh, 78px) * var(--fit, 1))); }
+
+/* ---------- אמרלד ---------- */
+[data-theme="emerald"] .pt-bg { background-image: url("/themes/emerald-stone.webp"); }
+.v2.v2[data-theme="emerald"] .v2-card { border: 1px solid #c9a050; background: rgba(2, 30, 20, 0.82); }
+main.v2.v2[data-theme="emerald"] .v2-card {
+  max-width: 700px; padding: calc(86px * var(--fit, 1)) 62px calc(34px * var(--fit, 1)); border-radius: 350px 350px 4px 4px / 210px 210px 4px 4px;
+  box-shadow: 0 0 0 8px rgba(3, 34, 23, 0.9), 0 0 0 9px rgba(201, 160, 80, 0.65), 0 50px 80px -30px #000;
+}
+main.v2.v2[data-theme="emerald"] .v2-seal { background: #063323; color: var(--accent); box-shadow: 0 0 0 1px #c9a050, 0 0 0 6px #063323, 0 0 0 7px #c9a050; }
+.v2.v2[data-theme="emerald"] :is(.v2-names, .v2-num) {
+  background: linear-gradient(100deg, #d9b061, #f8e7b8 45%, #d2a656 78%, #f1d797); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.v2.v2[data-theme="emerald"] .v2-date { font-family: var(--font-frank), serif; }
+[data-theme="emerald"] .pt-front::before, [data-theme="emerald"] .pt-front::after { content: ""; width: 262px; height: 399px; bottom: -86px; background-image: url("/themes/emerald-branch.webp"); }
+[data-theme="emerald"] .pt-front::before { left: calc(50% + 262px); transform: rotate(12deg) scaleX(-1); }
+[data-theme="emerald"] .pt-front::after { left: calc(50% - 524px); transform: rotate(-12deg); }
+
+/* ---------- פרחים מופשטים ---------- */
+.v2.v2[data-theme="bloom"] .v2-card { background: none; box-shadow: none; }
+main.v2.v2[data-theme="bloom"] .v2-card { padding: calc(38px * var(--fit, 1)) 40px calc(36px * var(--fit, 1)); }
+[data-theme="bloom"] .pt-back { border: 1px solid #c99a52; }
+[data-theme="bloom"] .pt-corner::before, [data-theme="bloom"] .pt-corner::after { content: ""; }
+[data-theme="bloom"] .pt-corner::before { left: -8px; top: -14px; width: clamp(300px, 36.5vw, 620px); aspect-ratio: 860 / 661; background-image: url("/themes/bloom-top.webp"); }
+[data-theme="bloom"] .pt-corner::after { right: -4px; bottom: -4px; width: clamp(280px, 35.3vw, 600px); aspect-ratio: 900 / 941; background-image: url("/themes/bloom-bottom.webp"); }
+
+/* ---------- כתמי מים ---------- */
+[data-theme="washes"] .pt-bg { background-image: url("/themes/washes.webp"); background-position: 50% 100%; }
+[data-theme="washes"] .pt-back::before { content: ""; inset: -30px -120px -110px; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.86) 45%, rgba(255, 255, 255, 0)); }
+.v2.v2[data-theme="washes"] .v2-unit:nth-child(1) .v2-num { color: #a8325b; }
+.v2.v2[data-theme="washes"] .v2-unit:nth-child(2) .v2-num { color: #9c4a14; }
+.v2.v2[data-theme="washes"] .v2-unit:nth-child(3) .v2-num { color: #573f9a; }
+.v2.v2[data-theme="washes"] .v2-unit:nth-child(4) .v2-num { color: #22569a; }
+
+/* ---------- שיש לבן ---------- */
+[data-theme="marble"] .pt-bg { background-image: url("/themes/marble.webp"); }
+main.v2.v2[data-theme="marble"] .v2-card { max-width: 660px; }
+.v2.v2[data-theme="marble"] .v2-names {
+  font-family: var(--font-frank), serif; background: url("/themes/marble-foil.webp") 50% 40% / 420px; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(70, 45, 5, 0.45));
+}
+.v2.v2[data-theme="marble"] .v2-date { font-family: var(--font-frank), serif; }
+.v2.v2[data-theme="marble"] .v2-actions :is(a, button, summary) { border-radius: 2px !important; }
+
+/* ---------- שקיעה ---------- */
+[data-theme="dusk"] .pt-bg { background-image: url("/themes/dusk-sky.webp"); }
+main.v2.v2[data-theme="dusk"] .v2-hero { padding-bottom: 130px; }
+[data-theme="dusk"] .pt-back::before {
+  content: ""; width: 800px; height: 800px; left: calc(50% - 400px); top: calc(-92px + 74px * var(--sun, 0.6)); border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #fffdf4 0, #fff6df 45%, #ffe6b8 78%, #ffd592 100%);
+  box-shadow: 0 0 60px 18px rgba(255, 236, 190, 0.75), 0 0 190px 90px rgba(255, 205, 130, 0.5);
+}
+/* ההרים נצמדים לתחתית הכרטיס, כך שהתאריך תמיד מעליהם והכפתורים תמיד עליהם */
+[data-theme="dusk"] .pt-back::after {
+  content: ""; left: 50%; width: max(100vw, 1440px); height: 900px; margin-left: calc(max(100vw, 1440px) / -2); top: calc(100% - 112px);
+  background: url("/themes/dusk-hills.webp") 50% 0 / 100% auto no-repeat, linear-gradient(transparent 330px, #45264f 400px);
+}
+main.v2.v2[data-theme="dusk"] .v2-hero::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 110px; background: linear-gradient(transparent, var(--bg-2)); }
+.v2.v2[data-theme="dusk"] .v2-num { color: #a8324c; }
+main.v2.v2[data-theme="dusk"] .v2-actions { margin-top: calc(56px * var(--fit, 1) + 8px); }
+main.v2.v2[data-theme="dusk"] .v2-actions :is(summary, button) { background: rgba(66, 26, 72, 0.7) !important; border: 1px solid rgba(255, 241, 220, 0.75) !important; color: #fff4e4 !important; }
+main.v2.v2[data-theme="dusk"] .v2-actions summary svg { color: inherit; }
+main.v2.v2[data-theme="dusk"] .v2-actions > div > a { background: #fff1dc; color: #5a2148; }
+main.v2.v2[data-theme="dusk"] .v2-hero > .v2-creator-blessing { color: #fff4e6; text-shadow: 0 1px 8px rgba(45, 15, 55, 0.9), 0 0 2px rgba(45, 15, 55, 0.7); }
+
+/* ---------- פנינה ---------- */
+[data-theme="pearl"] .pt-bg { background-image: linear-gradient(rgba(250, 245, 243, 0.62), rgba(250, 245, 243, 0.62)), url("/themes/pearl-nacre.webp"); }
+.v2.v2[data-theme="pearl"] .v2-card { background: rgba(255, 253, 252, 0.9); border-radius: 22px; box-shadow: 0 40px 70px -40px rgba(100, 70, 85, 0.5); }
+.v2.v2[data-theme="pearl"] .v2-card::before { display: block; inset: 12px; border-color: #ddcbc9; border-radius: 13px; }
+main.v2.v2[data-theme="pearl"] .v2-seal { width: 104px; height: 104px; top: -52px; margin-left: -52px; color: #594151; box-shadow: none; background: url("/themes/pearl-orb.webp") 50% 50% / 100%; filter: drop-shadow(0 8px 10px rgba(90, 60, 75, 0.3)); }
+.v2.v2[data-theme="pearl"][data-painted] .v2-num {
+  --orb: calc(122px * var(--fit, 1)); display: grid; place-items: center; width: var(--orb); height: var(--orb); font: 500 calc(var(--orb) * 0.39) / 1 var(--font-frank), serif;
+  background: url("/themes/pearl-orb.webp") 50% 50% / 100%; filter: drop-shadow(0 8px 9px rgba(100, 70, 85, 0.25));
+}
+main.v2.v2[data-theme="pearl"] .v2-units { max-width: 620px; }
+
+.v2.v2:is([data-theme="emerald"], [data-theme="pearl"]) .v2-names,
+.v2.v2:is([data-theme="emerald"], [data-theme="marble"]) .v2-num { font-weight: 300; }
+
+/* Bellefair קטן ועדין מהגופנים האחרים, אז השמות והספרות גדולים יותר */
+main.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="dusk"]) .v2-names { font-size: calc(clamp(44px, min(8.6vw, 11vh), 108px) * var(--fit-n, 1)); }
+main.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="dusk"]) .v2-num { font-size: calc(clamp(36px, min(8vw, 11vh), 92px) * var(--fit, 1)); }
+
+/* ---------- טלפון ---------- */
+@media (max-width: 700px) {
+  main.v2.v2[data-painted] .v2-names { font-size: calc(clamp(34px, 11vw, 60px) * var(--fit-n, 1)); }
+  main.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="dusk"]) .v2-names { font-size: calc(clamp(38px, 13.4vw, 72px) * var(--fit-n, 1)); }
+  main.v2.v2[data-painted] .v2-num { font-size: calc(clamp(34px, 10.4vw, 44px) * var(--fit, 1)); }
+  main.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="dusk"]) .v2-num { font-size: calc(clamp(38px, 12.6vw, 56px) * var(--fit, 1)); }
+  [data-theme="wreath"] .pt-back::before { width: 190px; height: 286px; left: 22px; top: auto; bottom: -330px; transform: rotate(64deg); }
+  [data-theme="wreath"] .pt-back::after { width: 200px; height: 301px; left: auto; right: -58px; top: -118px; transform: rotate(188deg); }
+  [data-theme="wreath"] .pt-front::before { width: 58px; height: 81px; top: 9px; right: 8px; }
+  [data-theme="wreath"] .pt-front::after { display: none; }
+  .v2.v2[data-theme="wreath"] .v2-card::before { inset: 10px; }
+  main.v2.v2:is([data-theme="wreath"], [data-theme="emerald"]) .v2-hero { padding-bottom: 110px; }
+
+  main.v2.v2[data-theme="wreath"] .v2-names { padding-inline: 14px; }
+  main.v2.v2[data-theme="emerald"] .v2-card { padding: calc(66px * var(--fit, 1)) 16px calc(24px * var(--fit, 1)); border-radius: 175px 175px 3px 3px / 110px 110px 3px 3px; box-shadow: 0 0 0 5px rgba(3, 34, 23, 0.9), 0 0 0 6px rgba(201, 160, 80, 0.65); }
+  [data-theme="emerald"] .pt-front::before, [data-theme="emerald"] .pt-front::after { width: 112px; height: 171px; bottom: -270px; }
+  [data-theme="emerald"] .pt-front::before { left: calc(50% + 38px); transform: scaleX(-1) rotate(42deg); }
+  [data-theme="emerald"] .pt-front::after { left: calc(50% - 150px); transform: rotate(42deg); }
+
+  main.v2.v2[data-theme="bloom"] .v2-card { padding: calc(74px * var(--fit, 1)) 14px calc(24px * var(--fit, 1)); }
+  main.v2.v2[data-theme="bloom"] .v2-hero { padding-bottom: 180px; }
+  [data-theme="bloom"] .pt-corner::before { left: auto; right: 0; top: 0; width: 182px; aspect-ratio: 560 / 500; background-image: url("/themes/bloom-top-phone.webp"); }
+  [data-theme="bloom"] .pt-corner::after { right: auto; left: -6px; bottom: 0; width: min(330px, 86vw); aspect-ratio: 800 / 653; background-image: url("/themes/bloom-bottom-phone.webp"); }
+
+  [data-theme="washes"] .pt-bg { background-image: url("/themes/washes-phone.webp"); background-position: 50% 50%; }
+  [data-theme="washes"] .pt-back::before { inset: -20px -60px -90px; }
+  [data-theme="marble"] .pt-bg { background-image: url("/themes/marble-phone.webp"); background-size: 100% 100%; }
+  main.v2.v2[data-theme="marble"] .v2-hero { padding-top: 60px; padding-bottom: 150px; }
+  .v2.v2[data-theme="marble"] .v2-names { background-size: 260px; }
+
+  [data-theme="dusk"] .pt-bg { background-image: url("/themes/dusk-sky-phone.webp"); }
+  [data-theme="dusk"] .pt-back::before { width: 560px; height: 560px; left: calc(50% - 280px); top: calc(-72px + 46px * var(--sun, 0.6)); }
+  [data-theme="dusk"] .pt-back::after { width: 760px; margin-left: -380px; top: calc(100% - 164px); background: url("/themes/dusk-hills-phone.webp") 50% 0 / 100% auto no-repeat, linear-gradient(transparent 330px, #45264f 400px); }
+
+  .v2.v2[data-theme="pearl"] .v2-card { border-radius: 18px; }
+  .v2.v2[data-theme="pearl"] .v2-card::before { inset: 8px; border-radius: 11px; }
+  main.v2.v2[data-theme="pearl"] .v2-seal { width: 92px; height: 92px; top: -46px; margin-left: -46px; }
+  .v2.v2[data-theme="pearl"][data-painted] .v2-num { font-size: calc(var(--orb) * 0.42); --orb: calc(min(66px, 17vw) * var(--fit, 1)); }
+}
+/* מסכים בינוניים: אין מקום לענפים הגדולים בצדדים */
+@media (min-width: 701px) and (max-width: 1100px) {
+  [data-theme="emerald"] .pt-front::before, [data-theme="emerald"] .pt-front::after { width: 180px; height: 274px; }
+  [data-theme="emerald"] .pt-front::before { left: calc(100% - 100px); }
+  [data-theme="emerald"] .pt-front::after { left: -80px; }
+}
+
+/* ---------- תצוגה מקדימה בטופס ----------
+   הדף הקטן מציג את כל הסצנה (שמש והרים, קשת וענפים), לא רק את הכרטיס. */
+.v2-mini.v2.v2[data-painted] { position: relative; isolation: isolate; overflow: hidden; border-radius: 4px; padding: 58px 22px 26px; box-shadow: 0 26px 44px -26px rgba(70, 50, 15, 0.6), 0 2px 6px rgba(70, 50, 15, 0.14); }
+.v2-mini.v2.v2[data-painted]::before, .v2-mini.v2.v2[data-painted]::after { position: absolute; inset: auto; opacity: 1; mix-blend-mode: normal; background: 50% 50% / 100% 100% no-repeat; }
+.v2-mini.v2.v2[data-painted] > * { position: relative; z-index: 1; }
+.v2-mini.v2.v2[data-painted] .v2-card { box-shadow: none; }
+.v2-mini.v2.v2[data-painted] .v2-unit { padding: 9px 0 !important; }
+.v2-mini.v2.v2[data-painted] .v2-names { font-size: 32px; }
+.v2-mini.v2.v2[data-painted] .v2-num { font-size: 29px; }
+/* בלי כרטיס: הסמל עצמו, בלי עיגול */
+.v2-mini.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="marble"], [data-theme="dusk"]) .v2-card { padding: 0; }
+.v2-mini.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="marble"], [data-theme="dusk"]) .v2-seal { position: static; width: auto; height: auto; margin: 0 auto 6px; background: none; box-shadow: none; color: var(--accent-2); }
+.v2-mini.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="marble"], [data-theme="dusk"]) .v2-seal svg.v2-ornament { width: 44px; height: 28px; }
+
+.v2-mini.v2.v2[data-theme="wreath"] { background: var(--bg-2) url("/themes/wreath-paper.webp") 0 0 / 420px; }
+.v2-mini.v2.v2[data-theme="wreath"]::before, .v2-mini.v2.v2[data-theme="wreath"]::after { content: ""; display: block; z-index: 0; background-image: url("/themes/wreath-branch.webp"); }
+.v2-mini.v2.v2[data-theme="wreath"]::before { width: 150px; height: 226px; right: -74px; bottom: -34px; transform: scaleX(-1); }
+.v2-mini.v2.v2[data-theme="wreath"]::after { width: 120px; height: 181px; left: -34px; top: -64px; transform: rotate(172deg) scaleX(-1); }
+.v2-mini.v2.v2[data-theme="wreath"] .v2-card { padding: 46px 16px 20px; background: var(--surface); box-shadow: 0 0 0 1px #e6e7dc, 0 16px 26px -18px rgba(60, 66, 40, 0.5); }
+.v2-mini.v2.v2[data-theme="wreath"] .v2-card::before { inset: 8px; }
+.v2-mini.v2.v2[data-theme="wreath"] .v2-seal { background: var(--surface); color: var(--accent); box-shadow: 0 0 0 1px #cdd3bd, 0 8px 14px -8px rgba(60, 66, 40, 0.45); }
+
+.v2-mini.v2.v2[data-theme="emerald"] { padding: 58px 34px 40px; background: var(--bg-2) url("/themes/emerald-stone.webp") 0 50% / auto 130%; }
+.v2-mini.v2.v2[data-theme="emerald"] .v2-card { padding: 48px 18px 22px; border-radius: 50% 50% 3px 3px / 92px 92px 3px 3px; box-shadow: 0 0 0 4px rgba(3, 34, 23, 0.9), 0 0 0 5px rgba(201, 160, 80, 0.65); }
+.v2-mini.v2.v2[data-theme="emerald"] .v2-seal { background: #063323; color: var(--accent); box-shadow: 0 0 0 1px #c9a050, 0 0 0 4px #063323, 0 0 0 5px #c9a050; }
+.v2-mini.v2.v2[data-theme="emerald"]::before, .v2-mini.v2.v2[data-theme="emerald"]::after { content: ""; display: block; z-index: 2; width: 92px; height: 140px; bottom: 10px; background-image: url("/themes/emerald-branch.webp"); }
+.v2-mini.v2.v2[data-theme="emerald"]::before { right: -14px; transform: rotate(8deg) scaleX(-1); }
+.v2-mini.v2.v2[data-theme="emerald"]::after { left: -14px; transform: rotate(-8deg); }
+.v2-mini.v2.v2[data-theme="emerald"] .v2-num { font-size: 26px; }
+
+.v2-mini.v2.v2[data-theme="bloom"] { padding: 64px 24px 128px; background: url("/themes/bloom-top-phone.webp") 100% 0 / 44% auto no-repeat, url("/themes/bloom-bottom-phone.webp") 0 100% / 50% auto no-repeat, var(--bg-2); }
+.v2-mini.v2.v2[data-theme="washes"] { padding: 40px 22px 44px; background: var(--bg-2) url("/themes/washes-phone.webp") 50% 50% / 100% 100%; }
+.v2-mini.v2.v2[data-theme="marble"] { padding: 62px 24px 60px; background: var(--bg-2) url("/themes/marble-phone.webp") 50% 0 / 100% 100%; }
+.v2-mini.v2.v2[data-theme="marble"] .v2-names { background-size: 180px; }
+
+.v2-mini.v2.v2[data-theme="dusk"] { padding: 44px 22px 104px; background: var(--bg-2) url("/themes/dusk-sky-phone.webp") 50% 0 / cover; }
+.v2-mini.v2.v2[data-theme="dusk"]::before, .v2-mini.v2.v2[data-theme="dusk"]::after { content: ""; display: block; z-index: 0; }
+.v2-mini.v2.v2[data-theme="dusk"]::before {
+  width: 94%; aspect-ratio: 1; left: 3%; top: 18px; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #fffdf4 0, #fff6df 45%, #ffe6b8 78%, #ffd592 100%);
+  box-shadow: 0 0 34px 10px rgba(255, 236, 190, 0.75);
+}
+.v2-mini.v2.v2[data-theme="dusk"]::after { inset-inline: -10%; bottom: -96px; height: 200px; background: url("/themes/dusk-hills.webp") 40% 0 / auto 100% no-repeat; }
+
+.v2-mini.v2.v2[data-theme="pearl"] { background: linear-gradient(rgba(250, 245, 243, 0.5), rgba(250, 245, 243, 0.5)), url("/themes/pearl-nacre.webp") 0 50% / cover; }
+.v2-mini.v2.v2[data-theme="pearl"] .v2-card { padding: 48px 14px 22px; border-radius: 14px; box-shadow: 0 18px 28px -18px rgba(100, 70, 85, 0.5); }
+.v2-mini.v2.v2[data-theme="pearl"] .v2-card::before { inset: 6px; border-radius: 9px; }
+.v2-mini.v2.v2[data-theme="pearl"] .v2-seal { color: #594151; box-shadow: none; background: url("/themes/pearl-orb.webp") 50% 50% / 100%; }
+.v2-mini.v2.v2[data-theme="pearl"][data-painted] .v2-num { --orb: 58px; font-size: 23px; }
+
+/* ---------- דוגמיות בטופס ---------- */
+.cf-sw:is(.cf-sw-wreath, .cf-sw-emerald, .cf-sw-bloom, .cf-sw-washes, .cf-sw-marble, .cf-sw-dusk, .cf-sw-pearl) { font-family: var(--font-frank), serif; background-position: 50% 50%; background-size: cover; background-repeat: no-repeat; }
+.cf-sw.cf-sw-wreath { background-color: #fffefb; background-image: url("/themes/wreath-sprig.webp"); background-size: 58% auto; background-position: 100% 0; border: 1px solid #cdd3bd; color: #2e3326; }
+.cf-sw.cf-sw-emerald { background-image: url("/themes/emerald-stone.webp"); background-position: 0 40%; border: 1px solid #c9a050; border-radius: 40px 40px 2px 2px; color: #f0d79a; }
+.cf-sw.cf-sw-bloom { background-color: #fffdfb; background-image: url("/themes/bloom-bottom-phone.webp"); background-size: 118% auto; background-position: 0 100%; border: 1px solid #ecd5c4; color: #4a1c33; }
+.cf-sw.cf-sw-washes { background-image: url("/themes/washes-phone.webp"); border: 1px solid #dfe3ee; color: #2b3352; }
+.cf-sw.cf-sw-marble { background-image: url("/themes/marble-phone.webp"); background-size: 100% auto; background-position: 50% 0; border: 1px solid #b98a37; color: #7b5413; }
+.cf-sw.cf-sw-dusk { background-image: radial-gradient(circle at 50% 48%, #fff6df 0 34%, transparent 35%), url("/themes/dusk-sky-phone.webp"); color: #551d43; }
+.cf-sw.cf-sw-pearl { background-image: url("/themes/pearl-orb.webp"), url("/themes/pearl-nacre.webp"); background-size: 72% auto, cover; color: #43313c; }
+
+.cf-themes-label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 24px 0 12px; font-size: 15px; font-weight: 700; }
+.cf-themes-label svg { width: 17px; height: 17px; color: var(--brown); }
+.cf-themes-label small { font-size: 13px; font-weight: 400; color: var(--muted-c); }
+.cf-themes-free { row-gap: 18px; }
+.cf-peeknote { margin: 16px 0 0; padding: 12px 16px; border: 1px solid var(--line-c); border-radius: 10px; background: #fff; font-size: 14px; line-height: 1.6; }
+@media (max-width: 700px) {
+  .cf-themes-free { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+  .cf-themes-premium { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+}

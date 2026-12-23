@@ -20,13 +20,15 @@ import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
 import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
 import { invitationPublicUrl } from "@/lib/storage";
-import { customThemeVars } from "@/lib/themes";
+import { customThemeVars, isPaintedTheme, THEMES } from "@/lib/themes";
+import { PaintedBackdrop, PaintedStage } from "@/components/PaintedArt";
 import { preload } from "react-dom";
 import { EnvelopeIntro } from "./EnvelopeIntro";
 import { ENVELOPE_IMAGES, envelopeGateScript } from "./envelope-shared";
 import { CardFit } from "./CardFit";
 import { cardFitScript } from "./card-fit";
 import "../../design-v2.css";
+import { ColorNames } from "@/components/ColorNames";
 
 function ChevronDown() {
   return (
@@ -50,6 +52,8 @@ interface Props {
   token?: string;
   updated?: string;
   previewing: boolean;
+  /** ?look=... הצצה לערכה אחרת, בלי לשנות כלום ב-DB */
+  looking?: boolean;
   deletionNotice: React.ReactNode;
   // פתיחת מעטפה בכניסה — page.tsx מחליט מתי (ערכה קלאסית, לא ליוצרים, לא אחרי האירוע)
   showEnvelope?: boolean;
@@ -74,6 +78,7 @@ export function PageV2({
   token,
   updated,
   previewing,
+  looking = false,
   deletionNotice,
   showEnvelope = false,
   forceEnvelope = false,
@@ -90,7 +95,7 @@ export function PageV2({
   }
 
   return (
-    <main data-theme={countdown.theme} data-design="2" style={customStyle} className="v2 min-h-screen">
+    <main data-theme={countdown.theme} data-design="2" data-painted={isPaintedTheme(countdown.theme) || undefined} style={customStyle} className="v2 min-h-screen">
       {(created || updated) && <ScrollToTop />}
       {showEnvelope && (
         <>
@@ -111,7 +116,13 @@ export function PageV2({
       <SiteHeader themed />
 
       <section className="v2-hero">
+        <PaintedBackdrop theme={countdown.theme} weddingDate={countdown.wedding_date} weddingTime={countdown.wedding_time} hebrewDate={hebrewDate} showGregorian={countdown.show_gregorian} />
         <div className="mx-auto w-full max-w-3xl">
+          {looking && (
+            <p className="surface-card mx-auto mb-4 w-fit px-5 py-2 text-center text-sm">
+              הצצה לעיצוב &quot;{THEMES[countdown.theme].label}&quot;. הספירה עצמה לא השתנתה.
+            </p>
+          )}
           <DesignNotice slug={slug} version={countdown.design_version ?? 2} previewing={previewing} />
           {!created && !previewing && <UpgradeButton slug={slug} placement="page" />}
           {created && token && <CreatedBanner
@@ -134,6 +145,7 @@ export function PageV2({
           )}
         </div>
 
+        <PaintedStage theme={countdown.theme} weddingDate={countdown.wedding_date} weddingTime={countdown.wedding_time}>
         <article className="v2-card">
           <div className={countdown.theme === "classic" ? "v2-seal v2-seal-wax" : "v2-seal"} aria-hidden="true">
             {/* בעיצוב הקלאסי: חותם שעווה — אותו חותם של המעטפה, עם סמל האירוע מוטבע בו */}
@@ -149,7 +161,7 @@ export function PageV2({
 
           <div className="v2-inner">
             <span className="v2-eyebrow">הספירה ל{eventType} של</span>
-            <h1 className="v2-names">{countdown.display_names}</h1>
+            <h1 className="v2-names"><ColorNames theme={countdown.theme}>{countdown.display_names}</ColorNames></h1>
 
             <CountdownClient
               weddingDate={countdown.wedding_date}
@@ -190,6 +202,7 @@ export function PageV2({
             </div>
           </div>
         </article>
+        </PaintedStage>
         {/* מקטין את הכרטיס אם הוא לא נכנס כולו במסך — לפני הציור הראשון */}
         <script dangerouslySetInnerHTML={{ __html: cardFitScript }} />
         <CardFit />

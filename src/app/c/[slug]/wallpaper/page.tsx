@@ -7,8 +7,12 @@ import type { Countdown } from "@/types/db";
 import { CountdownClient } from "../CountdownClient";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { EventOrnament } from "@/components/Ornaments";
-import { customThemeVars } from "@/lib/themes";
+import { PaintedBackdrop, PaintedStage } from "@/components/PaintedArt";
+import { customThemeVars, isPaintedTheme } from "@/lib/themes";
+import { CardFit } from "../CardFit";
+import { cardFitScript } from "../card-fit";
 import "../../../design-v2.css";
+import { ColorNames } from "@/components/ColorNames";
 
 async function getCountdown(slug: string): Promise<Countdown | null> {
   try {
@@ -57,6 +61,48 @@ export default async function WallpaperCountdownPage({
 
   // ספירה בעיצוב החדש — כרטיס נייר ממורכז על רקע הערכה, בלי כפתורים.
   if (countdown.design_version === 2) {
+    const card = (
+      <article className="v2-card v2-wall" style={{ marginTop: 0 }}>
+        <div className="v2-seal" aria-hidden="true">
+          <EventOrnament eventType={eventType} className="v2-ornament" />
+        </div>
+        <div className="v2-inner">
+          <span className="v2-eyebrow">הספירה ל{eventType} של</span>
+          <h1 className="v2-names"><ColorNames theme={countdown.theme}>{countdown.display_names}</ColorNames></h1>
+          <CountdownClient
+            weddingDate={countdown.wedding_date}
+            weddingTime={countdown.wedding_time}
+            displayNames={countdown.display_names}
+            eventType={eventType}
+            blessing={countdown.blessing}
+            design={2}
+          />
+          <div className="v2-rule" aria-hidden="true">
+            <span />
+            <svg viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" /></svg>
+            <span />
+          </div>
+          <p className="v2-date">{hebrewDate}</p>
+          {countdown.show_gregorian && <p className="v2-greg">{gregorianDate}</p>}
+        </div>
+      </article>
+    );
+    const date = { theme: countdown.theme, weddingDate: countdown.wedding_date, weddingTime: countdown.wedding_time };
+
+    // ערכה מצוירת או קלילה: כל המסך הוא הציור, כמו בדף הספירה
+    if (isPaintedTheme(countdown.theme)) {
+      return (
+        <main data-theme={countdown.theme} data-design="2" data-painted style={customStyle} className="v2 h-screen overflow-hidden">
+          <section className="v2-hero v2-wall-hero">
+            <PaintedBackdrop {...date} hebrewDate={hebrewDate} showGregorian={countdown.show_gregorian} />
+            <PaintedStage {...date}>{card}</PaintedStage>
+            <script dangerouslySetInnerHTML={{ __html: cardFitScript }} />
+            <CardFit />
+          </section>
+        </main>
+      );
+    }
+
     return (
       <main
         data-theme={countdown.theme}
@@ -64,30 +110,7 @@ export default async function WallpaperCountdownPage({
         style={customStyle}
         className="v2 flex h-screen w-screen items-center justify-center overflow-hidden px-6"
       >
-        <article className="v2-card v2-wall" style={{ marginTop: 0 }}>
-          <div className="v2-seal" aria-hidden="true">
-            <EventOrnament eventType={eventType} className="v2-ornament" />
-          </div>
-          <div className="v2-inner">
-            <span className="v2-eyebrow">הספירה ל{eventType} של</span>
-            <h1 className="v2-names">{countdown.display_names}</h1>
-            <CountdownClient
-              weddingDate={countdown.wedding_date}
-              weddingTime={countdown.wedding_time}
-              displayNames={countdown.display_names}
-              eventType={eventType}
-              blessing={countdown.blessing}
-              design={2}
-            />
-            <div className="v2-rule" aria-hidden="true">
-              <span />
-              <svg viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" /></svg>
-              <span />
-            </div>
-            <p className="v2-date">{hebrewDate}</p>
-            {countdown.show_gregorian && <p className="v2-greg">{gregorianDate}</p>}
-          </div>
-        </article>
+        {card}
       </main>
     );
   }

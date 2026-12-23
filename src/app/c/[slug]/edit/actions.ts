@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { editCountdownSchema } from "@/lib/validation";
+import { canSaveTheme } from "@/lib/themes";
 import type { CountdownFormState } from "@/components/CountdownForm";
 
 export async function updateCountdown(
@@ -35,6 +36,16 @@ export async function updateCountdown(
   let slug = "";
   try {
     const supabase = createServerClient();
+
+    // ערכת שדרוג נשמרת רק אם היא כבר הערכה של הספירה הזו
+    if (!canSaveTheme(data.theme)) {
+      const { data: current } = await supabase.rpc("get_countdown_for_edit", { p_token: data.edit_token });
+      const row = Array.isArray(current) ? current[0] : current;
+      if (!canSaveTheme(data.theme, row?.theme)) {
+        return { error: "העיצוב הזה שייך לשדרוג ועדיין לא נפתח. בחרו עיצוב אחר." };
+      }
+    }
+
     const { data: returnedSlug, error } = await supabase.rpc("update_countdown", {
       p_token: data.edit_token,
       p_event_type: data.event_type ? data.event_type : "חתונה",

@@ -9,7 +9,7 @@ import { WallpaperChip } from "@/components/WallpaperChip";
 import { faqJsonLd, type FaqItem } from "@/lib/faq";
 import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import { DonationCTA } from "@/components/DonationCTA";
-import { THEMES, THEME_KEYS } from "@/lib/themes";
+import { THEMES, ORIGINAL_THEME_KEYS } from "@/lib/themes";
 import {
   EventOrnament,
   Send,
@@ -227,7 +227,7 @@ export default async function LandingPage({
                 ))}
               </ul>
               <div className="lp-themes" aria-label="שש ערכות העיצוב">
-                {THEME_KEYS.map((k) => {
+                {ORIGINAL_THEME_KEYS.map((k) => {
                   const t = THEMES[k];
                   return (
                     <div key={k} className="lp-theme" style={{ background: t.bgGradient, color: t.text }}>
