@@ -253,19 +253,13 @@ function EventTypes({ rows }: { rows: { value: string; n: number }[] }) {
         }))}
       />
       {other && other.values.length > 0 && (
-        <details className="mt-4 text-sm">
-          <summary className="cursor-pointer text-[var(--adm-ink)]">
+        <p className="mt-4 text-sm">
+          {/* הניסוחים החופשיים מוצגים בדף נפרד: טקסט שגולשים כתבו עלול להפעיל
+              את מסנן המילים של ספקי סינון ולחסום את כל דף הסקירה. */}
+          <Link href="/admin/event-types" className="text-[var(--adm-ink)] underline">
             מה נכנס ל&quot;אחר&quot; ({num(other.values.length)} ניסוחים)
-          </summary>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {other.values.map((v) => (
-              <li key={v.value} className="admin-chip bg-[var(--adm-line-soft)]">
-                {v.value || "(ריק)"}
-                {v.n > 1 && <span className="mr-1 text-[var(--adm-muted)]">{v.n}</span>}
-              </li>
-            ))}
-          </ul>
-        </details>
+          </Link>
+        </p>
       )}
     </>
   );
