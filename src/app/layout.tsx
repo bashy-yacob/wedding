@@ -8,6 +8,10 @@ import {
   Secular_One,
   Bellefair,
   David_Libre,
+  Varela_Round,
+  Fredoka,
+  Assistant,
+  Noto_Serif_Hebrew,
   Bona_Nova,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -109,6 +113,12 @@ const frankLight = Frank_Ruhl_Libre({
   display: "swap",
 });
 
+// הערכות הקלילות: waves / party / minimal / ink
+const varelaRound = Varela_Round({ subsets: ["hebrew", "latin"], variable: "--font-varela", preload: false, weight: "400", display: "swap" });
+const fredoka = Fredoka({ subsets: ["hebrew", "latin"], variable: "--font-fredoka", preload: false, weight: "600", display: "swap" });
+const assistant = Assistant({ subsets: ["hebrew", "latin"], variable: "--font-assistant", preload: false, weight: ["300", "600", "800"], display: "swap" });
+const notoSerif = Noto_Serif_Hebrew({ subsets: ["hebrew", "latin"], variable: "--font-noto-serif", preload: false, weight: ["100", "200", "400"], display: "swap" });
+
 export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getBaseUrl();
   return {
@@ -166,7 +176,7 @@ export default function RootLayout({
     <html
       lang="he"
       dir="rtl"
-      className={`${heebo.variable} ${frankRuhl.variable} ${suezOne.variable} ${rubik.variable} ${amaticSC.variable} ${secularOne.variable} ${bellefair.variable} ${bonaNova.variable} ${davidLibre.variable} ${frankLight.variable}`}
+      className={`${heebo.variable} ${frankRuhl.variable} ${suezOne.variable} ${rubik.variable} ${amaticSC.variable} ${secularOne.variable} ${bellefair.variable} ${bonaNova.variable} ${davidLibre.variable} ${frankLight.variable} ${varelaRound.variable} ${fredoka.variable} ${assistant.variable} ${notoSerif.variable}`}
     >
       <body>
         {children}

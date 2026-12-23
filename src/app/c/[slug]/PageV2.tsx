@@ -115,7 +115,7 @@ export function PageV2({
       <SiteHeader themed />
 
       <section className="v2-hero">
-        <PaintedBackdrop theme={countdown.theme} />
+        <PaintedBackdrop theme={countdown.theme} weddingDate={countdown.wedding_date} weddingTime={countdown.wedding_time} />
         <div className="mx-auto w-full max-w-3xl">
           {looking && (
             <p className="surface-card mx-auto mb-4 w-fit px-5 py-2 text-center text-sm">
@@ -144,7 +144,7 @@ export function PageV2({
           )}
         </div>
 
-        <PaintedStage theme={countdown.theme}>
+        <PaintedStage theme={countdown.theme} weddingDate={countdown.wedding_date} weddingTime={countdown.wedding_time}>
         <article className="v2-card">
           <div className={countdown.theme === "classic" ? "v2-seal v2-seal-wax" : "v2-seal"} aria-hidden="true">
             {/* בעיצוב הקלאסי: חותם שעווה — אותו חותם של המעטפה, עם סמל האירוע מוטבע בו */}

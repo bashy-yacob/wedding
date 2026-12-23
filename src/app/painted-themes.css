@@ -163,7 +163,7 @@ main.v2.v2[data-theme="marble"] .v2-card { max-width: 660px; }
 [data-theme="dusk"] .pt-bg { background-image: url("/themes/dusk-sky.webp"); }
 main.v2.v2[data-theme="dusk"] .v2-hero { padding-bottom: 130px; }
 [data-theme="dusk"] .pt-back::before {
-  content: ""; width: 800px; height: 800px; left: calc(50% - 400px); top: -47px; border-radius: 50%;
+  content: ""; width: 800px; height: 800px; left: calc(50% - 400px); top: calc(-92px + 74px * var(--sun, 0.6)); border-radius: 50%;
   background: radial-gradient(circle at 50% 42%, #fffdf4 0, #fff6df 45%, #ffe6b8 78%, #ffd592 100%);
   box-shadow: 0 0 60px 18px rgba(255, 236, 190, 0.75), 0 0 190px 90px rgba(255, 205, 130, 0.5);
 }
@@ -229,7 +229,7 @@ main.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="dusk"]) 
   .v2.v2[data-theme="marble"] .v2-names { background-size: 260px; }
 
   [data-theme="dusk"] .pt-bg { background-image: url("/themes/dusk-sky-phone.webp"); }
-  [data-theme="dusk"] .pt-back::before { width: 560px; height: 560px; left: calc(50% - 280px); top: -44px; }
+  [data-theme="dusk"] .pt-back::before { width: 560px; height: 560px; left: calc(50% - 280px); top: calc(-72px + 46px * var(--sun, 0.6)); }
   [data-theme="dusk"] .pt-back::after { width: 760px; margin-left: -380px; top: calc(100% - 164px); background: url("/themes/dusk-hills-phone.webp") 50% 0 / 100% auto no-repeat, linear-gradient(transparent 330px, #45264f 400px); }
 
   .v2.v2[data-theme="pearl"] .v2-card { border-radius: 18px; }
@@ -306,7 +306,7 @@ main.v2.v2:is([data-theme="bloom"], [data-theme="washes"], [data-theme="dusk"]) 
 .cf-themes-label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 24px 0 12px; font-size: 15px; font-weight: 700; }
 .cf-themes-label svg { width: 17px; height: 17px; color: var(--brown); }
 .cf-themes-label small { font-size: 13px; font-weight: 400; color: var(--muted-c); }
-.cf-themes-free { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cf-themes-free { row-gap: 18px; }
 .cf-peeknote { margin: 16px 0 0; padding: 12px 16px; border: 1px solid var(--line-c); border-radius: 10px; background: #fff; font-size: 14px; line-height: 1.6; }
 @media (max-width: 700px) {
   .cf-themes-free { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }

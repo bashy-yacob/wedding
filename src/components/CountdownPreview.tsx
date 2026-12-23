@@ -7,6 +7,7 @@ import { CountdownDisplay } from "./CountdownDisplay";
 import { Divider, Sparkles, EventOrnament } from "./Ornaments";
 import "@/app/design-v2.css";
 import "@/app/painted-themes.css";
+import "@/app/light-themes.css";
 import { customThemeVars, isPaintedTheme, type ThemeKey, type FontKey } from "@/lib/themes";
 
 interface CountdownPreviewProps {

@@ -27,12 +27,17 @@ export type ThemeKey =
   | "washes"
   | "marble"
   | "dusk"
-  | "pearl";
+  | "pearl"
+  | "retro"
+  | "waves"
+  | "party"
+  | "minimal"
+  | "ink";
 
 export interface Theme {
   key: ThemeKey;
   label: string; // שם לתצוגה בבורר העיצוב
-  /** ערכה מצוירת: עם תמונות, ורק בעיצוב גרסה 2 */
+  /** ערכה שממלאת את כל המסך הראשון (מצוירת או קלילה). רק בעיצוב גרסה 2 */
   painted?: boolean;
   /** שייכת לשדרוג: אפשר להציץ בטופס, אי אפשר לשמור */
   premium?: boolean;
@@ -112,6 +117,62 @@ export const THEMES: Record<ThemeKey, Theme> = {
     text: "#f4f1e8",
     muted: "#9aa3c8",
     accent: "#e8c878",
+  },
+  // ---- הערכות הקלילות, לכל אירוע (light-themes.css). פתוחות לכולם ----
+  retro: {
+    key: "retro",
+    label: "רטרו",
+    painted: true,
+    bg: "#f6ecd9",
+    bgGradient: "linear-gradient(160deg, #fffaf0 0%, #f0cf8c 100%)",
+    surface: "#fffaf0",
+    text: "#3f2a1c",
+    muted: "#6e5340",
+    accent: "#a84a1c",
+  },
+  waves: {
+    key: "waves",
+    label: "גלים",
+    painted: true,
+    bg: "#f4fafd",
+    bgGradient: "linear-gradient(180deg, #f4fafd 0%, #b9dbeb 100%)",
+    surface: "#ffffff",
+    text: "#173f57",
+    muted: "#41606f",
+    accent: "#1f6f99",
+  },
+  party: {
+    key: "party",
+    label: "חגיגה",
+    painted: true,
+    bg: "#fffaf2",
+    bgGradient: "linear-gradient(135deg, #fde7b0 0%, #fffaf2 45%, #ddd0f7 100%)",
+    surface: "#ffffff",
+    text: "#33284a",
+    muted: "#5e5470",
+    accent: "#6a48b8",
+  },
+  minimal: {
+    key: "minimal",
+    label: "מינימליסטי",
+    painted: true,
+    bg: "#f2f1ee",
+    bgGradient: "linear-gradient(160deg, #f8f7f5 0%, #e4e2dd 100%)",
+    surface: "#ffffff",
+    text: "#1d1c1a",
+    muted: "#5d5a54",
+    accent: "#1d1c1a",
+  },
+  ink: {
+    key: "ink",
+    label: "שחור לבן",
+    painted: true,
+    bg: "#ffffff",
+    bgGradient: "linear-gradient(160deg, #ffffff 0%, #ededed 100%)",
+    surface: "#ffffff",
+    text: "#111111",
+    muted: "#4a4a4a",
+    accent: "#111111",
   },
   // ---- הערכות המצוירות (painted-themes.css). רק בעיצוב גרסה 2 ----
   wreath: {
@@ -201,7 +262,7 @@ export const THEMES: Record<ThemeKey, Theme> = {
 
 export const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
 
-/** שש הערכות המקוריות, בלי הערכות המצוירות. */
+/** שש הערכות המקוריות, שקיימות גם בעיצוב הישן. */
 export const ORIGINAL_THEME_KEYS = THEME_KEYS.filter((k) => !THEMES[k].painted);
 /** כל מה שפתוח לכולם. */
 export const FREE_THEME_KEYS = THEME_KEYS.filter((k) => !THEMES[k].premium);
