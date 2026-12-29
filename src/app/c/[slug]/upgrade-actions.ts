@@ -1,7 +1,9 @@
 "use server";
 
 import { createServerClient } from "@/lib/supabase/server";
-import { isValidUpgradeEmail, type UpgradePlacement } from "@/lib/upgrade";
+import { UPGRADE_PRICE, isValidPayerName, isValidUpgradeEmail, type UpgradePlacement } from "@/lib/upgrade";
+import { openOrder, type StartResult } from "@/lib/upgrade-orders";
+import { paymentsOpen } from "@/lib/upay";
 
 // רישום התעניינות בשדרוג (לחיצה או מייל). מורשה רק למי שמחזיק את מפתח
 // העריכה — הספירה מזוהה לפי הטוקן ב-DB (log_upgrade_interest, migration 0020).
@@ -30,4 +32,13 @@ export async function logUpgradeInterest(
   } catch {
     return { ok: false };
   }
+}
+
+// פתיחת הזמנה ומעבר לתשלום ב-Upay. המחיר נקבע כאן בשרת, לא בדפדפן.
+export async function startUpgradePayment(token: string, name: string, email: string): Promise<StartResult> {
+  if (!paymentsOpen()) return { ok: false, reason: "closed" };
+  if (typeof token !== "string" || !token || token.length > 128) return { ok: false, reason: "not_found" };
+  if (typeof name !== "string" || !isValidPayerName(name)) return { ok: false, reason: "error" };
+  if (typeof email !== "string" || !isValidUpgradeEmail(email)) return { ok: false, reason: "error" };
+  return openOrder({ token, amount: UPGRADE_PRICE, name: name.trim(), email: email.trim(), test: false });
 }

@@ -27,6 +27,7 @@ import { AddToCalendar } from "@/components/AddToCalendar";
 import { customThemeVars } from "@/lib/themes";
 import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
+import { paymentsOpen } from "@/lib/upay";
 import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
 import { PageV2 } from "./PageV2";
 
@@ -175,7 +176,7 @@ export default async function CountdownPage({
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">
         <div className="mx-auto w-full max-w-2xl">
           <DesignNotice slug={slug} version={1} />
-          {!created && <UpgradeButton slug={slug} placement="page" />}
+          {!created && <UpgradeButton slug={slug} placement="page" payments={paymentsOpen()} />}
           {created && token && <CreatedBanner
               slug={slug}
               editToken={token}

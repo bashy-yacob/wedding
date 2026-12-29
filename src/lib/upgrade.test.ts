@@ -16,6 +16,15 @@ describe("isValidUpgradeEmail", () => {
   });
 });
 
+describe("isValidPayerName", () => {
+  it("2 עד 80 תווים", async () => {
+    const { isValidPayerName } = await import("./upgrade");
+    expect(isValidPayerName(" א ")).toBe(false);
+    expect(isValidPayerName("ישראל ישראלי")).toBe(true);
+    expect(isValidPayerName("א".repeat(81))).toBe(false);
+  });
+});
+
 describe("UPGRADE_PRICE", () => {
   it("is 29", () => {
     expect(UPGRADE_PRICE).toBe(29);

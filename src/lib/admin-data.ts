@@ -335,3 +335,24 @@ export type UpgradeEmailRow = {
 export async function getUpgradeEmails(limit = 500): Promise<UpgradeEmailRow[] | AdminError> {
   return rpcRows<UpgradeEmailRow>("get_upgrade_interest_emails", { p_limit: limit });
 }
+
+/** הזמנות שדרוג בתשלום (migration 0026) */
+export type UpgradeOrderRow = {
+  ref: string;
+  slug: string | null;
+  still_live: boolean;
+  amount: number;
+  payer_name: string;
+  email: string;
+  is_test: boolean;
+  status: "pending" | "reported" | "mismatch" | "paid";
+  created_at: string;
+  reported_at: string | null;
+  paid_at: string | null;
+  verified_by: "manual" | "api" | null;
+  report: { names?: string[]; values?: Record<string, string> } | null;
+};
+
+export async function getUpgradeOrders(limit = 200): Promise<UpgradeOrderRow[] | AdminError> {
+  return rpcRows<UpgradeOrderRow>("list_upgrade_orders", { p_limit: limit });
+}

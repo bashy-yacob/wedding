@@ -1,19 +1,28 @@
 import { isAdmin } from "@/lib/admin-auth";
-import { getGiftSummary, getUpgradeEmails, getUpgradeSummary, isAdminError } from "@/lib/admin-data";
+import { getGiftSummary, getUpgradeEmails, getUpgradeOrders, getUpgradeSummary, isAdminError } from "@/lib/admin-data";
 import { num, shekel } from "@/lib/admin-range";
 import { conversionRate } from "@/lib/campaign";
 import { UPGRADE_PRICE } from "@/lib/upgrade";
+import { paymentsOpen, upayEmail, upayLive } from "@/lib/upay";
+import { ApproveOrderButton, TestPaymentButton } from "./OrderButtons";
 import { ErrorBox, PageHeader, Section, StatCard } from "../_ui";
 
 // ============================================================================
-// /admin/upgrade — בדיקת ביקוש לשדרוג בתשלום. כמה יוצרים לחצו על "שדרוג",
-// כמה השאירו מייל, ורשימת המיילים. אין כאן תשלום: רק לחיצות ומיילים
+// /admin/upgrade — הזמנות השדרוג (migration 0026) ובדיקת הביקוש. כמה יוצרים לחצו על "שדרוג",
+// כמה השאירו מייל, ורשימת המיילים
 // (UpgradeButton → log_upgrade_interest, migration 0020).
 // ============================================================================
 
 export const dynamic = "force-dynamic";
 
 const PLACE_LABEL = { edit: "יוצר · עמוד העריכה", page: "יוצר · עמוד הספירה", gift: "אורח · מתנה" } as const;
+
+const ORDER_LABEL = {
+  pending: "לא הושלם",
+  reported: "ממתין לאישור שלך",
+  mismatch: "סכום לא תואם, לבדוק",
+  paid: "שולם",
+} as const;
 
 const HINT = "ודאי שמיגרציות 0020 ו-0025 רצו ב-Supabase, ושהסיסמה (set_admin_password) זהה ל-ADMIN_PASSWORD ב-Vercel.";
 
@@ -30,14 +39,62 @@ const dateTime = (iso: string) =>
 export default async function UpgradePage() {
   if (!(await isAdmin())) return null;
 
-  const [summary, gift, emails] = await Promise.all([getUpgradeSummary(), getGiftSummary(), getUpgradeEmails()]);
+  const [summary, gift, emails, orders] = await Promise.all([getUpgradeSummary(), getGiftSummary(), getUpgradeEmails(), getUpgradeOrders()]);
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         title="שדרוג"
-        sub={`בדיקת ביקוש במחיר ${UPGRADE_PRICE} ש״ח: יוצרי ספירות רואים כפתור "שדרוג", ואורחים רואים "מתנה לחתן ולכלה". עדיין לא גובים כסף, רק סופרים לחיצות ומיילים.`}
+        sub={`בדיקת ביקוש במחיר ${UPGRADE_PRICE} ש״ח: יוצרי ספירות רואים כפתור "שדרוג", ואורחים רואים "מתנה לחתן ולכלה". ${paymentsOpen() ? "התשלום פתוח לקהל." : "התשלום עדיין סגור לקהל, רק סופרים לחיצות ומיילים."}`}
       />
+
+      <Section
+        title="תשלומים"
+        sub="הודעה מ-Upay לא מספיקה כהוכחה. לפני אישור, לבדוק בחשבון Upay שהתשלום מופיע שם, לפי מספר ההזמנה והסכום."
+      >
+        {upayEmail() ? (
+          <TestPaymentButton live={upayLive()} />
+        ) : (
+          <p className="text-sm text-[var(--adm-muted)]">Upay עוד לא מחובר: חסר UPAY_EMAIL בהגדרות של Vercel.</p>
+        )}
+        {isAdminError(orders) ? (
+          <p className="mt-4 text-sm text-[var(--adm-danger-ink)]">ההזמנות לא נטענו. ודאי שמיגרציה 0026 רצה.</p>
+        ) : orders.length === 0 ? (
+          <p className="mt-4 text-sm text-[var(--adm-muted)]">עוד אין הזמנות.</p>
+        ) : (
+          <ul className="mt-4 flex flex-col">
+            {orders.map((o) => (
+              <li key={o.ref} className="flex flex-col gap-1 border-t border-[var(--adm-line-soft)] py-3 text-sm">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <b>{ORDER_LABEL[o.status]}</b>
+                  <span>{shekel(Number(o.amount))}</span>
+                  <bdi dir="ltr">{o.ref}</bdi>
+                  <span className="text-[var(--adm-muted)]">{dateTime(o.created_at)}</span>
+                  {o.is_test && <span className="text-[var(--adm-muted)]">ניסיון</span>}
+                  {o.slug &&
+                    (o.still_live ? (
+                      <a href={`/c/${o.slug}`} target="_blank" rel="noopener noreferrer" className="underline">{o.slug}</a>
+                    ) : (
+                      <span className="text-[var(--adm-muted)]">הספירה נמחקה</span>
+                    ))}
+                </div>
+                <div className="break-words">
+                  לקבלה: {o.payer_name}, <bdi dir="ltr" className="break-all">{o.email}</bdi>
+                </div>
+                {o.report && (
+                  <details>
+                    <summary className="cursor-pointer text-[var(--adm-muted)]">מה Upay שלחה</summary>
+                    <pre dir="ltr" className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs">
+                      {JSON.stringify(o.report, null, 2)}
+                    </pre>
+                  </details>
+                )}
+                {o.status !== "paid" && <ApproveOrderButton orderRef={o.ref} amount={shekel(Number(o.amount))} />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
 
       <h2 className="font-display -mb-2 text-[22px] font-bold">יוצרי הספירות</h2>
 
