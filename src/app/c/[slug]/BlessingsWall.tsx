@@ -19,6 +19,8 @@ interface BlessingsWallProps {
   blessings: Blessing[];
   /** עיצוב 2: פתקי נייר מוטים בתוך רשת (לפי לוח דף הספירה) */
   design?: 1 | 2;
+  /** false בספירה משודרגת: בלי מודעות בין הברכות */
+  ads?: boolean;
 }
 
 const fieldClass =
@@ -42,8 +44,8 @@ function loadTokens(slug: string): TokenMap {
   }
 }
 
-export function BlessingsWall({ slug, blessings, design = 1 }: BlessingsWallProps) {
-  const adsOn = useMagnetEnabled();
+export function BlessingsWall({ slug, blessings, design = 1, ads = true }: BlessingsWallProps) {
+  const adsOn = useMagnetEnabled() && ads;
   const v2 = design === 2;
   const [state, formAction, pending] = useActionState<BlessingState, FormData>(
     postBlessing,

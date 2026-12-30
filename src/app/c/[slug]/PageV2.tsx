@@ -51,6 +51,8 @@ interface Props {
   token?: string;
   updated?: string;
   previewing: boolean;
+  /** ספירה משודרגת: בלי שום פרסומת, גם לא קישור הספקים */
+  upgraded?: boolean;
   deletionNotice: React.ReactNode;
   // פתיחת מעטפה בכניסה — page.tsx מחליט מתי (ערכה קלאסית, לא ליוצרים, לא אחרי האירוע)
   showEnvelope?: boolean;
@@ -75,6 +77,7 @@ export function PageV2({
   token,
   updated,
   previewing,
+  upgraded = false,
   deletionNotice,
   showEnvelope = false,
   forceEnvelope = false,
@@ -108,13 +111,13 @@ export function PageV2({
         </>
       )}
       <WallpaperChip slug={slug} />
-      <MagnetSkyscraper />
+      {!upgraded && <MagnetSkyscraper />}
       <SiteHeader themed />
 
       <section className="v2-hero">
         <div className="mx-auto w-full max-w-3xl">
           <DesignNotice slug={slug} version={countdown.design_version ?? 2} previewing={previewing} />
-          {!created && !previewing && <UpgradeButton slug={slug} placement="page" payments={paymentsOpen()} />}
+          {!created && !previewing && !upgraded && <UpgradeButton slug={slug} placement="page" payments={paymentsOpen()} />}
           {created && token && <CreatedBanner
               slug={slug}
               editToken={token}
@@ -208,12 +211,12 @@ export function PageV2({
       <div id="more" className="v2-more">
         {deletionNotice}
 
-        <AdSlot slot="header" className="ad-countdown-header" lazy />
+        {!upgraded && <AdSlot slot="header" className="ad-countdown-header" lazy />}
 
-        <VendorsLink eventType={eventType} audience={vendorsAudience} />
+        {!upgraded && <VendorsLink eventType={eventType} audience={vendorsAudience} />}
 
-        {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} design={2} />}
-        {!created && !previewing && <GiftUpgradeButton slug={slug} eventType={eventType} />}
+        {countdown.allow_blessings && <BlessingsWall slug={slug} blessings={blessings} design={2} ads={!upgraded} />}
+        {!created && !previewing && !upgraded && <GiftUpgradeButton slug={slug} eventType={eventType} />}
 
         {countdown.invitation_path && (
           <InvitationView

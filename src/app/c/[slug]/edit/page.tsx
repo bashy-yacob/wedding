@@ -9,6 +9,8 @@ import { updateCountdown } from "./actions";
 import { DesignNotice, EditTokenKeeper } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
 import { paymentsOpen } from "@/lib/upay";
+import { isUpgraded } from "@/lib/upgraded";
+import { Check } from "@/components/Ornaments";
 
 export const metadata: Metadata = {
   title: "עריכת הספירה",
@@ -44,6 +46,7 @@ export default async function EditPage({
   const countdown = await getForEdit(token);
   // הטוקן חייב להתאים, וה-slug שבכתובת חייב להיות של אותה ספירה.
   if (!countdown || countdown.slug !== slug) notFound();
+  const upgraded = await isUpgraded(slug);
 
   return (
     <>
@@ -54,11 +57,19 @@ export default async function EditPage({
         names: countdown.display_names,
         eventType: countdown.event_type || "חתונה",
         date: countdown.wedding_date,
+        keep: upgraded,
       }}
     />
     <div className="px-6 pt-6">
       <DesignNotice slug={slug} version={countdown.design_version ?? 1} token={token} />
-      <UpgradeButton slug={slug} placement="edit" token={token} payments={paymentsOpen()} />
+      {upgraded ? (
+        <p className="mx-auto mb-6 flex max-w-2xl items-center justify-center gap-1.5 rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface)] px-5 py-3 text-center text-sm text-[var(--text)]">
+          <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+          הספירה משודרגת: בלי פרסומות, ולא נמחקת אחרי האירוע.
+        </p>
+      ) : (
+        <UpgradeButton slug={slug} placement="edit" token={token} payments={paymentsOpen()} />
+      )}
     </div>
     <CountdownForm
       action={updateCountdown}

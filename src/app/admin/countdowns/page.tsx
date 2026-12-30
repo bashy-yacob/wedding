@@ -88,7 +88,7 @@ const createdFmt = new Intl.DateTimeFormat("he-IL", {
 });
 
 function toRow(c: AdminCountdown, f: CountdownFilters, today: string, dueBefore: string): CountdownRow {
-  const status = c.wedding_date < dueBefore ? "due" : c.wedding_date < today ? "ended" : "upcoming";
+  const status = c.upgraded ? "kept" : c.wedding_date < dueBefore ? "due" : c.wedding_date < today ? "ended" : "upcoming";
   return {
     id: c.id,
     slug: c.slug,

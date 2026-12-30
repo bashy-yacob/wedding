@@ -28,6 +28,7 @@ import { customThemeVars } from "@/lib/themes";
 import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
 import { paymentsOpen } from "@/lib/upay";
+import { isUpgraded } from "@/lib/upgraded";
 import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
 import { PageV2 } from "./PageV2";
 
@@ -100,9 +101,10 @@ export default async function CountdownPage({
   const countdown = await getCountdown(slug);
   if (!countdown) notFound();
 
-  const blessings = countdown.allow_blessings
-    ? await getBlessings(slug)
-    : [];
+  const [blessings, upgraded] = await Promise.all([
+    countdown.allow_blessings ? getBlessings(slug) : Promise.resolve<Blessing[]>([]),
+    isUpgraded(slug),
+  ]);
 
   const baseUrl = await getBaseUrl();
   // קישור הספקים: לספקים בזמן הכרזת הפתיחה (אין ספקים פעילים), אחר כך לזוגות.
@@ -143,7 +145,8 @@ export default async function CountdownPage({
         token={token}
         updated={updated}
         previewing={previewing}
-        deletionNotice={<DeletionNotice weddingDate={countdown.wedding_date} />}
+        upgraded={upgraded}
+        deletionNotice={!upgraded && <DeletionNotice weddingDate={countdown.wedding_date} />}
         forceEnvelope={envelope === "1" || envelope === "slow"}
         slowEnvelope={envelope === "slow"}
         showEnvelope={
@@ -176,7 +179,7 @@ export default async function CountdownPage({
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">
         <div className="mx-auto w-full max-w-2xl">
           <DesignNotice slug={slug} version={1} />
-          {!created && <UpgradeButton slug={slug} placement="page" payments={paymentsOpen()} />}
+          {!created && !upgraded && <UpgradeButton slug={slug} placement="page" payments={paymentsOpen()} />}
           {created && token && <CreatedBanner
               slug={slug}
               editToken={token}
@@ -276,20 +279,21 @@ export default async function CountdownPage({
       {/* ----- שאר התוכן: קיר ברכות, הזמנה, יצירה ----- */}
       <div id="more" className="mx-auto max-w-2xl px-6 pb-16 pt-4">
         {/* אחרי האירוע — הודעה על מועד המחיקה לפי /policy */}
-        <DeletionNotice weddingDate={countdown.wedding_date} />
+        {!upgraded && <DeletionNotice weddingDate={countdown.wedding_date} />}
 
+        {/* ספירה משודרגת: בלי שום פרסומת, גם לא קישור הספקים */}
         {/* פרסומת (באנר הידר) — מתחת למסך הראשון, כך שנראית רק בגלילה;
             הסקריפט נטען רק כשהמשבצת מתקרבת למסך */}
-        <AdSlot slot="header" className="ad-countdown-header" lazy />
+        {!upgraded && <AdSlot slot="header" className="ad-countdown-header" lazy />}
 
         {/* ספקים מומלצים — קישור קטן לדף הספקים */}
-        <VendorsLink eventType={eventType} audience={vendorsAudienceValue} />
+        {!upgraded && <VendorsLink eventType={eventType} audience={vendorsAudienceValue} />}
 
         {/* קיר ברכות — מיד מתחת לספירה */}
         {countdown.allow_blessings && (
-          <BlessingsWall slug={slug} blessings={blessings} />
+          <BlessingsWall slug={slug} blessings={blessings} ads={!upgraded} />
         )}
-        {!created && <GiftUpgradeButton slug={slug} eventType={eventType} />}
+        {!created && !upgraded && <GiftUpgradeButton slug={slug} eventType={eventType} />}
 
         {/* הזמנת החתונה */}
         {countdown.invitation_path && (

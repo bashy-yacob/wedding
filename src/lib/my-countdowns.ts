@@ -12,6 +12,7 @@ export type MyCountdown = {
   eventType: string;
   date: string; // YYYY-MM-DD
   savedAt: number; // ms
+  keep?: boolean; // ספירה משודרגת: לא נמחקת, ולכן מוצגת גם אחרי 3 חודשים
 };
 
 const KEY = "ad-my-countdowns";
@@ -44,12 +45,12 @@ export function upsertEntry(list: MyCountdown[], entry: MyCountdown): MyCountdow
 
 /**
  * מה להציג בדף היצירה: רק אירועים שעוד לא עברו (או עברו עד 3 חודשים,
- * כמו מדיניות המחיקה), מהשמור האחרון לראשון.
+ * כמו מדיניות המחיקה) וספירות משודרגות, מהשמור האחרון לראשון.
  */
 export function visibleEntries(list: MyCountdown[], today: string): MyCountdown[] {
   const [y, m, d] = today.split("-").map(Number);
   const cutoff = new Date(Date.UTC(y, m - 1 - 3, d)).toISOString().slice(0, 10);
-  return list.filter((e) => e.date >= cutoff).sort((a, b) => b.savedAt - a.savedAt);
+  return list.filter((e) => e.keep === true || e.date >= cutoff).sort((a, b) => b.savedAt - a.savedAt);
 }
 
 export function parseStored(raw: string | null): MyCountdown[] {
