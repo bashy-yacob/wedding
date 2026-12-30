@@ -4,8 +4,9 @@ import { KEY_RE, REF_RE, readUpayReport, requestParams } from "@/lib/upay";
 
 // ============================================================================
 // /api/upay/ipn/[ref]/[key] — "קישור לעדכון שרת": Upay מודיעה על תשלום.
-// ההודעה רק מסמנת את ההזמנה כ"דווח". היא לא פותחת את השדרוג: הכתובת עוברת
-// בדפדפן של הלקוח ולכן אינה הוכחה. האימות נעשה באדמין, ובהמשך מול ה-API.
+// הצלחה מפורשת עם הסכום הנכון ומספר עסקה חדש פותחת את השדרוג מיד (ה-DB
+// מחליט, migration 0028). הכתובת עוברת בדפדפן של הלקוח ולכן ההודעה אינה הוכחה
+// מוחלטת: האדמין משווה את מספרי העסקה לחשבון Upay ומבטל מה שלא מופיע שם.
 // ============================================================================
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ async function handle(request: Request, { params }: Ctx) {
   // פתיחה של הכתובת בלי שום נתון (סורק, תצוגה מקדימה) אינה הודעה על תשלום
   if (entries.length === 0) return new Response("OK");
 
-  const { amount, failed, report } = readUpayReport(entries);
+  const { amount, failed, success, tx, report } = readUpayReport(entries);
   const { data, error } = await createServerClient().rpc("report_upgrade_order", {
     p_password: getAdminPassword(),
     p_ref: ref,
@@ -28,6 +29,8 @@ async function handle(request: Request, { params }: Ctx) {
     p_amount: amount,
     p_report: report,
     p_failed: failed,
+    p_success: success,
+    p_tx: tx,
   });
   if (error) {
     console.error("report_upgrade_order", ref, error.code, error.message);

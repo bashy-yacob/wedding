@@ -345,11 +345,12 @@ export type UpgradeOrderRow = {
   payer_name: string;
   email: string;
   is_test: boolean;
-  status: "pending" | "failed" | "reported" | "mismatch" | "paid";
+  status: "pending" | "failed" | "reported" | "mismatch" | "paid" | "cancelled";
   created_at: string;
   reported_at: string | null;
   paid_at: string | null;
-  verified_by: "manual" | "api" | null;
+  provider_tx: string | null;
+  verified_by: "manual" | "notice" | "api" | null;
   report: { names?: string[]; values?: Record<string, string> } | null;
 };
 

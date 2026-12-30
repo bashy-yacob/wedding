@@ -131,7 +131,20 @@ export async function approveUpgradeOrder(ref: string): Promise<{ ok: boolean; e
     p_password: getAdminPassword(),
     p_ref: ref,
   });
+  if (error?.code === "23505") return { ok: false, error: "מספר העסקה הזה כבר פתח שדרוג אחר." };
   if (error) return { ok: false, error: error.message };
   revalidatePath("/admin/upgrade");
   return data ? { ok: true } : { ok: false, error: "ההזמנה כבר אושרה." };
+}
+
+export async function cancelUpgradeOrder(ref: string): Promise<{ ok: boolean; error?: string }> {
+  if (!(await isAdmin())) return { ok: false, error: "צריך להיכנס מחדש." };
+  if (typeof ref !== "string" || !REF_RE.test(ref)) return { ok: false, error: "מספר הזמנה לא תקין." };
+  const { data, error } = await createServerClient().rpc("cancel_upgrade_order", {
+    p_password: getAdminPassword(),
+    p_ref: ref,
+  });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin/upgrade");
+  return data ? { ok: true } : { ok: false, error: "אין מה לבטל בהזמנה הזו." };
 }
