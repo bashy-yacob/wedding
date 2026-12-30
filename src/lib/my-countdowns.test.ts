@@ -34,6 +34,10 @@ describe("visibleEntries", () => {
     ];
     expect(visibleEntries(list, "2026-12-07").map((x) => x.slug)).toEqual(["future", "recent-past"]);
   });
+  it("ספירה משודרגת נשארת ברשימה גם אחרי 3 חודשים", () => {
+    const list = [{ ...e("kept", "2025-01-01", 1), keep: true }, e("old", "2025-01-01", 2)];
+    expect(visibleEntries(list, "2026-12-07").map((x) => x.slug)).toEqual(["kept"]);
+  });
 });
 
 describe("parseStored", () => {

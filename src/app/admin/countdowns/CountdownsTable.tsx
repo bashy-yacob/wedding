@@ -14,7 +14,7 @@ export type CountdownRow = {
   gregorianDate: string;
   createdLabel: string;
   blessings: number;
-  status: "upcoming" | "ended" | "due";
+  status: "upcoming" | "ended" | "due" | "kept";
   themeLabel: string;
   accent: string | null;
   blessingsHref: string;
@@ -24,6 +24,7 @@ export type CountdownRow = {
 const STATUS = {
   upcoming: { label: "עתידית", tone: "ok" },
   ended: { label: "הסתיימה", tone: undefined },
+  kept: { label: "משודרגת, נשמרת", tone: "ok" },
   due: { label: "ממתינה למחיקה", tone: "danger" },
 } as const;
 
@@ -78,6 +79,7 @@ export function CountdownsTable({ rows }: { rows: CountdownRow[] }) {
   }
 
   const selectedRows = rows.filter((r) => selected.has(r.id));
+  const paidInConfirm = confirm?.filter((r) => r.status === "kept").length ?? 0;
   const blessingsInConfirm = confirm?.reduce((s, r) => s + r.blessings, 0) ?? 0;
 
   return (
@@ -227,6 +229,13 @@ export function CountdownsTable({ rows }: { rows: CountdownRow[] }) {
                     : `למחוק ${confirm.length} ספירות?`}
                 </p>
                 <p id="del-desc" className="mt-0.5 text-sm">
+                  {paidInConfirm > 0 && (
+                    <b>
+                      {confirm.length === 1
+                        ? "שימי לב: זו ספירה ששילמו עליה כדי שתישמר לתמיד. "
+                        : `שימי לב: ${paidInConfirm} מהן ספירות ששילמו עליהן כדי שיישמרו לתמיד. `}
+                    </b>
+                  )}
                   {blessingsInConfirm > 0
                     ? `יימחקו גם ${blessingsInConfirm} ברכות ותמונות ההזמנה. `
                     : "תמונות ההזמנה יימחקו גם הן. "}

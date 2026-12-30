@@ -115,7 +115,7 @@ export function CancelOrderButton({ orderRef }: { orderRef: string }) {
     <ConfirmButton
       orderRef={orderRef}
       label="ביטול שדרוג"
-      question="לבטל את השדרוג? הספירה תחזור להיות רגילה. זיכוי כספי עושים בנפרד ב-Upay."
+      question="לבטל את השדרוג? הספירה תחזור להיות רגילה, ואם עברו 3 חודשים מהאירוע היא תימחק בלילה הקרוב. זיכוי כספי עושים בנפרד ב-Upay."
       yes="כן, לבטל"
       action={cancelUpgradeOrder}
       danger

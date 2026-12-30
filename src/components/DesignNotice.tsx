@@ -40,12 +40,12 @@ export function EditTokenKeeper({
   slug: string;
   token: string;
   /** פרטי הספירה — כדי שדף היצירה במכשיר הזה יציע לחזור אליה */
-  remember?: { names: string; eventType: string; date: string };
+  remember?: { names: string; eventType: string; date: string; keep?: boolean };
 }) {
   useEffect(() => {
     saveEditToken(slug, token);
     if (remember) rememberCountdown({ slug, token, ...remember });
-  }, [slug, token, remember?.names, remember?.eventType, remember?.date]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [slug, token, remember?.names, remember?.eventType, remember?.date, remember?.keep]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 

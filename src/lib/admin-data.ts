@@ -225,6 +225,7 @@ export type AdminCountdown = {
   has_invitation: boolean;
   blessings_count: number;
   total_count: number;
+  upgraded: boolean;
 };
 
 export async function listCountdowns(f: CountdownFilters): Promise<AdminCountdown[] | AdminError> {
