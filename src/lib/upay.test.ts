@@ -47,6 +47,14 @@ describe("readUpayReport", () => {
     const r = readUpayReport([["transactionid", "4580123412341234"], ["errordescription", "card 4580123412341234"]]);
     expect(JSON.stringify(r)).not.toContain("4580123412341234");
   });
+  it("מזהה הצלחה ודחייה, ולא מנחש כשאין נתון", () => {
+    const failed = (p: [string, string][]) => readUpayReport(p).failed;
+    expect(failed([["providererrorcode", "0"], ["errordescription", "SUCCESS"]])).toBe(false);
+    expect(failed([["providererrorcode", "000"]])).toBe(false);
+    expect(failed([["providererrorcode", "33"], ["errordescription", "REFUSED"]])).toBe(true);
+    expect(failed([["errordescription", "REFUSED"]])).toBe(true);
+    expect(failed([["amount", "29"]])).toBe(false);
+  });
   it("סכום לא קריא הוא null", () => {
     expect(readUpayReport([["amount", "abc"]]).amount).toBeNull();
     expect(readUpayReport([]).amount).toBeNull();

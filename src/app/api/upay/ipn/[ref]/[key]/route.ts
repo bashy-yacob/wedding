@@ -20,13 +20,14 @@ async function handle(request: Request, { params }: Ctx) {
   // פתיחה של הכתובת בלי שום נתון (סורק, תצוגה מקדימה) אינה הודעה על תשלום
   if (entries.length === 0) return new Response("OK");
 
-  const { amount, report } = readUpayReport(entries);
+  const { amount, failed, report } = readUpayReport(entries);
   const { data, error } = await createServerClient().rpc("report_upgrade_order", {
     p_password: getAdminPassword(),
     p_ref: ref,
     p_key: key,
     p_amount: amount,
     p_report: report,
+    p_failed: failed,
   });
   if (error) {
     console.error("report_upgrade_order", ref, error.code, error.message);

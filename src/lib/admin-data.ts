@@ -345,7 +345,7 @@ export type UpgradeOrderRow = {
   payer_name: string;
   email: string;
   is_test: boolean;
-  status: "pending" | "reported" | "mismatch" | "paid";
+  status: "pending" | "failed" | "reported" | "mismatch" | "paid";
   created_at: string;
   reported_at: string | null;
   paid_at: string | null;

@@ -2,8 +2,8 @@ import { randomBytes, randomInt } from "node:crypto";
 
 // ============================================================================
 // upay.ts — חיבור לעמוד התשלום של Upay (צד שרת בלבד).
-// שמות השדות לקוחים מהטופס הנפוץ של Upay, ולא מתיעוד רשמי: לאמת מולם או
-// בעסקת הניסיון לפני שפותחים לקהל.
+// שמות השדות לקוחים מהטופס הנפוץ של Upay, ולא מתיעוד רשמי. אומתו בעסקת ניסיון
+// אמיתית ב-30.12.2026.
 //
 // משתני סביבה:
 //   UPAY_EMAIL           המייל של חשבון Upay. בלעדיו אין תשלומים בכלל.
@@ -75,13 +75,29 @@ export function buildUpayForm(o: {
 // של שדות מוכרים. רצף של 7 ספרות ומעלה נחתך ל-4 האחרונות, למקרה שיש בו כרטיס.
 // ----------------------------------------------------------------------------
 const KEEP = new Set([
-  "amount", "totalamount", "currency", "transactionid", "cashierid", "maxpayments",
+  "amount", "totalamount", "depositamount", "depositnetamount", "currency", "transactionid", "cashierid", "maxpayments",
   "numberpayments", "paymentdate", "success", "status", "errorcode", "errormessage",
   "errordescription", "providererrorcode", "providererrordescription", "livesystem",
 ]);
 const KEEP_FULL = new Set(["transactionid", "cashierid"]);
 
-export type UpayReport = { amount: number | null; report: { names: string[]; values: Record<string, string> } };
+/**
+ * האם ההודעה אומרת שהעסקה נדחתה. בהצלחה Upay שולחת providererrorcode=0
+ * ו-SUCCESS (עסקת ניסיון, 30.12.2026). כשאין אף אחד מהשדות לא מנחשים: ההזמנה
+ * נשארת לבדיקה ידנית.
+ */
+function isFailed(values: Record<string, string>): boolean {
+  const code = values.providererrorcode?.trim();
+  if (code) return !/^0+$/.test(code);
+  const text = (values.providererrordescription || values.errordescription)?.trim();
+  return !!text && text.toUpperCase() !== "SUCCESS";
+}
+
+export type UpayReport = {
+  amount: number | null;
+  failed: boolean;
+  report: { names: string[]; values: Record<string, string> };
+};
 
 export function readUpayReport(params: Iterable<[string, string]>): UpayReport {
   const names: string[] = [];
@@ -101,7 +117,7 @@ export function readUpayReport(params: Iterable<[string, string]>): UpayReport {
   }
   const raw = (values.amount ?? "").replace(/,/g, "").trim();
   const amount = /^\d{1,6}(\.\d+)?$/.test(raw) ? Math.round(Number(raw) * 100) / 100 : null;
-  return { amount, report: { names, values } };
+  return { amount, failed: isFailed(values), report: { names, values } };
 }
 
 const MAX_BODY = 16 * 1024;
