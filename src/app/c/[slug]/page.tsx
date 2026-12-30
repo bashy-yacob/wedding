@@ -30,6 +30,7 @@ import { UpgradeButton } from "@/components/UpgradeButton";
 import { paymentsOpen } from "@/lib/upay";
 import { isUpgraded } from "@/lib/upgraded";
 import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
+import { PendingBlessingsNotice } from "@/components/PendingBlessingsNotice";
 import { PageV2 } from "./PageV2";
 
 async function getCountdown(slug: string): Promise<Countdown | null> {
@@ -179,6 +180,7 @@ export default async function CountdownPage({
       <section className="relative flex min-h-screen flex-col justify-start px-6 pt-16 pb-36 sm:justify-center sm:pb-16">
         <div className="mx-auto w-full max-w-2xl">
           <DesignNotice slug={slug} version={1} />
+          {upgraded && <PendingBlessingsNotice slug={slug} />}
           {!created && !upgraded && <UpgradeButton slug={slug} placement="page" payments={paymentsOpen()} />}
           {created && token && <CreatedBanner
               slug={slug}

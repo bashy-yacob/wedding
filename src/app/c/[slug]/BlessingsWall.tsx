@@ -67,6 +67,8 @@ export function BlessingsWall({ slug, blessings, design = 1, ads = true }: Bless
   const [editText, setEditText] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
+  // הודעה לשולח כשיוצר הספירה מאשר ברכות לפני שהן עולות
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     setTokens(loadTokens(slug));
@@ -86,6 +88,7 @@ export function BlessingsWall({ slug, blessings, design = 1, ads = true }: Bless
       formRef.current?.reset();
       renderedAt.current = Date.now();
       setOpen(false);
+      setWaiting(state.pending === true);
       setBeat((n) => n + 1);
       // שומרים את טוקן-המחיקה של הברכה החדשה כדי שכפתור המחיקה יופיע עבורה.
       if (state.created) {
@@ -143,6 +146,7 @@ export function BlessingsWall({ slug, blessings, design = 1, ads = true }: Bless
         setEditingId(null);
         setEditText("");
         setEditError(null);
+        setWaiting(res.pending === true);
       } else {
         setEditError(res.error ?? "העריכה נכשלה");
       }
@@ -230,7 +234,17 @@ export function BlessingsWall({ slug, blessings, design = 1, ads = true }: Bless
       </AnimatePresence>
       </LazyMotionProvider>
 
-      {blessings.length === 0 ? (
+      {waiting && (
+        <p
+          role="status"
+          className="surface-card mx-auto mb-6 flex max-w-xl items-center justify-center gap-1.5 rounded-2xl px-5 py-4 text-center font-semibold"
+        >
+          <Check className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+          תודה! הברכה תופיע אחרי שבעלי השמחה יאשרו אותה.
+        </p>
+      )}
+
+      {blessings.length === 0 && waiting ? null : blessings.length === 0 ? (
         <p className="flex items-center justify-center gap-1.5 text-center text-[var(--muted)]">
           עדיין אין ברכות, היו הראשונים לאחל!
           <Heart className="h-4 w-4 text-[var(--accent)]" />

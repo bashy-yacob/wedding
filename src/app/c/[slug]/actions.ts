@@ -10,6 +10,18 @@ export interface BlessingState {
   ok?: boolean;
   // הברכה שנוצרה זה עתה — מוחזרת כדי שהדפדפן ישמור את טוקן-המחיקה (localStorage).
   created?: { id: string; deleteToken: string };
+  /** הברכה ממתינה לאישור של יוצר הספירה (migration 0030) */
+  pending?: boolean;
+}
+
+/** האם הברכה ממתינה לאישור. בתקלה: לא, כי הקיר עצמו מציג רק מאושרות. */
+async function isPending(deleteToken: string): Promise<boolean> {
+  try {
+    const { data } = await createServerClient().rpc("is_blessing_pending", { p_token: deleteToken });
+    return data === true;
+  } catch {
+    return false;
+  }
 }
 
 // סף time-trap: דחיית טפסים שנשלחו מהר מדי (בוטים)
@@ -76,7 +88,7 @@ export async function postBlessing(
     }
 
     revalidatePath(`/c/${slug}`);
-    return { ok: true, created: { id, deleteToken } };
+    return { ok: true, created: { id, deleteToken }, pending: await isPending(deleteToken) };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return { error: `תקלת חיבור למסד הנתונים: ${message}` };
@@ -118,6 +130,8 @@ export async function deleteBlessing(
 
 export interface EditBlessingResult {
   ok?: boolean;
+  /** הנוסח החדש ממתין לאישור של יוצר הספירה */
+  pending?: boolean;
   error?: string;
 }
 
@@ -153,5 +167,5 @@ export async function editBlessing(
   }
 
   revalidatePath(`/c/${slug}`);
-  return { ok: true };
+  return { ok: true, pending: await isPending(deleteToken) };
 }

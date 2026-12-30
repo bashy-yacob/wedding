@@ -10,6 +10,8 @@ import { DesignNotice, EditTokenKeeper } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
 import { paymentsOpen } from "@/lib/upay";
 import { isUpgraded } from "@/lib/upgraded";
+import { getBlessingApproval } from "@/lib/blessing-approval";
+import { BlessingApproval } from "@/components/BlessingApproval";
 import { Check } from "@/components/Ornaments";
 
 export const metadata: Metadata = {
@@ -46,7 +48,8 @@ export default async function EditPage({
   const countdown = await getForEdit(token);
   // הטוקן חייב להתאים, וה-slug שבכתובת חייב להיות של אותה ספירה.
   if (!countdown || countdown.slug !== slug) notFound();
-  const upgraded = await isUpgraded(slug);
+  const [upgraded, approval] = await Promise.all([isUpgraded(slug), getBlessingApproval(token)]);
+  const canApprove = upgraded && countdown.allow_blessings;
 
   return (
     <>
@@ -69,6 +72,15 @@ export default async function EditPage({
         </p>
       ) : (
         <UpgradeButton slug={slug} placement="edit" token={token} payments={paymentsOpen()} />
+      )}
+      {approval && (canApprove || approval.pending.length > 0) && (
+        <BlessingApproval
+          slug={slug}
+          token={token}
+          enabled={approval.enabled}
+          pending={approval.pending}
+          canEnable={canApprove}
+        />
       )}
     </div>
     <CountdownForm

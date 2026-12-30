@@ -20,6 +20,7 @@ import { DesignNotice } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
 import { paymentsOpen } from "@/lib/upay";
 import { GiftUpgradeButton } from "@/components/GiftUpgradeButton";
+import { PendingBlessingsNotice } from "@/components/PendingBlessingsNotice";
 import { invitationPublicUrl } from "@/lib/storage";
 import { customThemeVars } from "@/lib/themes";
 import { preload } from "react-dom";
@@ -117,6 +118,7 @@ export function PageV2({
       <section className="v2-hero">
         <div className="mx-auto w-full max-w-3xl">
           <DesignNotice slug={slug} version={countdown.design_version ?? 2} previewing={previewing} />
+          {upgraded && <PendingBlessingsNotice slug={slug} />}
           {!created && !previewing && !upgraded && <UpgradeButton slug={slug} placement="page" payments={paymentsOpen()} />}
           {created && token && <CreatedBanner
               slug={slug}
