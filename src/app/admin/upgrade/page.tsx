@@ -4,7 +4,7 @@ import { num, shekel } from "@/lib/admin-range";
 import { conversionRate } from "@/lib/campaign";
 import { UPGRADE_PRICE } from "@/lib/upgrade";
 import { paymentsOpen, upayEmail, upayLive } from "@/lib/upay";
-import { ApproveOrderButton, TestPaymentButton } from "./OrderButtons";
+import { ApproveOrderButton, CancelOrderButton, TestPaymentButton } from "./OrderButtons";
 import { ErrorBox, PageHeader, Section, StatCard } from "../_ui";
 
 // ============================================================================
@@ -23,6 +23,7 @@ const ORDER_LABEL = {
   reported: "ממתין לאישור שלך",
   mismatch: "סכום לא תואם, לבדוק",
   paid: "שולם",
+  cancelled: "בוטל",
 } as const;
 
 const HINT = "ודאי שמיגרציות 0020 ו-0025 רצו ב-Supabase, ושהסיסמה (set_admin_password) זהה ל-ADMIN_PASSWORD ב-Vercel.";
@@ -51,7 +52,7 @@ export default async function UpgradePage() {
 
       <Section
         title="תשלומים"
-        sub="הודעה מ-Upay לא מספיקה כהוכחה. לפני אישור, לבדוק בחשבון Upay שהתשלום מופיע שם, לפי מספר ההזמנה והסכום."
+        sub="שדרוג נפתח לבד כשמגיעה מ-Upay הודעת הצלחה. פעם בכמה ימים כדאי לחפש את מספרי העסקה בחשבון Upay, ולבטל שדרוג שהעסקה שלו לא מופיעה שם."
       >
         {upayEmail() ? (
           <TestPaymentButton live={upayLive()} />
@@ -82,6 +83,13 @@ export default async function UpgradePage() {
                 {o.report?.values?.depositnetamount && (
                   <div>נטו לפי Upay: {shekel(Number(o.report.values.depositnetamount))}</div>
                 )}
+                {o.provider_tx && (
+                  <div>
+                    מספר עסקה ב-Upay: <bdi dir="ltr" className="select-all font-bold">{o.provider_tx}</bdi>
+                    {o.verified_by === "notice" && <span className="text-[var(--adm-muted)]"> · נפתח אוטומטית</span>}
+                    {o.verified_by === "manual" && <span className="text-[var(--adm-muted)]"> · אושר ידנית</span>}
+                  </div>
+                )}
                 <div className="break-words">
                   לקבלה: {o.payer_name}, <bdi dir="ltr" className="break-all">{o.email}</bdi>
                 </div>
@@ -93,7 +101,12 @@ export default async function UpgradePage() {
                     </pre>
                   </details>
                 )}
-                {o.status !== "paid" && <ApproveOrderButton orderRef={o.ref} amount={shekel(Number(o.amount))} />}
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                  {o.status !== "paid" && <ApproveOrderButton orderRef={o.ref} amount={shekel(Number(o.amount))} />}
+                  {(o.status === "paid" || o.status === "reported" || o.status === "mismatch") && (
+                    <CancelOrderButton orderRef={o.ref} />
+                  )}
+                </div>
               </li>
             ))}
           </ul>

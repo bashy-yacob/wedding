@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ArrowLeft, Check, Rings } from "@/components/Ornaments";
 import { gmailComposeUrl } from "@/lib/contact";
+import { AutoRefresh } from "./AutoRefresh";
 import { getOrder } from "@/lib/upgrade-orders";
 import "../../pages-v3.css";
 
@@ -29,7 +30,9 @@ export default async function ThanksPage({
   const [title, text] = !order
     ? ["לא מצאנו את ההזמנה.", "אם שילמתם, כתבו לנו ונבדוק מיד."]
     : order.status === "paid"
-      ? ["השדרוג פעיל.", "תודה! התשלום אומת והספירה שלכם שודרגה."]
+      ? ["השדרוג פעיל.", "תודה! התשלום התקבל והספירה שלכם שודרגה."]
+      : order.status === "cancelled"
+        ? ["השדרוג בוטל.", "אם זו טעות, כתבו לנו עם מספר ההזמנה ונבדוק."]
       : order.status === "failed"
         ? ["התשלום לא עבר.", "חברת הסליקה הודיעה שהתשלום נדחה. אפשר לחזור לספירה ולנסות שוב, גם עם כרטיס אחר."]
       : order.status === "pending"
@@ -38,6 +41,7 @@ export default async function ThanksPage({
 
   return (
     <>
+      {order?.status === "pending" && <AutoRefresh />}
       <SiteHeader />
       <main className="pg site-page">
         <header className="pg-top">

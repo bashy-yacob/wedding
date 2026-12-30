@@ -47,7 +47,7 @@ export async function openOrder(o: {
   }
 }
 
-export type OrderStatus = "pending" | "failed" | "reported" | "mismatch" | "paid";
+export type OrderStatus = "pending" | "failed" | "reported" | "mismatch" | "paid" | "cancelled";
 
 export async function getOrder(
   ref: string,

@@ -93,9 +93,18 @@ function isFailed(values: Record<string, string>): boolean {
   return !!text && text.toUpperCase() !== "SUCCESS";
 }
 
+/** הצלחה מפורשת בלבד: קוד 0, ואם יש טקסט הוא SUCCESS */
+function isSuccess(values: Record<string, string>): boolean {
+  const text = (values.providererrordescription || values.errordescription)?.trim();
+  return /^0+$/.test(values.providererrorcode?.trim() ?? "") && (!text || text.toUpperCase() === "SUCCESS");
+}
+
 export type UpayReport = {
   amount: number | null;
   failed: boolean;
+  success: boolean;
+  /** מספר העסקה ב-Upay */
+  tx: string | null;
   report: { names: string[]; values: Record<string, string> };
 };
 
@@ -117,7 +126,8 @@ export function readUpayReport(params: Iterable<[string, string]>): UpayReport {
   }
   const raw = (values.amount ?? "").replace(/,/g, "").trim();
   const amount = /^\d{1,6}(\.\d+)?$/.test(raw) ? Math.round(Number(raw) * 100) / 100 : null;
-  return { amount, failed: isFailed(values), report: { names, values } };
+  const tx = /^\d{4,12}$/.test(values.transactionid ?? "") ? values.transactionid : null;
+  return { amount, failed: isFailed(values), success: isSuccess(values), tx, report: { names, values } };
 }
 
 const MAX_BODY = 16 * 1024;

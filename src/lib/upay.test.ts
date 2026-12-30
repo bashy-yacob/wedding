@@ -55,6 +55,16 @@ describe("readUpayReport", () => {
     expect(failed([["errordescription", "REFUSED"]])).toBe(true);
     expect(failed([["amount", "29"]])).toBe(false);
   });
+  it("הצלחה רק כשהיא מפורשת, ומספר עסקה רק כשהוא תקין", () => {
+    const read = (p: [string, string][]) => readUpayReport(p);
+    expect(read([["providererrorcode", "0"], ["errordescription", "SUCCESS"]]).success).toBe(true);
+    expect(read([["providererrorcode", "0"], ["errordescription", "REFUSED"]]).success).toBe(false);
+    expect(read([["providererrorcode", "33"]]).success).toBe(false);
+    expect(read([["errordescription", "SUCCESS"]]).success).toBe(false);
+    expect(read([["amount", "29"]]).success).toBe(false);
+    expect(read([["transactionid", "194477408"]]).tx).toBe("194477408");
+    expect(read([["transactionid", "abc"]]).tx).toBeNull();
+  });
   it("סכום לא קריא הוא null", () => {
     expect(readUpayReport([["amount", "abc"]]).amount).toBeNull();
     expect(readUpayReport([]).amount).toBeNull();
