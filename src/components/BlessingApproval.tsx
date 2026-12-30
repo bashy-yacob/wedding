@@ -96,7 +96,7 @@ export function BlessingApproval({
           </div>
           <ul className="mt-3 flex flex-col gap-3">
             {items.map((b) => (
-              <li key={b.id} className="rounded-xl bg-[var(--accent-soft)] px-4 py-3">
+              <li key={b.id} className="rounded-xl border border-[var(--accent)]/30 px-4 py-3">
                 <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{b.message}</p>
                 <p className="mt-1 text-sm font-semibold [overflow-wrap:anywhere]">{b.author_name}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
