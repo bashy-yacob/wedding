@@ -19,6 +19,7 @@ const PLACE_LABEL = { edit: "יוצר · עמוד העריכה", page: "יוצר
 
 const ORDER_LABEL = {
   pending: "לא הושלם",
+  failed: "נדחה",
   reported: "ממתין לאישור שלך",
   mismatch: "סכום לא תואם, לבדוק",
   paid: "שולם",
@@ -78,6 +79,9 @@ export default async function UpgradePage() {
                       <span className="text-[var(--adm-muted)]">הספירה נמחקה</span>
                     ))}
                 </div>
+                {o.report?.values?.depositnetamount && (
+                  <div>נטו לפי Upay: {shekel(Number(o.report.values.depositnetamount))}</div>
+                )}
                 <div className="break-words">
                   לקבלה: {o.payer_name}, <bdi dir="ltr" className="break-all">{o.email}</bdi>
                 </div>
