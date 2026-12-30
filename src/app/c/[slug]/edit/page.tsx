@@ -8,6 +8,7 @@ import type { ThemeKey } from "@/lib/themes";
 import { updateCountdown } from "./actions";
 import { DesignNotice, EditTokenKeeper } from "@/components/DesignNotice";
 import { UpgradeButton } from "@/components/UpgradeButton";
+import { paymentsOpen } from "@/lib/upay";
 
 export const metadata: Metadata = {
   title: "עריכת הספירה",
@@ -57,7 +58,7 @@ export default async function EditPage({
     />
     <div className="px-6 pt-6">
       <DesignNotice slug={slug} version={countdown.design_version ?? 1} token={token} />
-      <UpgradeButton slug={slug} placement="edit" token={token} />
+      <UpgradeButton slug={slug} placement="edit" token={token} payments={paymentsOpen()} />
     </div>
     <CountdownForm
       action={updateCountdown}

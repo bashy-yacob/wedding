@@ -14,6 +14,8 @@ import {
   isAdmin,
   newSessionValue,
 } from "@/lib/admin-auth";
+import { REF_RE, upayEmail, type UpayForm } from "@/lib/upay";
+import { openOrder } from "@/lib/upgrade-orders";
 
 export type LoginState = { error?: string };
 
@@ -109,4 +111,27 @@ export async function syncTrafficNow(_prev: SyncTrafficState): Promise<SyncTraff
   const r = await syncTraffic(30);
   revalidatePath("/admin", "layout");
   return { done: true, ok: r.ok, days: r.days, error: r.error };
+}
+
+// ----------------------------------------------------------------------------
+// לשונית "שדרוג": עסקת ניסיון ואישור תשלום ידני.
+// ----------------------------------------------------------------------------
+export async function startTestPayment(): Promise<{ ok: true; form: UpayForm } | { ok: false; error: string }> {
+  if (!(await isAdmin())) return { ok: false, error: "צריך להיכנס מחדש." };
+  const email = upayEmail();
+  if (!email) return { ok: false, error: "חסר UPAY_EMAIL בהגדרות של Vercel." };
+  const r = await openOrder({ token: null, amount: 1, name: "עסקת ניסיון", email, test: true });
+  return r.ok ? r : { ok: false, error: "לא הצלחנו לפתוח עסקה. ודאי שמיגרציה 0026 רצה." };
+}
+
+export async function approveUpgradeOrder(ref: string): Promise<{ ok: boolean; error?: string }> {
+  if (!(await isAdmin())) return { ok: false, error: "צריך להיכנס מחדש." };
+  if (typeof ref !== "string" || !REF_RE.test(ref)) return { ok: false, error: "מספר הזמנה לא תקין." };
+  const { data, error } = await createServerClient().rpc("approve_upgrade_order", {
+    p_password: getAdminPassword(),
+    p_ref: ref,
+  });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/admin/upgrade");
+  return data ? { ok: true } : { ok: false, error: "ההזמנה כבר אושרה." };
 }
